@@ -201,7 +201,7 @@ const cv = $('#field');
 if (cv) {
   const ctx = cv.getContext('2d');
   const css = getComputedStyle(root);
-  const INK = '241,240,234', ACC = css.getPropertyValue('--acc').trim() || '#3b3bff';
+  const INK = '241,240,234', ACC = css.getPropertyValue('--acc').trim() || '#f55a06';
   let W = 0, H = 0, pts = [], t = 0, cx = 0, cy = 0, mx = null, my = null, on = true;
   const size = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);

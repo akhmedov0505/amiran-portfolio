@@ -51,7 +51,7 @@ window.PROJECTS = [
    "Canvas",
    "WebAssembly"
   ],
-  "accent": "#6b45c9",
+  "accent": "#e05206",
   "link": "https://claude.ai/artifact/Lzv8XJEaYZPkRLipjHJ1P4",
   "year": "2026"
  },
@@ -73,7 +73,7 @@ window.PROJECTS = [
    "CSS",
    "JavaScript"
   ],
-  "accent": "#5b46b8",
+  "accent": "#877d77",
   "link": "https://claude.ai/artifact/KVHt3MjkRbYkDdhZZ13Vp6",
   "year": "2026"
  },
@@ -96,7 +96,7 @@ window.PROJECTS = [
    "JavaScript",
    "SVG"
   ],
-  "accent": "#1b3a63",
+  "accent": "#3b3836",
   "link": "https://claude.ai/artifact/WyZZNv6YdtCeqma5BdQ3FV",
   "year": "2026"
  },
@@ -181,7 +181,7 @@ window.PROJECTS = [
    "CSS",
    "JavaScript"
   ],
-  "accent": "#1f3f8f",
+  "accent": "#e05206",
   "link": "https://claude.ai/artifact/Pau2ZDen9pjeEkiUVw1Uss",
   "year": "2026"
  },
@@ -247,7 +247,7 @@ window.PROJECTS = [
    "SwiftUI",
    "Python"
   ],
-  "accent": "#1b6690",
+  "accent": "#504c4a",
   "link": "",
   "year": "2026"
  },
@@ -270,7 +270,7 @@ window.PROJECTS = [
    "three-vrm",
    "Ollama"
   ],
-  "accent": "#3e5aa8",
+  "accent": "#e05206",
   "link": "",
   "year": "2026"
  },
@@ -292,7 +292,7 @@ window.PROJECTS = [
    "CSS",
    "JavaScript"
   ],
-  "accent": "#1638d6",
+  "accent": "#e05206",
   "link": "",
   "year": "2026"
  },

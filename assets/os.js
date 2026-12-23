@@ -16,14 +16,14 @@ if (S.telegram) $$('[data-tg-name]').forEach(e => e.textContent = '@' + S.telegr
 
 /* ---------- иконки ---------- */
 const IC = {
-  folder: '<svg viewBox="0 0 64 64"><path d="M5 15a4 4 0 0 1 4-4h15l6 6h25a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#fff"/><path d="M5 25h54v25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#dcdcff"/><path d="M5 25h54" stroke="#0c0c0c" stroke-width="2"/></svg>',
-  doc: '<svg viewBox="0 0 64 64"><path d="M14 5h26l12 12v42H14z" fill="#fff"/><path d="M40 5v12h12" fill="#dcdcff"/><path d="M21 28h22M21 36h22M21 44h14" stroke="#3b3bff" stroke-width="3" stroke-linecap="round"/></svg>',
-  grid: '<svg viewBox="0 0 64 64"><rect x="8" y="8" width="21" height="21" rx="5" fill="#fff"/><rect x="35" y="8" width="21" height="21" rx="5" fill="#dcdcff"/><rect x="8" y="35" width="21" height="21" rx="5" fill="#dcdcff"/><rect x="35" y="35" width="21" height="21" rx="10.5" fill="#fff"/></svg>',
-  form: '<svg viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="5" fill="#fff"/><rect x="17" y="16" width="8" height="8" rx="2" fill="#3b3bff"/><path d="M30 20h16" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round"/><rect x="17" y="30" width="8" height="8" rx="2" fill="none" stroke="#3b3bff" stroke-width="2.5"/><path d="M30 34h16" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round"/><rect x="17" y="44" width="29" height="6" rx="3" fill="#3b3bff"/></svg>',
+  folder: '<svg viewBox="0 0 64 64"><path d="M5 15a4 4 0 0 1 4-4h15l6 6h25a4 4 0 0 1 4 4v29a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#fff"/><path d="M5 25h54v25a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#f8ede3"/><path d="M5 25h54" stroke="#0c0c0c" stroke-width="2"/></svg>',
+  doc: '<svg viewBox="0 0 64 64"><path d="M14 5h26l12 12v42H14z" fill="#fff"/><path d="M40 5v12h12" fill="#f8ede3"/><path d="M21 28h22M21 36h22M21 44h14" stroke="#f55a06" stroke-width="3" stroke-linecap="round"/></svg>',
+  grid: '<svg viewBox="0 0 64 64"><rect x="8" y="8" width="21" height="21" rx="5" fill="#fff"/><rect x="35" y="8" width="21" height="21" rx="5" fill="#f8ede3"/><rect x="8" y="35" width="21" height="21" rx="5" fill="#f8ede3"/><rect x="35" y="35" width="21" height="21" rx="10.5" fill="#fff"/></svg>',
+  form: '<svg viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="5" fill="#fff"/><rect x="17" y="16" width="8" height="8" rx="2" fill="#f55a06"/><path d="M30 20h16" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round"/><rect x="17" y="30" width="8" height="8" rx="2" fill="none" stroke="#f55a06" stroke-width="2.5"/><path d="M30 34h16" stroke="#0c0c0c" stroke-width="3" stroke-linecap="round"/><rect x="17" y="44" width="29" height="6" rx="3" fill="#f55a06"/></svg>',
   link: '<svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="16" fill="#fff"/><circle cx="40" cy="32" r="16" fill="none" stroke="#fff" stroke-width="4"/><path d="M32 18.2a16 16 0 0 1 0 27.6a16 16 0 0 1 0-27.6z" fill="#0c0c0c"/></svg>',
-  plane: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#fff"/><path d="M15 31 47 18l-6 29-10-8-5 7-1-10 16-14-19 12z" fill="#3b3bff"/></svg>',
-  trash: '<svg viewBox="0 0 64 64"><path d="M14 18h36l-3 38H17z" fill="#fff"/><rect x="10" y="12" width="44" height="6" rx="3" fill="#dcdcff"/><path d="M26 26v22M32 26v22M38 26v22" stroke="#3b3bff" stroke-width="3" stroke-linecap="round"/></svg>',
-  globe: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#fff"/><ellipse cx="32" cy="32" rx="34" ry="9" fill="none" stroke="#dcdcff" stroke-width="3" transform="rotate(-18 32 32)"/><circle cx="25" cy="26" r="6" fill="#3b3bff"/></svg>'
+  plane: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="#fff"/><path d="M15 31 47 18l-6 29-10-8-5 7-1-10 16-14-19 12z" fill="#f55a06"/></svg>',
+  trash: '<svg viewBox="0 0 64 64"><path d="M14 18h36l-3 38H17z" fill="#fff"/><rect x="10" y="12" width="44" height="6" rx="3" fill="#f8ede3"/><path d="M26 26v22M32 26v22M38 26v22" stroke="#f55a06" stroke-width="3" stroke-linecap="round"/></svg>',
+  globe: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#fff"/><ellipse cx="32" cy="32" rx="34" ry="9" fill="none" stroke="#f8ede3" stroke-width="3" transform="rotate(-18 32 32)"/><circle cx="25" cy="26" r="6" fill="#f55a06"/></svg>'
 };
 
 /* ---------- макеты проектов ---------- */
