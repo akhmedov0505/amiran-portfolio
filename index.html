@@ -8,15 +8,15 @@
 <meta name="theme-color" content="#07071a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..800&family=Golos+Text:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/os.css">
+<link rel="stylesheet" href="assets/os.css?v=20">
 <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-motion')</script>
 </head>
 <body>
 
-<main class="space" aria-label="Мир Амирана">
-  <canvas id="scene" aria-label="3D-планета: на ней стол с компьютером. Нажмите на компьютер, чтобы войти в систему"></canvas>
+<main class="space" aria-label="Комната Амирана">
+  <canvas id="scene" aria-label="3D-комната: Амиран сидит за столом перед ноутбуком с кодом. Нажмите на ноутбук, чтобы войти в систему"></canvas>
   <div class="cssplanet" aria-hidden="true"></div>
-  <div id="hint" aria-hidden="true"><span>Нажми на компьютер</span></div>
+  <div id="hint" aria-hidden="true"><span>Нажми на ноутбук</span></div>
 
   <header class="top">
     <a class="logo" href="index.html"><i></i><span data-name>Амиран Ахмедов</span></a>
@@ -38,14 +38,14 @@
     <p>Делаю игры, приложения и школьные проекты. Посмотрите <b>14 работ</b> в каталоге или исследуйте мою интерактивную систему AmirOS.</p>
     <div class="acts">
       <a class="go catalog-go" href="works.html">Смотреть работы <span aria-hidden="true">↗</span></a>
-      <button class="go experience" id="enter" type="button"><span class="pw" aria-hidden="true"></span>Включить компьютер</button>
+      <button class="go experience" id="enter" type="button"><span class="pw" aria-hidden="true"></span>Открыть ноутбук</button>
       <button class="mus" type="button" data-snd aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b data-track>Музыка</b><small class="s-off">нажми, чтобы включить звук</small><small class="s-on">играет · нажми, чтобы выключить</small></span></button>
     </div>
   </section>
 
   <aside class="side">
     <span>Игры · Приложения · Сайты</span>
-    <span>Крути планету мышкой</span>
+    <span>Поверни комнату мышкой</span>
   </aside>
 </main>
 
@@ -72,7 +72,7 @@
     <aside class="widgets" id="widgets"></aside>
   </div>
   <div class="taskbar">
-    <button class="start" id="space" type="button" title="Вернуться в космос"><i aria-hidden="true"></i><span>В космос</span></button>
+    <button class="start" id="space" type="button" title="Вернуться в комнату"><i aria-hidden="true"></i><span>В комнату</span></button>
     <div class="tabs" id="tabs" aria-label="Открытые окна"></div>
     <div class="tray"><a data-tg data-tg-name href="https://t.me/" target="_blank" rel="noopener">@</a></div>
   </div>
@@ -81,9 +81,9 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="assets/data.js"></script>
-<script src="assets/sound.js"></script>
-<script src="assets/os.js"></script>
-<script src="assets/world.js"></script>
+<script src="assets/data.js?v=20"></script>
+<script src="assets/sound.js?v=20"></script>
+<script src="assets/os.js?v=20"></script>
+<script src="assets/world.js?v=20"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* 3D-мир: планета, стол с ретро-компьютером, спутники. Нужен three.js r128 (UMD). */
+/* 3D-комната: стол, ноутбук с кодом и хозяин за столом. Нужен three.js r128 (UMD). */
 (() => {
 const $ = s => document.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,122 +21,146 @@ const home = new T.Vector3(), look = new T.Vector3();
 camera.position.set(0, 5, 30);
 
 /* свет */
-scene.add(new T.HemisphereLight(0xcfd2ff, 0x150d2e, 0.55));
-const key = new T.DirectionalLight(0xfff1e0, 0.85); key.position.set(5, 8, 6); scene.add(key);
-const rim = new T.DirectionalLight(0x5b5bff, 1.9); rim.position.set(-6, 3, -5); scene.add(rim);
+scene.add(new T.HemisphereLight(0xcfd2ff, 0x1a1236, 0.6));
+const key = new T.DirectionalLight(0xfff1e0, 0.55); key.position.set(4, 7, 5); scene.add(key);
+const rim = new T.DirectionalLight(0x5b5bff, 0.9); rim.position.set(-6, 3, -2); scene.add(rim);
 
 const world = new T.Group(); scene.add(world);
+const M = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.8, flatShading: true, ...o });
+const add = (parent, geo, m, x, y, z) => { const b = new T.Mesh(geo, m); b.position.set(x, y, z); parent.add(b); return b; };
+const box = (p, w, h, d, m, x, y, z) => add(p, new T.BoxGeometry(w, h, d), m, x, y, z);
+const cyl = (p, r1, r2, h, m, x, y, z, n = 16) => add(p, new T.CylinderGeometry(r1, r2, h, n), m, x, y, z);
+const ball = (p, r, m, x, y, z, n = 2) => add(p, new T.IcosahedronGeometry(r, n), m, x, y, z);
+/* конечность: цилиндр от точки a до точки b */
+const limb = (p, a, b, r, m) => {
+  const A = new T.Vector3(...a), B = new T.Vector3(...b), d = B.clone().sub(A);
+  const c = cyl(p, r * 0.85, r, d.length(), m, 0, 0, 0, 10);
+  c.position.copy(A).addScaledVector(d, 0.5);
+  c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
+  ball(p, r, m, ...a, 1); ball(p, r * 0.85, m, ...b, 1);
+  return c;
+};
+const wood = M(0x8a5a38), woodDark = M(0x5c3a28), dark = M(0x1b1b28), metal = M(0xb9bccb, { metalness: 0.45, roughness: 0.4 });
+const blue = M(0x3b3bff), lilac = M(0x8c8cf0), white = M(0xf0eee6), skin = M(0xe9b48c), hair = M(0x2a1a14), jeans = M(0x2b3566), green = M(0x37b26c), clay = M(0xc8653f);
 
-/* планета */
-const R = 2;
-const geo = new T.IcosahedronGeometry(R, 5);
-const pos = geo.attributes.position;
-const col = new Float32Array(pos.count * 3);
-const v = new T.Vector3(), c = new T.Color();
-const nz = (x, y, z) => Math.sin(x * 1.9 + Math.sin(z * 1.4) * 1.3) * 0.5 + Math.sin(y * 2.4 + x * 0.8) * 0.3 + Math.sin(z * 2.7 + y * 1.2 + 1.3) * 0.25;
-const OCEAN = new T.Color(0x2525c8), OCEAN2 = new T.Color(0x4646ff), LAND = new T.Color(0x8c8cf0), PEAK = new T.Color(0xc6c6ff);
-for (let i = 0; i < pos.count; i++) {
-  v.fromBufferAttribute(pos, i).normalize();
-  let n = nz(v.x * 1.6, v.y * 1.6, v.z * 1.6);
-  if (v.y > 0.86) n = 0.3;
-  const land = n > 0.12;
-  v.multiplyScalar(R + (land ? 0.06 + (n - 0.12) * 0.22 : 0));
-  pos.setXYZ(i, v.x, v.y, v.z);
-  if (land) c.copy(LAND).lerp(PEAK, Math.min(1, (n - 0.12) * 2));
-  else c.copy(OCEAN).lerp(OCEAN2, Math.max(0, Math.min(1, (n + 0.6) / 0.72)));
-  col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-}
-geo.setAttribute('color', new T.BufferAttribute(col, 3));
-geo.computeVertexNormals();
-const planet = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0 }));
-world.add(planet);
+/* комната */
+cyl(world, 3.3, 3.45, 0.22, M(0x17173f), 0, -0.11, 0, 48);
+cyl(world, 2.1, 2.1, 0.02, M(0x26266a), 0, 0.012, 0.4, 48);
+box(world, 5, 3.3, 0.16, M(0x1d1d50), 0, 1.65, -1.55);
+box(world, 0.16, 3.3, 2.4, M(0x191945), -2.5, 1.65, -0.43);
+/* окно с луной */
+box(world, 1.34, 1.14, 0.04, white, 1.35, 2.25, -1.46);
+box(world, 1.22, 1.02, 0.05, new T.MeshBasicMaterial({ color: 0x07071f }), 1.35, 2.25, -1.45);
+add(world, new T.CircleGeometry(0.17, 24), new T.MeshBasicMaterial({ color: 0xe6e6ff }), 1.65, 2.47, -1.42);
+[[1.0, 2.55], [1.18, 2.05], [1.5, 1.98], [0.9, 2.2], [1.8, 2.1], [1.3, 2.6]].forEach(([x, y]) => add(world, new T.CircleGeometry(0.014, 6), new T.MeshBasicMaterial({ color: 0xffffff }), x, y, -1.42));
+box(world, 0.03, 1.02, 0.02, white, 1.35, 2.25, -1.41);
+/* постер </> и полка с книгами */
+const poster = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 320; const x = c.getContext('2d'); x.fillStyle = '#3b3bff'; x.fillRect(0, 0, 256, 320); x.fillStyle = '#fff'; x.font = 'bold 96px Menlo, Consolas, monospace'; x.textAlign = 'center'; x.fillText('</>', 128, 175); x.font = 'bold 30px Menlo, Consolas, monospace'; x.fillText('AMIRAN', 128, 250); return new T.CanvasTexture(c); })();
+add(world, new T.PlaneGeometry(0.72, 0.9), new T.MeshBasicMaterial({ map: poster }), -1.55, 2.3, -1.46);
+box(world, 1.2, 0.06, 0.24, wood, -0.2, 2.55, -1.35);
+[[0x3b3bff, 0.3], [0xf0eee6, 0.36], [0xc8653f, 0.26], [0x8c8cf0, 0.33], [0x37b26c, 0.29]].forEach(([c, h], i) => box(world, 0.09, h, 0.18, M(c), -0.66 + i * 0.11, 2.58 + h / 2, -1.35));
+ball(world, 0.12, lilac, 0.22, 2.7, -1.35, 1);
 
-const atm = new T.Mesh(new T.SphereGeometry(R * 1.2, 48, 48), new T.ShaderMaterial({
-  vertexShader: 'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'varying vec3 vN;void main(){float i=pow(0.7-dot(vN,vec3(0.,0.,1.)),3.);gl_FragColor=vec4(0.35,0.35,1.,1.)*i;}',
-  side: T.BackSide, blending: T.AdditiveBlending, transparent: true, depthWrite: false
-}));
-world.add(atm);
+/* стол */
+box(world, 2.9, 0.09, 1.2, wood, 0, 1.0, -0.55);
+[[-1.35, -1.05], [1.35, -1.05], [-1.35, -0.05], [1.35, -0.05]].forEach(([x, z]) => box(world, 0.09, 0.96, 0.09, woodDark, x, 0.48, z));
+/* лампа */
+cyl(world, 0.15, 0.17, 0.04, dark, -1.15, 1.07, -0.85);
+limb(world, [-1.15, 1.08, -0.85], [-1.25, 1.55, -0.9], 0.022, metal);
+limb(world, [-1.25, 1.55, -0.9], [-0.98, 1.78, -0.75], 0.022, metal);
+const shade = add(world, new T.ConeGeometry(0.17, 0.22, 20, 1, true), M(0xffc857, { side: T.DoubleSide, emissive: 0x805a10 }), -0.93, 1.74, -0.72); shade.rotation.z = 0.35;
+const lamp = new T.PointLight(0xffc877, 0.9, 3.2); lamp.position.set(-0.9, 1.6, -0.65); world.add(lamp);
+/* кружка и цветок */
+cyl(world, 0.085, 0.075, 0.18, blue, 0.95, 1.14, -0.35);
+add(world, new T.TorusGeometry(0.05, 0.015, 8, 16), blue, 1.045, 1.14, -0.35);
+cyl(world, 0.13, 0.1, 0.2, clay, 1.18, 1.15, -0.85, 8);
+for (let i = 0; i < 7; i++) { const a = i * 0.9, l = add(world, new T.ConeGeometry(0.06, 0.4, 4), green, 1.18 + Math.sin(a) * 0.06, 1.42, -0.85 + Math.cos(a) * 0.06); l.rotation.set(Math.cos(a) * 0.45, a, -Math.sin(a) * 0.45); }
 
-const rings = new T.Group(); rings.rotation.set(Math.PI / 2.25, 0.3, 0); world.add(rings);
-rings.add(new T.Mesh(new T.RingGeometry(2.95, 2.99, 160), new T.MeshBasicMaterial({ color: 0x9a9aff, side: T.DoubleSide, transparent: true, opacity: 0.5 })));
-{
-  const n = 110, p = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p[i * 3] = Math.cos(a) * 3.35; p[i * 3 + 1] = Math.sin(a) * 3.35; }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3));
-  rings.add(new T.Points(g, new T.PointsMaterial({ color: 0xffffff, size: 0.04, transparent: true, opacity: 0.7 })));
-}
+/* ноутбук */
+const pc = new T.Group(); pc.position.set(0.05, 1.045, -0.5); world.add(pc);
+const base = box(pc, 1.18, 0.05, 0.76, metal, 0, 0.025, 0.1);
+box(pc, 1.04, 0.006, 0.38, dark, 0, 0.053, 0.02);
+for (let r = 0; r < 4; r++) for (let k = 0; k < 13; k++) box(pc, 0.062, 0.01, 0.062, M(0x34344a), -0.468 + k * 0.078, 0.058, -0.105 + r * 0.082);
+box(pc, 0.32, 0.006, 0.18, M(0x9a9db0), 0, 0.053, 0.35);
+const lid = new T.Group(); lid.position.set(0, 0.05, -0.28); lid.rotation.x = -0.16; pc.add(lid);
+const body = box(lid, 1.18, 0.78, 0.035, metal, 0, 0.39, 0);
+box(lid, 1.14, 0.74, 0.008, dark, 0, 0.39, 0.02);
 
-/* стол с компьютером */
-const M = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true, ...o });
-const box = (w, h, d, m, x, y, z) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); return b; };
-const beige = M(0xebe6d8), dark = M(0x1b1b24), wood = M(0x7a5236), blue = M(0x3b3bff), green = M(0x37b26c), clay = M(0xc8653f);
-const desk = new T.Group(); desk.position.set(0, 2.02, 0); desk.scale.setScalar(1.15); world.add(desk);
-desk.add(box(1.7, 0.07, 0.85, wood, 0, 0.55, 0));
-[[-0.78, -0.36], [0.78, -0.36], [-0.78, 0.36], [0.78, 0.36]].forEach(([x, z]) => desk.add(box(0.06, 0.6, 0.06, wood, x, 0.25, z)));
-const pc = new T.Group(); desk.add(pc);
-pc.add(box(0.56, 0.05, 0.5, beige, 0, 0.61, -0.08));
-const body = box(0.98, 0.8, 0.78, beige, 0, 1.03, -0.08); pc.add(body);
-pc.add(box(0.72, 0.56, 0.42, beige, 0, 0.98, -0.62));
-pc.add(box(0.86, 0.66, 0.02, dark, 0, 1.05, 0.31));
-pc.add(box(0.07, 0.03, 0.01, M(0x39d98a, { emissive: 0x39d98a, emissiveIntensity: 1 }), 0.36, 0.7, 0.32));
-desk.add(box(0.82, 0.04, 0.27, beige, 0, 0.6, 0.53));
-desk.add(box(0.74, 0.012, 0.2, M(0xc9c3b2), 0, 0.625, 0.53));
-desk.add(box(0.1, 0.04, 0.16, beige, 0.6, 0.6, 0.5));
-{
-  const mug = new T.Mesh(new T.CylinderGeometry(0.06, 0.055, 0.12, 12), blue); mug.position.set(0.62, 0.65, 0.16); desk.add(mug);
-  const pot = new T.Mesh(new T.CylinderGeometry(0.09, 0.07, 0.15, 8), clay); pot.position.set(-0.68, 0.66, 0.1); desk.add(pot);
-  [[0, 0.2], [0.5, -0.4], [-0.6, 0.3], [1.2, 0.1]].forEach(([a, t]) => {
-    const l = new T.Mesh(new T.ConeGeometry(0.05, 0.3, 4), green);
-    l.position.set(-0.68 + Math.sin(a) * 0.04, 0.84, 0.1 + Math.cos(a) * 0.04); l.rotation.set(t, a, t * 0.6); desk.add(l);
-  });
-}
-
-/* экран компьютера */
-const sc = document.createElement('canvas'); sc.width = 512; sc.height = 384;
+/* экран с кодом */
+const sc = document.createElement('canvas'); sc.width = 768; sc.height = 480;
 const sx = sc.getContext('2d');
 const stex = new T.CanvasTexture(sc);
-const screen = new T.Mesh(new T.PlaneGeometry(0.78, 0.58), new T.MeshBasicMaterial({ map: stex }));
-screen.position.set(0, 1.05, 0.325); pc.add(screen);
-const glow = new T.PointLight(0x8a8aff, 0.9, 3); glow.position.set(0, 1.05, 0.9); pc.add(glow);
-const LINES = ['AmirOS 1.0', '', '> сайты ............ ok', '> приложения ....... ok', '> telegram-боты .... ok', '> аналитика ........ ok', '', 'Нажми, чтобы войти'];
+stex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+const screen = add(lid, new T.PlaneGeometry(1.1, 0.69), new T.MeshBasicMaterial({ map: stex }), 0, 0.395, 0.027);
+const glow = new T.PointLight(0x8a8aff, 1.1, 2.6); glow.position.set(0, 0.45, 0.45); pc.add(glow);
+const K = '#c792ea', V = '#82aaff', S = '#c3e88d', P = '#d6deeb', C = '#697098';
+const CODE = [
+  [[C, '// портфолио Амирана']],
+  [[K, 'const '], [V, 'author'], [P, ' = '], [S, "'Амиран Ахмедов'"], [P, ';']],
+  [[K, 'const '], [V, 'projects'], [P, ' = [']],
+  [[S, "  'Гонка в Кубоград'"], [P, ',']],
+  [[S, "  'Подумай!'"], [P, ',']],
+  [[S, "  'BracketHub'"], [P, ',']],
+  [[P, '];']],
+  [[K, 'function '], [V, 'open'], [P, '() {']],
+  [[P, '  '], [V, 'AmirOS'], [P, '.show(projects);']],
+  [[P, '}']]
+];
+const TOTAL = CODE.reduce((n, l) => n + l.reduce((m, s) => m + s[1].length, 0) + 1, 0);
 let hover = false;
 const drawScreen = t => {
-  sx.fillStyle = hover ? '#14147a' : '#0b0b33'; sx.fillRect(0, 0, 512, 384);
-  const g = sx.createRadialGradient(256, 192, 20, 256, 192, 320); g.addColorStop(0, 'rgba(90,90,255,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  sx.fillStyle = g; sx.fillRect(0, 0, 512, 384);
-  const shown = Math.min(LINES.length, Math.floor(t * 3));
-  sx.font = 'bold 30px Menlo, Consolas, monospace';
-  for (let i = 0; i < shown; i++) {
-    sx.fillStyle = i === 0 ? '#8f8fff' : i === LINES.length - 1 ? '#ffffff' : '#c9ccff';
-    sx.fillText(LINES[i], 34, 58 + i * 40);
+  sx.fillStyle = hover ? '#171750' : '#0d0d2b'; sx.fillRect(0, 0, 768, 480);
+  sx.fillStyle = '#1b1b45'; sx.fillRect(0, 0, 768, 44);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { sx.fillStyle = c; sx.beginPath(); sx.arc(24 + i * 26, 22, 8, 0, 7); sx.fill(); });
+  sx.font = '22px Menlo, Consolas, monospace'; sx.fillStyle = '#9a9ac8'; sx.fillText('portfolio.js', 120, 30);
+  let left = RM ? TOTAL : Math.floor(t * 34) % (TOTAL + 140), cx = 62, cy = 84;
+  sx.font = 'bold 26px Menlo, Consolas, monospace';
+  for (let i = 0; i < CODE.length && left > 0; i++) {
+    cx = 62; cy = 84 + i * 35;
+    sx.fillStyle = '#4a4a78'; sx.fillText(String(i + 1).padStart(2, ' '), 10, cy);
+    for (const [c, s] of CODE[i]) { const part = s.slice(0, left); left -= part.length; sx.fillStyle = c; sx.fillText(part, cx, cy); cx += sx.measureText(part).width; if (left <= 0) break; }
+    left -= 1;
   }
-  if (shown >= LINES.length && Math.floor(t * 2) % 2) { sx.fillStyle = '#fff'; sx.fillRect(34 + sx.measureText(LINES[LINES.length - 1]).width + 8, 58 + (LINES.length - 1) * 40 - 26, 16, 30); }
-  sx.fillStyle = 'rgba(0,0,0,.22)'; for (let y = 0; y < 384; y += 4) sx.fillRect(0, y, 512, 2);
+  if (Math.floor(t * 2) % 2) { sx.fillStyle = '#fff'; sx.fillRect(cx + 3, cy - 22, 12, 27); }
+  sx.fillStyle = '#3b3bff'; sx.fillRect(0, 432, 768, 48);
+  sx.fillStyle = '#fff'; sx.textAlign = 'center'; sx.fillText('Нажми, чтобы войти', 384, 465); sx.textAlign = 'left';
   stex.needsUpdate = true;
 };
 
-/* спутники */
-const orbit = (r, tx, tz, speed, obj, phase = 0) => { const o = new T.Group(); o.rotation.set(tx, 0, tz); o.add(obj); world.add(o); return { o, obj, r, speed, phase }; };
-const plane = (() => {
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute([
-    0.35, 0, 0, -0.25, 0, 0.22, -0.15, 0.02, 0,
-    0.35, 0, 0, -0.15, 0.02, 0, -0.25, 0, -0.22,
-    0.35, 0, 0, -0.15, 0.02, 0, -0.22, -0.1, 0], 3));
-  g.computeVertexNormals();
-  return new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xffffff, side: T.DoubleSide, flatShading: true }));
-})();
-const sat = (() => {
-  const s = new T.Group();
-  s.scale.setScalar(0.7); s.add(box(0.18, 0.18, 0.26, M(0xd6d6e6, { metalness: 0.4 }), 0, 0, 0));
-  s.add(box(0.46, 0.012, 0.18, M(0x3b3bff, { metalness: 0.3, roughness: 0.4 }), 0.33, 0, 0));
-  s.add(box(0.46, 0.012, 0.18, M(0x3b3bff, { metalness: 0.3, roughness: 0.4 }), -0.33, 0, 0));
-  return s;
-})();
-const moon = new T.Mesh(new T.IcosahedronGeometry(0.3, 1), M(0xc4c4ff));
-const orbs = [orbit(3.6, 0.45, 0.2, 0.5, plane), orbit(4.3, -0.55, 0.35, 0.32, sat, 2), orbit(5.6, 0.2, -0.3, 0.12, moon, 4)];
+/* стул */
+const me = new T.Group(); me.position.x = -0.2; world.add(me);
+const chair = M(0x2c2c5c);
+box(me, 0.66, 0.09, 0.62, chair, 0, 0.56, 0.62);
+box(me, 0.6, 0.62, 0.09, chair, 0, 0.99, 0.95);
+limb(me, [0, 0.55, 0.9], [0, 0.75, 0.96], 0.04, dark);
+cyl(me, 0.045, 0.045, 0.46, metal, 0, 0.3, 0.62);
+for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; limb(me, [0, 0.1, 0.62], [Math.sin(a) * 0.34, 0.06, 0.62 + Math.cos(a) * 0.34], 0.035, dark); }
 
+/* я за столом */
+const torso = new T.Group(); me.add(torso);
+const chest = cyl(torso, 0.2, 0.25, 0.6, blue, 0, 0.93, 0.62); chest.rotation.x = -0.1;
+ball(torso, 0.2, blue, 0, 1.22, 0.59).scale.set(1.15, 0.7, 0.85);
+box(torso, 0.26, 0.14, 0.1, M(0x2c2cd0), 0, 1.2, 0.77);
+const headG = new T.Group(); headG.position.set(0, 1.47, 0.55); torso.add(headG);
+cyl(torso, 0.07, 0.08, 0.1, skin, 0, 1.33, 0.56);
+ball(headG, 0.2, skin, 0, 0, 0, 3);
+ball(headG, 0.214, hair, 0, 0.035, 0.028, 2).scale.set(1, 0.97, 1);
+ball(headG, 0.09, hair, 0.03, 0.2, -0.07, 1);
+[-1, 1].forEach(s => { ball(headG, 0.045, skin, s * 0.2, -0.02, 0, 1); const cup = cyl(headG, 0.08, 0.08, 0.07, dark, s * 0.225, -0.01, 0); cup.rotation.z = Math.PI / 2; });
+add(headG, new T.TorusGeometry(0.232, 0.022, 8, 24, Math.PI), dark, 0, -0.01, 0);
+[-1, 1].forEach(s => ball(headG, 0.024, dark, s * 0.075, 0, -0.188, 1));
+const hands = [-1, 1].map(s => {
+  limb(torso, [s * 0.23, 1.18, 0.6], [s * 0.37, 0.98, 0.34], 0.075, blue);
+  limb(torso, [s * 0.37, 0.98, 0.34], [0.25 + s * 0.2, 1.12, -0.16], 0.06, blue);
+  return ball(torso, 0.058, skin, 0.25 + s * 0.2, 1.125, -0.23, 1);
+});
+[-1, 1].forEach(s => {
+  limb(me, [s * 0.13, 0.66, 0.62], [s * 0.17, 0.66, 0.1], 0.09, jeans);
+  limb(me, [s * 0.17, 0.66, 0.1], [s * 0.17, 0.12, 0.06], 0.07, jeans);
+  box(me, 0.15, 0.09, 0.28, white, s * 0.17, 0.07, -0.01);
+});
+
+/* значки */
 const sprite = (draw, s) => {
   const c2 = document.createElement('canvas'); c2.width = c2.height = 256; draw(c2.getContext('2d'));
   const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c2), transparent: true, depthWrite: false })); sp.scale.setScalar(s); return sp;
@@ -147,9 +171,8 @@ const bubble = (ctx, bg, fg, txt) => {
   ctx.fillStyle = fg; ctx.font = 'bold 72px Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 128, 112);
 };
 const floats = [
-  [sprite(x => bubble(x, '#ffffff', '#3b3bff', '</>'), 0.75), -2.9, 2.2, 0.6],
-  [sprite(x => bubble(x, '#3b3bff', '#ffffff', '•••'), 0.7), 2.8, 2.6, -0.3],
-  [sprite(x => { x.fillStyle = '#fff'; [50, 90, 130, 170].forEach((h, i) => { x.fillRect(48 + i * 44, 210 - h, 30, h); }); x.fillStyle = '#3b3bff'; x.fillRect(180, 40, 30, 170); }, 0.6), 2.4, -0.6, 1.2]
+  [sprite(x => bubble(x, '#ffffff', '#3b3bff', '{ }'), 0.55), -1.9, 1.55, -0.2],
+  [sprite(x => bubble(x, '#3b3bff', '#ffffff', '</>'), 0.5), 2.2, 1.6, -0.4]
 ];
 floats.forEach(([sp, x, y, z]) => { sp.position.set(x, y, z); world.add(sp); });
 
@@ -162,14 +185,16 @@ floats.forEach(([sp, x, y, z]) => { sp.position.set(x, y, z); world.add(sp); });
   scene.add(stars);
 }
 
-/* размеры и камера */
+/* размеры и камера: вид из-за правого плеча */
+const DIR = new T.Vector3(0.6, 0.36, 0.72).normalize(), side = new T.Vector3(0.768, 0, -0.64);
 const resize = () => {
-  const w = innerWidth, h = innerHeight, por = h > w * 1.1;
+  const w = innerWidth, h = innerHeight, por = h > w * 1.1, wide = w / h > 1.25;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = por ? 46 : 36; camera.updateProjectionMatrix();
-  const shift = w / h > 1.25 ? -2.3 : 0;
-  home.set(shift, por ? 1.6 : 2.6, por ? 19.5 : 12.5);
-  look.set(shift, por ? -2.4 : 1.3, 0);
+  const dist = por ? Math.max(9, 5.4 / camera.aspect) : wide ? 7.5 : 9;
+  look.set(0, por ? -0.55 : 1.15, -0.4);
+  if (wide) look.addScaledVector(side, -1.45);
+  home.copy(look).addScaledVector(DIR, dist);
 };
 resize();
 addEventListener('resize', resize);
@@ -181,7 +206,7 @@ const targets = [body, screen];
 const hit = e => { ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); return ray.intersectObjects(targets, false).length > 0; };
 cv.addEventListener('pointermove', e => {
   mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1;
-  if (drag) { const dx = e.clientX - drag.x; drag.x = e.clientX; velY = dx * 0.006; rotY += velY; drag.moved += Math.abs(dx); }
+  if (drag) { const dx = e.clientX - drag.x; drag.x = e.clientX; velY = dx * 0.003; rotY = Math.max(-0.45, Math.min(0.35, rotY + velY)); drag.moved += Math.abs(dx); }
   if (mode === 'orbit') { hover = hit(e); cv.style.cursor = hover ? 'pointer' : drag ? 'grabbing' : 'grab'; }
 });
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, moved: 0 }; cv.setPointerCapture(e.pointerId); });
@@ -193,14 +218,14 @@ W.enter = () => {
   if (mode === 'zoom') return;
   if (!G || RM) { window.OS?.show(); return; }
   mode = 'zoom'; root.classList.add('zooming'); window.SND?.whoosh();
-  const st = { r: rotY }; const goal = Math.round(rotY / (Math.PI * 2)) * Math.PI * 2; velY = 0;
+  const st = { r: rotY }; const goal = 0; velY = 0;
   const lk = look.clone();
   const tl = G.timeline();
   tl.to(st, { r: goal, duration: 0.7, ease: 'power3.inOut', onUpdate: () => { rotY = st.r; } }, 0);
   tl.add(() => {
     screen.getWorldPosition(sp); screen.getWorldQuaternion(sq);
     const n = new T.Vector3(0, 0, 1).applyQuaternion(sq);
-    const to = sp.clone().add(n.multiplyScalar(0.62));
+    const to = sp.clone().add(n.multiplyScalar(0.8));
     G.to(lk, { x: sp.x, y: sp.y, z: sp.z, duration: 1.5, ease: 'expo.inOut' });
     G.to(camera.position, { x: to.x, y: to.y, z: to.z, duration: 1.5, ease: 'expo.inOut', onUpdate: () => camera.lookAt(lk) });
     G.to('#flash', { opacity: 1, duration: 0.35, delay: 1.25, onComplete: () => window.OS?.show() });
@@ -229,22 +254,19 @@ const loop = now => {
   requestAnimationFrame(loop);
   if (!running || document.hidden) return;
   const t = (now - t0) / 1000;
-  if (now - last > 90) { drawScreen(t); last = now; }
-  if (!drag) { velY *= 0.94; rotY += velY; }
+  if (now - last > 60) { drawScreen(t); last = now; }
+  if (!drag) { velY *= 0.9; rotY = Math.max(-0.45, Math.min(0.35, rotY + velY)); }
   world.rotation.y = rotY;
   if (!RM) {
-    planet.rotation.y += 0.0012;
-    rings.rotation.z += 0.0008;
     stars.rotation.y += 0.00015;
-    orbs.forEach(o => {
-      const a = t * o.speed + o.phase;
-      o.obj.position.set(Math.cos(a) * o.r, 0, Math.sin(a) * o.r);
-      o.obj.rotation.y = -(a + Math.PI / 2);
-      if (o.obj === sat) o.obj.rotation.x = t * 0.6;
-    });
-    floats.forEach(([s, x, y, z], i) => { s.position.y = y + Math.sin(t * 1.2 + i * 2) * 0.12; });
-    glow.intensity = (hover ? 1.6 : 0.9) + Math.sin(t * 9) * 0.05;
+    hands.forEach((h, i) => { h.position.y = 1.125 + Math.max(0, Math.sin(t * 11 + i * Math.PI)) * 0.025; });
+    torso.position.y = Math.sin(t * 1.6) * 0.006;
+    headG.rotation.y = Math.sin(t * 0.5) * 0.12;
+    floats.forEach(([s, x, y, z], i) => { s.position.y = y + Math.sin(t * 1.2 + i * 2) * 0.09; });
+    glow.intensity = (hover ? 1.8 : 1.1) + Math.sin(t * 9) * 0.05;
   }
+  /* при влёте в экран хозяин не заслоняет камеру */
+  me.visible = !(mode === 'zoom' && camera.position.distanceTo(home) > 2.2);
   if (mode === 'orbit') {
     tmp.set(home.x + mx * 0.7, home.y - my * 0.35, home.z);
     camera.position.lerp(tmp, 0.05);
@@ -252,7 +274,7 @@ const loop = now => {
   }
   renderer.render(scene, camera);
   if (hint) {
-    screen.getWorldPosition(sp); sp.y += 0.55; sp.project(camera);
+    screen.getWorldPosition(sp); sp.y += 0.5; sp.project(camera);
     hint.style.transform = `translate(${(sp.x * 0.5 + 0.5) * innerWidth}px,${(-sp.y * 0.5 + 0.5) * innerHeight}px)`;
   }
 };
