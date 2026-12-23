@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<title>Степики</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<style>
+  :root{--bg:#fff8ec;--card:#fff;--ink:#2b2340;--muted:#7b7290;--accent:#ffb020;--accent2:#7b5cff;--bad:#e5484d;--good:#1f9d55;--line:#efe6d6}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:140px}
+  header{display:flex;align-items:center;gap:10px;justify-content:center;padding:18px 16px 6px}
+  header h1{margin:0;font-size:28px;letter-spacing:-.5px}
+  .logo{font-size:30px}
+  main{max-width:560px;margin:0 auto;padding:0 14px}
+  .tabs,.seg{display:flex;gap:6px;background:#f4ead8;border-radius:14px;padding:4px;margin:12px auto;max-width:560px}
+  .tabs{margin:12px 14px}
+  @media(min-width:588px){.tabs{margin:12px auto}}
+  .tabs button,.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font-weight:600;color:var(--muted);font-size:15px}
+  .tabs button.on,.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0001}
+  .card{background:var(--card);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 2px 10px #5a3e0010}
+  h2{font-size:17px;margin:0 0 10px}
+  label{display:block;font-size:14px;color:var(--muted);margin:10px 0}
+  input,select{display:block;width:100%;margin-top:6px;padding:12px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--accent2)}
+  button{font:inherit;cursor:pointer}
+  .primary{width:100%;border:0;background:var(--accent2);color:#fff;padding:13px;border-radius:12px;font-weight:700;font-size:16px;margin-top:8px}
+  .primary:disabled{opacity:.45}
+  .ghost{border:1.5px solid var(--line);background:#fff;padding:11px;border-radius:12px;font-weight:600;flex:1}
+  .row{display:flex;gap:8px}
+  .hint{font-size:13px;color:var(--muted);margin:4px 0 6px}
+  .balance{text-align:center;background:linear-gradient(135deg,#ffcf5a,#ffa31a);color:#3a2600}
+  .balance .who{font-weight:600;opacity:.85}
+  .balance .big{font-size:64px;font-weight:800;line-height:1.1;margin-top:6px}
+  .balance .unit{font-weight:600}
+  .hist{list-style:none;margin:0;padding:0}
+  .hist li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .hist li:first-child{border-top:0}
+  .amt{font-weight:800;min-width:46px}
+  .amt.p{color:var(--good)} .amt.m{color:var(--bad)}
+  .hist .r{flex:1}
+  .hist .d{color:var(--muted);font-size:12px;white-space:nowrap}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 0}
+  .filters{display:flex;gap:8px}
+  .filters select{flex:0 0 38%;margin:0}.filters input{margin:0}
+  .selall{display:flex;align-items:center;gap:8px;color:var(--ink);margin:14px 0 4px}
+  .selall input,.st input[type=checkbox]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent2)}
+  .students{list-style:none;margin:0;padding:0}
+  .st{border-top:1px solid var(--line)}
+  .st .main{display:flex;align-items:center;gap:10px;padding:10px 0}
+  .st .nm{flex:1;font-weight:600}
+  .st .cl{color:var(--muted);font-weight:500;font-size:13px;margin-left:4px}
+  .st .bl{font-weight:800;color:#b36b00}
+  .st .more{border:0;background:#f4ead8;border-radius:8px;padding:4px 10px;font-weight:700;color:var(--muted)}
+  .st .tools{display:flex;gap:6px;padding:0 0 12px;flex-wrap:wrap}
+  .st .tools input{flex:1;min-width:110px;margin:0;padding:9px}
+  .st .tools button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600}
+  .st .tools .del{color:var(--bad)}
+  #bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -4px 18px #0002;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  #bar .in{max-width:560px;margin:0 auto}
+  .chips{display:flex;gap:6px;margin-bottom:8px}
+  .chips button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 0;font-weight:700}
+  .chips button.m{color:var(--bad)}
+  .barrow{display:flex;gap:6px}
+  .barrow input{margin:0;padding:10px}
+  .barrow #amt{flex:0 0 76px;text-align:center;font-weight:700}
+  .barrow .primary{margin:0;width:auto;padding:10px 14px;white-space:nowrap}
+  #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-120%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;transition:transform .25s;max-width:90%;z-index:9;text-align:center}
+  #toast.show{transform:translate(-50%,0)} #toast.err{background:var(--bad)}
+  [hidden]{display:none!important}
+  /* больше воздуха */
+  body{padding-bottom:170px;line-height:1.45}
+  header{padding:26px 16px 10px}
+  header h1{font-size:30px}
+  main{max-width:680px;padding:0 18px}
+  .tabs,.seg{max-width:680px;padding:5px;gap:8px;margin:16px auto 18px}
+  .tabs{margin:16px 18px 18px}
+  @media(min-width:716px){.tabs{margin:16px auto 18px}}
+  .tabs button,.seg button{padding:13px}
+  .card{padding:24px 22px;margin:0 0 18px;border-radius:20px}
+  h2{font-size:18px;margin:0 0 16px}
+  label{margin:0 0 16px}
+  input,select{margin-top:8px;padding:14px}
+  .primary{padding:15px;margin-top:6px}
+  .hint{margin:0 0 14px}
+  .row{gap:12px;margin-bottom:18px}
+  .ghost{padding:14px}
+  .balance{padding:30px 22px}
+  .balance .big{font-size:68px;margin:10px 0 2px}
+  .ava{font-size:52px;margin-bottom:8px}
+  .rank{margin-top:10px}
+  .hist li{padding:14px 0;gap:14px}
+  .plist li{padding:14px 4px;gap:14px}
+  .st .main{padding:14px 0;gap:14px}
+  .st .tools{gap:10px;padding:0 0 16px}
+  .filters{gap:12px;margin-bottom:6px}
+  .selall{margin:18px 0 8px}
+  .avagrid{gap:10px;margin:0 0 20px}
+  .avagrid button{padding:8px 0}
+  .summary{gap:12px}
+  .summary div{padding:14px 10px}
+  .summary b{margin-bottom:4px}
+  #bar{padding:14px 18px calc(14px + env(safe-area-inset-bottom))}
+  #bar .in{max-width:680px}
+  .chips{gap:8px;margin-bottom:12px}
+  .chips button{padding:10px 0}
+  .barrow{gap:10px}
+  .barrow input{padding:12px}
+  #pBack{margin:0 0 18px !important;padding:12px 18px}
+  .ava{font-size:46px;line-height:1}
+  .rank{font-size:13px;font-weight:600;opacity:.85;margin-top:6px}
+  .avagrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 4px}
+  .avagrid button{font-size:24px;border:2px solid transparent;background:#f8f2e6;border-radius:10px;padding:4px 0}
+  .avagrid button.on{border-color:var(--accent2);background:#fff}
+  .plist{list-style:none;margin:0;padding:0}
+  .plist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+  .plist li:first-child{border-top:0}
+  .plist .pa{font-size:26px;width:34px;text-align:center}
+  .plist .nm{flex:1;font-weight:600}
+  .plist .me{font-size:11px;background:var(--accent2);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .aboutp{margin:0;font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .summary div{background:#f8f2e6;border-radius:12px;padding:10px;text-align:center}
+  .summary b{display:block;font-size:18px}
+  .summary span{font-size:12px;color:var(--muted)}
+  .st .nm{cursor:pointer}
+</style>
+</head>
+<body>
+<header><span class="logo">⭐</span><h1>Степики</h1></header>
+<nav class="tabs" id="tabs">
+  <button data-tab="kid" class="on">Я ученик</button>
+  <button data-tab="teacher">Учитель</button>
+</nav>
+
+<main>
+  <!-- УЧЕНИК -->
+  <section id="kid">
+    <div id="kidAuth" class="card">
+      <div class="seg" id="seg">
+        <button data-mode="login" class="on">Вход</button>
+        <button data-mode="reg">Регистрация</button>
+      </div>
+      <form id="kidForm" autocomplete="off">
+        <label>Имя и фамилия<input id="kName" maxlength="40" required placeholder="Например: Алина Ким"></label>
+        <label>Класс<input id="kCls" maxlength="6" required placeholder="Например: 5А"></label>
+        <label>PIN-код (4 цифры)<input id="kPin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="••••"></label>
+        <p class="hint" id="regHint" hidden>Придумай 4 цифры и запомни их — они нужны для входа. Никому не говори свой PIN.</p>
+        <button class="primary" id="kSubmit">Войти</button>
+      </form>
+    </div>
+
+    <div id="kidHome" hidden>
+      <div class="seg" id="kSeg">
+        <button data-v="me" class="on">Мой профиль</button>
+        <button data-v="all">Ученики</button>
+      </div>
+
+      <div id="kMe">
+        <div class="card balance">
+          <div class="ava" id="kAva">🙂</div>
+          <div class="who" id="kWho"></div>
+          <div class="big" id="kBal">0</div>
+          <div class="unit" id="kUnit">степиков</div>
+          <div class="rank" id="kRank"></div>
+        </div>
+        <div class="card">
+          <h2>Мой профиль</h2>
+          <div class="hint">Выбери аватар</div>
+          <div class="avagrid" id="avaGrid"></div>
+          <label>О себе<input id="kAbout" maxlength="80" placeholder="Например: люблю футбол и математику"></label>
+          <button class="primary" id="kSave">Сохранить</button>
+        </div>
+        <div class="card">
+          <h2>История</h2>
+          <ul class="hist" id="kHist"></ul>
+        </div>
+        <div class="row">
+          <button class="ghost" id="kRefresh">Обновить</button>
+          <button class="ghost" id="kOut">Выйти</button>
+        </div>
+      </div>
+
+      <div id="kAll" hidden>
+        <div class="card">
+          <div class="filters">
+            <select id="pCls"></select>
+            <input id="pSearch" placeholder="Поиск по имени">
+          </div>
+          <ul class="plist" id="pList"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- УЧИТЕЛЬ -->
+  <section id="teacher" hidden>
+    <form id="tAuth" class="card">
+      <label>Пароль учителя<input id="tPw" type="password" inputmode="numeric" required></label>
+      <button class="primary">Войти</button>
+    </form>
+
+    <div id="tHome" hidden>
+      <div class="card">
+        <h2>Классы</h2>
+        <div class="summary" id="tSum"></div>
+      </div>
+      <div class="card">
+        <div class="filters">
+          <select id="tCls"></select>
+          <input id="tSearch" placeholder="Поиск по имени">
+        </div>
+        <label class="selall"><input type="checkbox" id="tAll"> Выбрать всех в списке</label>
+        <ul class="students" id="tList"></ul>
+      </div>
+      <div class="card">
+        <h2>Последние начисления</h2>
+        <ul class="hist" id="tHist"></ul>
+      </div>
+      <div class="row"><button class="ghost" id="tRefresh">Обновить</button><button class="ghost" id="tOut">Выйти</button></div>
+    </div>
+  </section>
+
+  <!-- ЧУЖОЙ ПРОФИЛЬ -->
+  <section id="pView" hidden>
+    <button class="ghost" id="pBack" style="flex:none;margin-top:4px">← Назад</button>
+    <div class="card balance">
+      <div class="ava" id="vAva"></div>
+      <div class="who" id="vWho"></div>
+      <div class="big" id="vBal"></div>
+      <div class="unit" id="vUnit"></div>
+      <div class="rank" id="vRank"></div>
+    </div>
+    <div class="card"><h2>О себе</h2><p class="aboutp" id="vAbout"></p></div>
+    <div class="card" id="vHistCard" hidden><h2>История</h2><ul class="hist" id="vHist"></ul></div>
+  </section>
+</main>
+
+<div id="bar" hidden>
+  <div class="in">
+    <div class="chips" id="chips">
+      <button data-v="1">+1</button><button data-v="5">+5</button><button data-v="10">+10</button>
+      <button data-v="-1" class="m">−1</button><button data-v="-5" class="m">−5</button>
+    </div>
+    <div class="barrow">
+      <input id="amt" type="number" inputmode="numeric" value="5">
+      <input id="reason" maxlength="100" placeholder="За что (необязательно)">
+      <button class="primary" id="give" disabled>Начислить</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+const PW='1234', S=[], H=[];
+const AV=['🦊','🐼','🐯','🦁','🐸','🐵','🐧','🦄','🐙','🐢','🐱','🐶','🚀','⚽','🎨','🎮'];
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());};
+const cn=s=>String(s||'').replace(/[^\p{L}\p{M}\s\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,40);
+const cc=s=>String(s||'').replace(/[^\p{L}\d]/gu,'').toUpperCase().slice(0,6);
+const ct=s=>String(s||'').replace(/[\r\n\t]+/g,' ').trim().slice(0,80);
+const pin=p=>{p=String(p||'').trim();if(!/^\d{4}$/.test(p))throw new Error('PIN-код — это 4 цифры');return p;};
+const same=(s,n,c)=>s.name.toLowerCase()===n.toLowerCase()&&s.cls===c;
+const pub=s=>({id:s.id,name:s.name,cls:s.cls,balance:s.balance,avatar:s.avatar||'',about:s.about||''});
+const hist=(id,l)=>H.filter(h=>!id||h.id===id).slice(-l).reverse();
+const tok=s=>s.id+'.'+s.pin+'t';
+const me=t=>{const s=S.find(x=>tok(x)===String(t));if(!s)throw new Error('Войдите заново');return s;};
+const adm=p=>{if(String(p)!==PW)throw new Error('Неверный пароль');};
+const data=p=>{adm(p);return{students:S.map(pub).sort((a,b)=>a.cls.localeCompare(b.cls,'ru',{numeric:true})||a.name.localeCompare(b.name,'ru')),history:hist(null,100)};};
+const lt=t=>{const s=me(t);return{student:pub(s),history:hist(s.id,50),token:tok(s)};};
+const api={
+ register(n,c,p){n=cn(n);c=cc(c);p=pin(p);if(n.length<2)throw new Error('Введите имя');if(!c)throw new Error('Введите класс, например 5А');
+  if(S.some(s=>same(s,n,c)))throw new Error('Такой ученик в этом классе уже есть. Нажмите «Вход».');
+  const s={id:Math.random().toString(36).slice(2,10),name:n,cls:c,pin:p,balance:0,avatar:'',about:''};S.push(s);return lt(tok(s));},
+ login(n,c,p){n=cn(n);c=cc(c);p=pin(p);const s=S.find(x=>same(x,n,c));if(!s||s.pin!==p)throw new Error('Неверное имя, класс или PIN-код');return lt(tok(s));},
+ loginToken:lt,
+ updateProfile(t,a,ab){const s=me(t);s.avatar=AV.includes(a)?a:'';s.about=ct(ab);return lt(t);},
+ profiles(t){me(t);return S.map(pub);},
+ adminData:data,
+ adminAward(p,ids,a,r){adm(p);a=Math.round(Number(a));if(!a)throw new Error('Укажите количество степиков');r=String(r||'').trim().slice(0,100);const t=now();
+  ids.forEach(id=>{const s=S.find(x=>x.id===id);if(!s)return;const nb=Math.max(0,s.balance+a),d=nb-s.balance;if(!d)return;s.balance=nb;H.push({date:t,id:s.id,name:s.name,cls:s.cls,amount:d,reason:r});});return data(p);},
+ adminResetPin(p,id,np){adm(p);np=pin(np);const s=S.find(x=>x.id===id);if(s)s.pin=np;return data(p);},
+ adminClearAbout(p,id){adm(p);const s=S.find(x=>x.id===id);if(s)s.about='';return data(p);},
+ adminDelete(p,id){adm(p);const i=S.findIndex(x=>x.id===id);if(i>=0)S.splice(i,1);return data(p);}
+};
+window.google={script:{run:{withSuccessHandler(ok){return{withFailureHandler(fail){return new Proxy({},{get:(_,fn)=>(...a)=>setTimeout(()=>{try{ok(JSON.parse(JSON.stringify(api[fn](...a))));}catch(e){fail(e);}},200)});}};}}}};
+})();
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const call = (fn, ...a) => new Promise((res, rej) =>
+  google.script.run.withSuccessHandler(res)
+    .withFailureHandler(e => rej(new Error(String(e && e.message || e).replace(/^(Error|Exception|Ошибка):\s*/i, ''))))[fn](...a));
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+                set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+
+function plural(n){ n = Math.abs(n) % 100; const d = n % 10;
+  if (n > 10 && n < 20) return 'степиков'; if (d === 1) return 'степик'; if (d >= 2 && d <= 4) return 'степика'; return 'степиков'; }
+
+let toastT;
+function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 3000); }
+
+async function busy(btn, fn){ const was = btn.textContent; btn.disabled = true; btn.textContent = '…';
+  try { await fn(); } catch(e){ toast(e.message, true); } finally { btn.disabled = false; btn.textContent = was; updateGive(); } }
+
+function renderHist(ul, items, showWho){
+  ul.replaceChildren();
+  if (!items.length) { ul.append(el('li', 'empty', 'Пока пусто')); return; }
+  items.forEach(h => {
+    const li = el('li');
+    li.append(el('span', 'amt ' + (h.amount > 0 ? 'p' : 'm'), (h.amount > 0 ? '+' : '−') + Math.abs(h.amount)));
+    const r = el('span', 'r');
+    if (showWho) { const b = el('b', null, h.name + ' '); r.append(b, el('span', 'cl', h.cls + (h.reason ? ' · ' : ''))); }
+    if (h.reason) r.append(document.createTextNode(h.reason));
+    li.append(r, el('span', 'd', h.date));
+    ul.append(li);
+  });
+}
+
+/* ---------- вкладки ---------- */
+let TAB = 'kid';
+function showTab(t){ TAB = t; $('#pView').hidden = true;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === t));
+  $('#kid').hidden = t !== 'kid'; $('#teacher').hidden = t !== 'teacher';
+  $('#bar').hidden = !(t === 'teacher' && T.pw); }
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); };
+
+/* ---------- общее: профили ---------- */
+const AVATARS = ['🦊','🐼','🐯','🦁','🐸','🐵','🐧','🦄','🐙','🐢','🐱','🐶','🚀','⚽','🎨','🎮'];
+const avaOf = s => s.avatar || '🙂';
+function rankOf(list, s){ const mates = list.filter(x => x.cls === s.cls);
+  return { place: 1 + mates.filter(x => x.balance > s.balance).length, total: mates.length }; }
+const rankText = (list, s) => { const r = rankOf(list, s); return r.total > 1 ? r.place + ' место в классе из ' + r.total : ''; };
+
+function showProfile(s, list, history){
+  $('#kid').hidden = true; $('#teacher').hidden = true; $('#bar').hidden = true; $('#pView').hidden = false;
+  $('#vAva').textContent = avaOf(s); $('#vWho').textContent = s.name + ' · ' + s.cls;
+  $('#vBal').textContent = s.balance; $('#vUnit').textContent = plural(s.balance);
+  $('#vRank').textContent = rankText(list, s);
+  $('#vAbout').textContent = s.about || 'Пока ничего не написал(а)';
+  $('#vHistCard').hidden = !history;
+  if (history) renderHist($('#vHist'), history, false);
+  window.scrollTo(0, 0);
+}
+$('#pBack').onclick = () => showTab(TAB);
+
+function fillClasses(sel, list, keep){
+  const classes = [...new Set(list.map(s => s.cls))].sort((a,b) => a.localeCompare(b, 'ru', { numeric: true }));
+  const cur = sel.value || keep || ''; sel.replaceChildren();
+  const all = el('option', null, 'Все классы'); all.value = ''; sel.append(all);
+  classes.forEach(c => { const o = el('option', null, c); o.value = c; sel.append(o); });
+  sel.value = classes.includes(cur) ? cur : '';
+}
+
+/* ---------- ученик ---------- */
+let mode = 'login', K = null;
+const saved = store.get('stepiki_kid'); if (saved) { $('#kName').value = saved.name || ''; $('#kCls').value = saved.cls || ''; }
+
+$('#seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.mode;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  $('#regHint').hidden = mode !== 'reg'; $('#kSubmit').textContent = mode === 'reg' ? 'Зарегистрироваться' : 'Войти'; };
+
+$('#kidForm').onsubmit = e => { e.preventDefault();
+  const name = $('#kName').value, cls = $('#kCls').value, pin = $('#kPin').value;
+  busy($('#kSubmit'), async () => {
+    const r = await call(mode === 'reg' ? 'register' : 'login', name, cls, pin);
+    K = r.token; store.set('stepiki_kid', { name: r.student.name, cls: r.student.cls, token: r.token });
+    $('#kPin').value = ''; showKid(r); if (mode === 'reg') toast('Готово! Ты зарегистрирован 🎉');
+  }); };
+
+/* автовход по сохранённому токену */
+if (saved && saved.token) {
+  $('#kidAuth').hidden = true;
+  call('loginToken', saved.token).then(r => { K = r.token; showKid(r); })
+    .catch(() => { store.set('stepiki_kid', { name: saved.name, cls: saved.cls }); $('#kidAuth').hidden = false; });
+}
+
+let ME = null, P = [], myAva = '';
+function showKid(r){
+  ME = r.student; $('#kidAuth').hidden = true; $('#kidHome').hidden = false;
+  $('#kAva').textContent = avaOf(ME);
+  $('#kWho').textContent = ME.name + ' · ' + ME.cls;
+  $('#kBal').textContent = ME.balance; $('#kUnit').textContent = plural(ME.balance);
+  myAva = ME.avatar || ''; $('#kAbout').value = ME.about || ''; renderAvaGrid();
+  renderHist($('#kHist'), r.history, false);
+  loadProfiles();
+}
+function renderAvaGrid(){ const g = $('#avaGrid'); g.replaceChildren();
+  AVATARS.forEach(a => { const b = el('button', a === myAva ? 'on' : '', a); b.type = 'button';
+    b.onclick = () => { myAva = a; renderAvaGrid(); }; g.append(b); }); }
+$('#kSave').onclick = e => busy(e.target, async () => { showKid(await call('updateProfile', K, myAva, $('#kAbout').value)); toast('Профиль сохранён'); });
+
+async function loadProfiles(){
+  try { P = await call('profiles', K); } catch(e){ return; }
+  const me = P.find(x => x.id === ME.id); $('#kRank').textContent = me ? rankText(P, me) : '';
+  fillClasses($('#pCls'), P, ME.cls); renderProfiles();
+}
+function renderProfiles(){
+  const ul = $('#pList'); ul.replaceChildren();
+  const c = $('#pCls').value, q = $('#pSearch').value.trim().toLowerCase();
+  const list = P.filter(s => (!c || s.cls === c) && (!q || s.name.toLowerCase().includes(q)))
+    .sort((a, b) => b.balance - a.balance || a.name.localeCompare(b.name, 'ru'));
+  if (!list.length) ul.append(el('li', 'empty', 'Никого не найдено'));
+  list.forEach(s => { const li = el('li'), nm = el('span', 'nm', s.name);
+    nm.append(el('span', 'cl', s.cls)); if (ME && s.id === ME.id) nm.append(el('span', 'me', 'это ты'));
+    li.append(el('span', 'pa', avaOf(s)), nm, el('span', 'bl', '⭐ ' + s.balance));
+    li.onclick = () => showProfile(s, P, null); ul.append(li); });
+}
+$('#pCls').onchange = renderProfiles; $('#pSearch').oninput = renderProfiles;
+$('#kSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#kSeg button').forEach(x => x.classList.toggle('on', x === b));
+  $('#kMe').hidden = b.dataset.v !== 'me'; $('#kAll').hidden = b.dataset.v !== 'all';
+  if (b.dataset.v === 'all') loadProfiles(); };
+$('#kRefresh').onclick = e => busy(e.target, async () => showKid(await call('loginToken', K)));
+$('#kOut').onclick = () => { K = null; const s = store.get('stepiki_kid') || {}; store.set('stepiki_kid', { name: s.name, cls: s.cls });
+  $('#kPin').value = ''; $('#kidHome').hidden = true; $('#kidAuth').hidden = false; };
+
+/* ---------- учитель ---------- */
+const T = { pw: null, data: null, sel: new Set(), open: null };
+
+$('#tAuth').onsubmit = e => { e.preventDefault(); const pw = $('#tPw').value;
+  busy(e.submitter || $('#tAuth button'), async () => { const d = await call('adminData', pw); T.pw = pw; $('#tPw').value = ''; showTeacher(d); }); };
+
+function showTeacher(d){
+  T.data = d; const ids = new Set(d.students.map(s => s.id)); [...T.sel].forEach(id => ids.has(id) || T.sel.delete(id));
+  $('#tAuth').hidden = true; $('#tHome').hidden = false; $('#bar').hidden = false;
+  fillClasses($('#tCls'), d.students);
+  renderSummary(); renderList(); renderHist($('#tHist'), d.history, true);
+}
+function renderSummary(){
+  const box = $('#tSum'); box.replaceChildren(); const by = {};
+  T.data.students.forEach(s => { (by[s.cls] = by[s.cls] || { n: 0, sum: 0 }); by[s.cls].n++; by[s.cls].sum += s.balance; });
+  const keys = Object.keys(by).sort((a,b) => a.localeCompare(b, 'ru', { numeric: true }));
+  const total = T.data.students.length;
+  const add = (title, n, sum, cls) => { const d = el('div'); d.append(el('b', null, title), el('span', null, n + ' уч. · ⭐ ' + sum));
+    d.style.cursor = 'pointer'; d.onclick = () => { $('#tCls').value = cls; renderList(); }; box.append(d); };
+  add('Все', total, T.data.students.reduce((a, s) => a + s.balance, 0), '');
+  keys.forEach(k => add(k, by[k].n, by[k].sum, k));
+}
+
+function visible(){ const c = $('#tCls').value, q = $('#tSearch').value.trim().toLowerCase();
+  return T.data.students.filter(s => (!c || s.cls === c) && (!q || s.name.toLowerCase().includes(q))); }
+
+function renderList(){
+  const ul = $('#tList'); ul.replaceChildren(); const list = visible();
+  if (!list.length) ul.append(el('li', 'empty', T.data.students.length ? 'Никого не найдено' : 'Пока никто не зарегистрировался'));
+  list.forEach(s => {
+    const li = el('li', 'st'), main = el('label', 'main'), cb = el('input');
+    cb.type = 'checkbox'; cb.checked = T.sel.has(s.id);
+    cb.onchange = () => { cb.checked ? T.sel.add(s.id) : T.sel.delete(s.id); updateGive(); syncAll(); };
+    const nm = el('span', 'nm', avaOf(s) + ' ' + s.name); nm.append(el('span', 'cl', s.cls));
+    nm.onclick = ev => { ev.preventDefault(); showProfile(s, T.data.students, T.data.history.filter(h => h.id === s.id)); };
+    const more = el('button', 'more', '⋯'); more.type = 'button';
+    more.onclick = ev => { ev.preventDefault(); T.open = T.open === s.id ? null : s.id; renderList(); };
+    main.append(cb, nm, el('span', 'bl', s.balance), more); li.append(main);
+    if (T.open === s.id) {
+      const tools = el('div', 'tools'), pin = el('input'); pin.placeholder = 'Новый PIN'; pin.maxLength = 4; pin.inputMode = 'numeric';
+      const save = el('button', null, 'Сменить PIN'), del = el('button', 'del', 'Удалить');
+      save.onclick = () => busy(save, async () => { showTeacher(await call('adminResetPin', T.pw, s.id, pin.value)); toast('PIN изменён'); });
+      let armed = false;
+      del.onclick = () => { if (!armed) { armed = true; del.textContent = 'Точно удалить?'; return; }
+        busy(del, async () => { T.open = null; showTeacher(await call('adminDelete', T.pw, s.id)); toast('Ученик удалён'); }); };
+      tools.append(pin, save);
+      if (s.about) { const clr = el('button', null, 'Стереть «о себе»');
+        clr.onclick = () => busy(clr, async () => { showTeacher(await call('adminClearAbout', T.pw, s.id)); toast('Текст стёрт'); });
+        tools.append(clr); }
+      tools.append(del); li.append(tools);
+    }
+    ul.append(li);
+  });
+  syncAll(); updateGive();
+}
+function syncAll(){ const v = visible(); $('#tAll').checked = v.length > 0 && v.every(s => T.sel.has(s.id)); }
+$('#tAll').onchange = e => { visible().forEach(s => e.target.checked ? T.sel.add(s.id) : T.sel.delete(s.id)); renderList(); };
+$('#tCls').onchange = renderList; $('#tSearch').oninput = renderList;
+$('#tRefresh').onclick = e => busy(e.target, async () => showTeacher(await call('adminData', T.pw)));
+$('#tOut').onclick = () => { $('#tSum').replaceChildren(); T.pw = null; T.data = null; T.sel.clear(); $('#tHome').hidden = true; $('#tAuth').hidden = false; $('#bar').hidden = true; };
+
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { $('#amt').value = b.dataset.v; updateGive(); } };
+$('#amt').oninput = updateGive;
+function updateGive(){ const n = T.sel.size, a = Math.round(Number($('#amt').value)) || 0, g = $('#give');
+  if (g.textContent === '…') return;
+  g.disabled = !n || !a; g.textContent = (a < 0 ? 'Списать' : 'Начислить') + (n ? ' (' + n + ')' : ''); }
+$('#give').onclick = e => { const a = Math.round(Number($('#amt').value)), n = T.sel.size;
+  busy(e.target, async () => { const d = await call('adminAward', T.pw, [...T.sel], a, $('#reason').value);
+    T.sel.clear(); $('#reason').value = ''; showTeacher(d);
+    toast((a > 0 ? 'Начислено ' : 'Списано ') + Math.abs(a) + ' ' + plural(a) + ' — ' + n + ' уч.'); }); };
+</script>
+</body>
+</html>

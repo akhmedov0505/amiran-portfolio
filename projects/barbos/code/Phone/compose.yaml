@@ -1,0 +1,31 @@
+services:
+  phone:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - phone.env
+    environment:
+      BARBOS_PHONE_BIND: 0.0.0.0
+      BARBOS_PHONE_DB: /data/jobs.sqlite
+      BARBOS_PUBLIC_URL: https://${BARBOS_DOMAIN:?Set BARBOS_DOMAIN in .env}
+      PORT: 8791
+    volumes:
+      - phone_data:/data
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      BARBOS_DOMAIN: ${BARBOS_DOMAIN:?Set BARBOS_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - phone
+volumes:
+  phone_data:
+  caddy_data:
+  caddy_config:

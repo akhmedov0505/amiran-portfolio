@@ -1,0 +1,297 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Музыка древности</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one narrow column. A row of ten "beats" works as the progress bar; bonuses sit above the question. */
+:root {
+  --bg: #eef0f4;
+  --surface: #ffffff;
+  --fg: #161b2b;
+  --muted: #5c6579;
+  --line: #d5d9e3;
+  --accent: #2a4a9c;
+  --accent-fg: #ffffff;
+  --copper: #b8602a;
+  --ok: #1f7a4d;
+  --ok-bg: #e1f3ea;
+  --bad: #b3362d;
+  --bad-bg: #fbe7e4;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1322; --surface: #171d31; --fg: #e8ebf5; --muted: #9aa3bb; --line: #2c3450;
+    --accent: #8ea8ff; --accent-fg: #0e1322; --copper: #e39a64;
+    --ok: #6fd3a0; --ok-bg: #123324; --bad: #ff8f86; --bad-bg: #3a1a1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1322; --surface: #171d31; --fg: #e8ebf5; --muted: #9aa3bb; --line: #2c3450;
+  --accent: #8ea8ff; --accent-fg: #0e1322; --copper: #e39a64;
+  --ok: #6fd3a0; --ok-bg: #123324; --bad: #ff8f86; --bad-bg: #3a1a1c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-inline: 16px; padding-block: 28px 48px;
+}
+.wrap { max-width: 720px; margin-inline: auto; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--copper); font-weight: 600; margin: 0 0 8px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 8vw, 52px); line-height: 1.05; margin: 0 0 10px; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0; max-width: 52ch; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.beats { display: grid; gap: 4px; }
+.beat { height: 8px; border-radius: 2px; background: var(--line); }
+.beat.now { background: var(--accent); opacity: .45; }
+.beat.done { background: var(--accent); }
+.beat.ok { background: var(--ok); }
+.beat.bad { background: var(--bad); }
+
+.bonuses { display: flex; flex-wrap: wrap; gap: 8px; }
+.bn {
+  font: inherit; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 14px; border-radius: 999px; border: 1.5px solid var(--copper);
+  background: var(--surface); color: var(--fg); cursor: pointer;
+}
+.bn-n {
+  min-width: 22px; height: 22px; padding-inline: 6px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--copper); color: var(--surface); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.bn:hover:not(:disabled) { background: color-mix(in srgb, var(--copper) 12%, var(--surface)); }
+.bn.on { background: color-mix(in srgb, var(--copper) 16%, var(--surface)); }
+.bn:disabled { opacity: .5; cursor: not-allowed; border-color: var(--line); }
+.bn:disabled .bn-n { background: var(--line); color: var(--muted); }
+.how { color: var(--muted); font-size: 14px; }
+.how summary { cursor: pointer; width: fit-content; }
+.how p { margin: 8px 0 0; max-width: 60ch; }
+.gift { margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--copper); background: color-mix(in srgb, var(--copper) 12%, var(--surface)); font-size: 15px; }
+.tip { margin: 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-size: 15px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.qtext { font-family: var(--font-display); font-weight: 600; font-size: clamp(21px, 5vw, 26px); line-height: 1.25; margin: 0; text-wrap: balance; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+
+.opt {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+  font: inherit; color: var(--fg); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer;
+  min-width: 0;
+}
+.opt:hover { border-color: var(--accent); }
+.opt .mk {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 600; border: 1.5px solid var(--line); color: var(--muted);
+}
+.opt .tx { min-width: 0; overflow-wrap: anywhere; padding-top: 2px; }
+.opt.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.opt.sel .mk { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.opt.gone { opacity: .35; text-decoration: line-through; pointer-events: none; }
+
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; padding: 12px 20px;
+  border: 1.5px solid var(--accent); background: var(--accent); color: var(--accent-fg);
+}
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.score { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.score .big { font-family: var(--font-display); font-weight: 800; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
+.score .pct { font-family: var(--font-display); font-weight: 800; font-size: 36px; color: var(--copper); }
+.sub { color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+.verdict { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin: 0; }
+
+.review { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.review li { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; background: var(--surface); min-width: 0; }
+.review .rq { font-weight: 600; }
+.review .ra { font-size: 15px; padding: 8px 10px; border-radius: 8px; overflow-wrap: anywhere; }
+.review .ra.ok { background: var(--ok-bg); color: var(--ok); }
+.review .ra.bad { background: var(--bad-bg); color: var(--bad); }
+.tag { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--surface); background: var(--copper); vertical-align: 2px; }
+.section-title { font-family: var(--font-display); font-size: 22px; margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .opt, .beat, .btn, .bn { transition: background-color .15s, border-color .15s, filter .15s; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Квиз · 10 вопросов</p>
+    <h1>Музыка древности</h1>
+    <p class="lead">Как люди пели, играли и передавали песни тысячи лет назад. По пути вы получите бонусы. Верно или неверно, станет известно только в конце.</p>
+  </header>
+  <section class="panel" id="quiz" aria-live="polite"></section>
+</div>
+
+<script>
+const Q = [
+  { q: "Почему музыку можно назвать языком без слов?", a: "Потому что музыка может передавать настроение и чувства без слов.",
+    w: ["Потому что в музыке нет звуков, только тишина.", "Потому что музыку можно понять только по нотам.", "Потому что музыканты всегда говорят шёпотом."],
+    h: "Вспомните, что вы чувствуете, когда слушаете мелодию без слов." },
+  { q: "Как можно понять, что древняя музыка была важна людям?", a: "Её использовали на праздниках и важных событиях.",
+    w: ["Её играли только по ночам, когда никто не слышит.", "Её запрещали исполнять на праздниках.", "Её никогда не исполняли при других людях."],
+    h: "Подумайте, когда люди собираются вместе и устраивают торжества." },
+  { q: "Почему один и тот же человек мог быть и певцом, и музыкантом?", a: "Он мог одновременно петь и играть.",
+    w: ["Потому что петь можно было только под чужую игру.", "Потому что музыкантам запрещалось петь.", "Потому что певцов в древности вообще не было."],
+    h: "Эти два занятия можно делать в одно и то же время." },
+  { q: "Почему древние песни могли меняться со временем?", a: "Люди передавали их на слух и могли немного изменять.",
+    w: ["Их записывали точными нотами и никогда не меняли.", "Песни менялись только из-за погоды.", "Каждый год их запрещали и придумывали заново."],
+    h: "Песни не записывали, их запоминали с чужого голоса." },
+  { q: "Что помогало древним исполнителям держать ритм?", a: "Хлопки, удары и повторяющийся ритм.",
+    w: ["Электронный метроном.", "Нотные тетради с цифрами.", "Полная тишина между звуками."],
+    h: "Ритм можно создавать руками, ногами и простыми предметами." },
+  { q: "Почему музыка могла объединять людей?", a: "Люди могли вместе петь, танцевать и слушать её.",
+    w: ["Музыку разрешалось слушать только в одиночку.", "Во время музыки все обязаны были молчать.", "Музыку слышал только один человек в селении."],
+    h: "Что можно делать всем вместе под музыку?" },
+  { q: "Как человек мог стать хорошим исполнителем в древности?", a: "Много учиться, слушать других и тренироваться.",
+    w: ["Достаточно было один раз услышать песню.", "Нужно было купить дорогой инструмент.", "Надо было родиться в большом городе."],
+    h: "Любому мастерству нужны время и практика." },
+  { q: "Почему древние песни часто рассказывали о жизни людей?", a: "Так люди сохраняли свои истории и традиции.",
+    w: ["Это было обязательным законом для всех певцов.", "Других тем для песен не существовало вообще.", "Так песни быстрее заканчивались."],
+    h: "Песня помогала что-то запомнить и сохранить для других." },
+  { q: "Могла ли музыка передаваться от родителей к детям?", a: "Да, дети учились песням у взрослых.",
+    w: ["Нет, дети никогда не слышали песен.", "Нет, песням учили только по книгам в школах.", "Нет, детям запрещалось петь."],
+    h: "Кто всегда был рядом с детьми и чьи песни они слышали чаще всего?" },
+  { q: "Почему сегодня трудно точно повторить древнюю песню?", a: "Мы не знаем точно, как она звучала в то время.",
+    w: ["Современные инструменты не умеют играть.", "Древние песни были слишком тихими для слушателей.", "Древние песни нельзя петь без разрешения."],
+    h: "Звук того времени никто не мог записать." }
+];
+const LETTERS = ["А", "Б", "В", "Г"];
+const BONUS = { fifty: "50/50", hint: "Подсказка", x2: "Очки ×2" };
+const AWARD_AFTER = [1, 3, 5, 7]; /* бонус выдаётся после ответа на 2-й, 4-й, 6-й и 8-й вопросы, а не за верные ответы */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const verdict = (p) => {
+  if (p === 100) return "Безупречно. Вы знаете древнюю музыку.";
+  if (p >= 80) return "Отлично. Осталось совсем немного.";
+  if (p >= 60) return "Хорошо. Посмотрите ошибки ниже.";
+  if (p >= 40) return "Неплохое начало. Попробуйте ещё раз.";
+  return "Пройдите ещё раз, у вас получится лучше.";
+};
+const beatsHtml = (states) =>
+  `<div class="beats" style="grid-template-columns:repeat(${states.length},1fr)" aria-hidden="true">` +
+  states.map((s) => `<span class="beat ${s}"></span>`).join("") + `</div>`;
+
+let st = null;
+function start() {
+  st = {
+    items: shuffle(Q).map((x) => ({ q: x.q, a: x.a, h: x.h, opts: shuffle([x.a, ...x.w]) })),
+    pos: 0, picks: [], dbl: [], sel: null, cur: null, gift: null,
+    bag: { fifty: 0, hint: 0, x2: 0 }
+  };
+  render();
+}
+function renderBonuses() {
+  $("#bonuses").innerHTML = Object.keys(BONUS).map((k) =>
+    `<button class="bn ${st.cur[k] ? "on" : ""}" type="button" data-bonus="${k}" ${st.bag[k] < 1 || st.cur[k] ? "disabled" : ""}>
+       <span>${BONUS[k]}</span><span class="bn-n">${st.bag[k]}</span></button>`).join("");
+}
+function render() {
+  const box = $("#quiz"), n = st.items.length;
+  if (st.pos >= n) return renderResult();
+  const it = st.items[st.pos];
+  const states = Array.from({ length: n }, (_, i) => (i < st.pos ? "done" : i === st.pos ? "now" : ""));
+  st.sel = null;
+  st.cur = { fifty: false, hint: false, x2: false };
+  box.innerHTML = `
+    <div class="meta"><span>Вопрос ${st.pos + 1} из ${n}</span></div>
+    ${beatsHtml(states)}
+    ${st.gift ? `<p class="gift">Бонус за прогресс: <b>${BONUS[st.gift]}</b>. Он уже в вашем наборе.</p>` : ""}
+    <div class="bonuses" id="bonuses"></div>
+    <details class="how"><summary>Что делают бонусы</summary>
+      <p><b>50/50</b> убирает два неверных варианта. <b>Подсказка</b> даёт намёк к вопросу. <b>Очки ×2</b> удваивают очки за верный ответ, но за неверный очков не будет. Бонусы выдаются после 2, 4, 6 и 8 вопросов. Один бонус можно использовать один раз на вопрос.</p>
+    </details>
+    <div class="card">
+      <h2 class="qtext">${esc(it.q)}</h2>
+      <p class="tip" id="hint" hidden></p>
+      <p class="tip" id="x2note" hidden>Очки ×2 включены на этом вопросе.</p>
+      <div class="opts">
+        ${it.opts.map((o, i) => `<button class="opt" type="button" data-i="${i}"><span class="mk">${LETTERS[i]}</span><span class="tx">${esc(o)}</span></button>`).join("")}
+      </div>
+      <div class="actions"><button class="btn" type="button" id="next" data-act="next" disabled>${st.pos === n - 1 ? "Показать результат" : "Дальше"}</button></div>
+    </div>`;
+  renderBonuses();
+}
+function useBonus(k) {
+  if (st.bag[k] < 1 || st.cur[k]) return;
+  const it = st.items[st.pos];
+  st.bag[k]--; st.cur[k] = true;
+  if (k === "fifty") {
+    const wrong = it.opts.map((_, i) => i).filter((i) => it.opts[i] !== it.a && i !== st.sel);
+    const btns = document.querySelectorAll("#quiz .opt");
+    shuffle(wrong).slice(0, 2).forEach((i) => { btns[i].classList.add("gone"); btns[i].disabled = true; });
+  } else if (k === "hint") {
+    const h = $("#hint"); h.textContent = "Подсказка: " + it.h; h.hidden = false;
+  } else if (k === "x2") {
+    $("#x2note").hidden = false;
+  }
+  renderBonuses();
+}
+function renderResult() {
+  const n = st.items.length;
+  const ok = st.items.map((it, i) => it.opts[st.picks[i]] === it.a);
+  const right = ok.filter(Boolean).length;
+  const maxPts = n + st.dbl.filter(Boolean).length;
+  const pts = ok.reduce((s, m, i) => s + (m ? (st.dbl[i] ? 2 : 1) : 0), 0);
+  const pct = Math.round((pts / maxPts) * 100);
+  const doubled = st.dbl.filter(Boolean).length;
+  $("#quiz").innerHTML = `
+    <div class="card">
+      <div class="score"><span class="big">${pct}</span><span class="pct">%</span></div>
+      <p class="sub">Правильных ответов: ${right} из ${n}${doubled ? ` · очки: ${pts} из ${maxPts} (с учётом ×2)` : ""}</p>
+      <p class="verdict">${verdict(pct)}</p>
+      ${beatsHtml(ok.map((m) => (m ? "ok" : "bad")))}
+      <div class="actions"><button class="btn" type="button" data-act="restart">Пройти заново</button></div>
+    </div>
+    <h2 class="section-title">Разбор ответов</h2>
+    <ol class="review">
+      ${st.items.map((it, i) => `
+        <li>
+          <span class="rq">${i + 1}. ${esc(it.q)}${st.dbl[i] ? '<span class="tag">×2</span>' : ""}</span>
+          ${ok[i]
+            ? `<span class="ra ok">Верно: ${esc(it.a)}</span>`
+            : `<span class="ra bad">Ваш ответ: ${esc(it.opts[st.picks[i]])}</span><span class="ra ok">Правильно: ${esc(it.a)}</span>`}
+        </li>`).join("")}
+    </ol>`;
+  window.scrollTo({ top: 0 });
+}
+document.addEventListener("click", (e) => {
+  const bn = e.target.closest("[data-bonus]");
+  if (bn) return useBonus(bn.dataset.bonus);
+  const opt = e.target.closest("#quiz .opt");
+  if (opt) {
+    st.sel = Number(opt.dataset.i);
+    document.querySelectorAll("#quiz .opt").forEach((b) => b.classList.toggle("sel", b === opt));
+    $("#next").disabled = false;
+    return;
+  }
+  const act = e.target.closest("[data-act]");
+  if (!act) return;
+  if (act.dataset.act === "next" && st.sel !== null) {
+    st.picks.push(st.sel);
+    st.dbl.push(st.cur.x2);
+    st.gift = null;
+    if (AWARD_AFTER.includes(st.pos)) {
+      const keys = Object.keys(BONUS);
+      st.gift = keys[Math.floor(Math.random() * keys.length)];
+      st.bag[st.gift]++;
+    }
+    st.pos++;
+    render();
+  } else if (act.dataset.act === "restart") { start(); window.scrollTo({ top: 0 }); }
+});
+start();
+</script>
+
+</body></html>

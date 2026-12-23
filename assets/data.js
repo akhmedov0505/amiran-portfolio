@@ -29,7 +29,7 @@ window.PROJECTS = [
    "SVG"
   ],
   "accent": "#b0304f",
-  "link": "https://claude.ai/artifact/9dZREXWC3fRAzyDztBGssP",
+  "link": "projects/kubograd/",
   "year": "2026"
  },
  {
@@ -52,7 +52,7 @@ window.PROJECTS = [
    "WebAssembly"
   ],
   "accent": "#e05206",
-  "link": "https://claude.ai/artifact/Lzv8XJEaYZPkRLipjHJ1P4",
+  "link": "projects/pryg-skok/",
   "year": "2026"
  },
  {
@@ -74,7 +74,7 @@ window.PROJECTS = [
    "JavaScript"
   ],
   "accent": "#877d77",
-  "link": "https://claude.ai/artifact/KVHt3MjkRbYkDdhZZ13Vp6",
+  "link": "projects/stepiki/",
   "year": "2026"
  },
  {
@@ -97,7 +97,7 @@ window.PROJECTS = [
    "SVG"
   ],
   "accent": "#3b3836",
-  "link": "https://claude.ai/artifact/WyZZNv6YdtCeqma5BdQ3FV",
+  "link": "projects/slova/",
   "year": "2026"
  },
  {
@@ -117,7 +117,7 @@ window.PROJECTS = [
    "Настольная игра"
   ],
   "accent": "#7a5a2b",
-  "link": "",
+  "link": "projects/vremeni/",
   "year": "2026"
  },
  {
@@ -138,7 +138,7 @@ window.PROJECTS = [
    "Three.js"
   ],
   "accent": "#17697d",
-  "link": "",
+  "link": "projects/lesenka/",
   "year": "2026"
  },
  {
@@ -160,7 +160,7 @@ window.PROJECTS = [
    "Бизнес-план"
   ],
   "accent": "#2f6b4f",
-  "link": "",
+  "link": "projects/podumai/",
   "year": "2026"
  },
  {
@@ -182,7 +182,7 @@ window.PROJECTS = [
    "JavaScript"
   ],
   "accent": "#e05206",
-  "link": "https://claude.ai/artifact/Pau2ZDen9pjeEkiUVw1Uss",
+  "link": "projects/samarkand/",
   "year": "2026"
  },
  {
@@ -204,7 +204,7 @@ window.PROJECTS = [
    "JavaScript"
   ],
   "accent": "#8a4722",
-  "link": "https://claude.ai/artifact/B4jGAh3ntHZ7eez2f9X75i",
+  "link": "projects/muzyka/",
   "year": "2026"
  },
  {
@@ -226,7 +226,7 @@ window.PROJECTS = [
    "Синтез речи"
   ],
   "accent": "#a83a22",
-  "link": "https://claude.ai/artifact/EXxQkg4RHhdeSsuCbWJDqv",
+  "link": "projects/jarvis/",
   "year": "2026"
  },
  {
@@ -248,7 +248,7 @@ window.PROJECTS = [
    "Python"
   ],
   "accent": "#504c4a",
-  "link": "",
+  "link": "projects/barbos/",
   "year": "2026"
  },
  {
@@ -271,7 +271,7 @@ window.PROJECTS = [
    "Ollama"
   ],
   "accent": "#e05206",
-  "link": "",
+  "link": "projects/astra/",
   "year": "2026"
  },
  {
@@ -293,7 +293,7 @@ window.PROJECTS = [
    "JavaScript"
   ],
   "accent": "#e05206",
-  "link": "",
+  "link": "projects/brackethub/",
   "year": "2026"
  },
  {
@@ -315,7 +315,7 @@ window.PROJECTS = [
    "JavaScript"
   ],
   "accent": "#1f6f5c",
-  "link": "",
+  "link": "projects/braslety/",
   "year": "2026"
  }
 ];

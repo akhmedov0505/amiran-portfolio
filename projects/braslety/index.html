@@ -1,0 +1,275 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Учёт браслетов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: стойка выдачи — сводка сверху, фильтры, сетка браслетов-«жетонов», панель действия снизу */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --fg:#17201c; --muted:#5e6b65; --line:#dde3e0;
+  --accent:#1f6f5c; --accent-fg:#ffffff;
+  --free:#1a8a55; --free-soft:#e2f3ea; --taken:#c2650c; --taken-soft:#fcecdc; --danger:#b3261e;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --surface:#18201d; --fg:#e7eeea; --muted:#93a19a; --line:#2a3531;
+  --accent:#4fbf9f; --accent-fg:#06221b;
+  --free:#4ccf8c; --free-soft:#163327; --taken:#f0a052; --taken-soft:#3a2614; --danger:#f2766d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#18201d; --fg:#e7eeea; --muted:#93a19a; --line:#2a3531;
+  --accent:#4fbf9f; --accent-fg:#06221b;
+  --free:#4ccf8c; --free-soft:#163327; --taken:#f0a052; --taken-soft:#3a2614; --danger:#f2766d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 120px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.stats{display:flex;gap:20px;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-family:var(--display);font-size:28px;line-height:1}
+.stat span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stat.free b{color:var(--free)} .stat.taken b{color:var(--taken)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:18px 0 20px;display:flex}
+.bar i{display:block;background:var(--taken);transition:width .3s}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;font:inherit;font-weight:500;color:var(--muted);padding:7px 12px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+input,textarea{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+input:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#q{flex:1 1 180px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.warn{background:var(--taken);color:#fff}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;display:grid;min-width:0;position:relative;overflow:hidden}
+.card:hover{border-color:var(--muted)}
+.open{all:unset;box-sizing:border-box;cursor:pointer;padding:12px 14px 10px;display:grid;gap:6px;min-width:0}
+.open:focus-visible,.quick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.quick{font:inherit;font-weight:600;border:0;border-top:1px solid var(--line);padding:11px;cursor:pointer;background:transparent}
+.q-take{color:var(--taken)} .q-take:hover{background:var(--taken-soft)}
+.q-ret{color:var(--free)} .q-ret:hover{background:var(--free-soft)}
+.quick:disabled{opacity:.5;cursor:default}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.code{font-family:var(--mono);font-weight:700;font-size:20px;letter-spacing:.02em}
+.pill{justify-self:start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+.free .pill{background:var(--free-soft);color:var(--free)}
+.taken .pill{background:var(--taken-soft);color:var(--taken)}
+.who{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{position:absolute;top:14px;right:14px;width:10px;height:10px;border-radius:50%}
+.free .dot{background:var(--free)} .taken .dot{background:var(--taken)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center;color:var(--muted)}
+.empty h2{font-family:var(--display);font-size:18px;color:var(--fg);margin:0 0 6px}
+.panel{position:fixed;inset:0;background:rgba(10,16,14,.45);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));z-index:5}
+.panel .in{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:18px;display:grid;gap:12px}
+.field{display:grid;gap:4px}
+.field label{font-size:13px;font-weight:600}
+.field label em{font-style:normal;color:var(--danger)}
+.field input{width:100%}
+.field input[aria-invalid="true"]{border-color:var(--danger)}
+.rob{background:var(--taken-soft);color:var(--taken);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-weight:500}
+.err{color:var(--danger);font-size:13px;margin:0}
+.phone{font-family:var(--mono);font-weight:700;color:var(--fg)}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ph .code{font-size:24px}
+.ph .x{margin-left:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row input{flex:1 1 200px}
+.meta{color:var(--muted);font-size:14px}
+.meta strong{color:var(--fg)}
+.hist{font-size:13px;color:var(--muted);max-height:120px;overflow:auto;margin:0;padding:0;list-style:none;display:grid;gap:3px;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+.addbox{display:grid;gap:10px;margin-top:10px}
+.note{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:10px;font-weight:500;z-index:9}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Учёт браслетов</h1>
+      <p class="sub">Нажмите «Взяли», впишите имя ребёнка и номер родителя. Когда браслет сдали, нажмите «Вернули».</p>
+    </div>
+    <div class="stats">
+      <div class="stat free"><b id="nFree">0</b><span>Свободно</span></div>
+      <div class="stat taken"><b id="nTaken">0</b><span>Взято</span></div>
+      <div class="stat"><b id="nAll">0</b><span>Всего</span></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="barTaken" style="width:0"></i></div>
+
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Фильтр">
+      <button data-f="all" aria-pressed="true">Все</button>
+      <button data-f="free" aria-pressed="false">Свободные</button>
+      <button data-f="taken" aria-pressed="false">Взятые</button>
+    </div>
+    <input id="q" type="search" placeholder="Номер браслета, имя или телефон…" aria-label="Поиск">
+    <button class="btn ghost" id="addToggle">+ Добавить браслеты</button>
+  </div>
+
+  <div id="addBox" class="addbox" hidden>
+    <div class="row">
+      <input id="addOne" placeholder="Номер браслета, например B-021" aria-label="Номер браслета">
+      <button class="btn" id="addOneBtn">Добавить</button>
+    </div>
+    <div class="row">
+      <input id="addFrom" type="number" min="1" placeholder="С номера (1)" aria-label="С номера">
+      <input id="addTo" type="number" min="1" placeholder="По номер (20)" aria-label="По номер">
+      <button class="btn ghost" id="addRangeBtn">Добавить диапазон</button>
+    </div>
+    <p class="note">Диапазон создаст браслеты B-001, B-002 и так далее.</p>
+  </div>
+
+  <p id="ro" class="rob" hidden>Только просмотр: у вашего аккаунта нет права менять статусы браслетов. Попросите владельца страницы выдать доступ «Участник» через «Поделиться».</p>
+  <div id="status" class="empty" style="margin-top:16px">
+    <h2>Подключаемся…</h2>
+    <p>Загружаем список браслетов.</p>
+  </div>
+  <div id="grid" class="grid" style="margin-top:16px"></div>
+</div>
+
+<div class="panel" id="panel" hidden>
+  <div class="in" id="panelIn"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let db=null, items=[], filter="all", query="", selId=null, confirmDel=false;
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtTime(iso){if(!iso)return"";const d=new Date(iso);return d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function ago(iso){if(!iso)return"";const m=Math.max(0,Math.round((Date.now()-new Date(iso))/60000));if(m<1)return"только что";if(m<60)return m+" мин";const h=Math.floor(m/60);if(h<24)return h+" ч "+(m%60)+" мин";return Math.floor(h/24)+" дн "+(h%24)+" ч"}
+function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
+function natural(a,b){return a.code.localeCompare(b.code,"ru",{numeric:true})}
+
+function render(){
+  const free=items.filter(i=>!i.takenBy).length, taken=items.length-free;
+  $("#nFree").textContent=free;$("#nTaken").textContent=taken;$("#nAll").textContent=items.length;
+  $("#barTaken").style.width=items.length?(taken/items.length*100)+"%":"0";
+  const q=query.trim().toLowerCase();
+  const list=items.filter(i=>(filter==="all"||(filter==="free"?!i.takenBy:!!i.takenBy))&&(!q||i.code.toLowerCase().includes(q)||(i.takenBy||"").toLowerCase().includes(q)||(q.replace(/\D/g,"")&&(i.phone||"").replace(/\D/g,"").includes(q.replace(/\D/g,""))))).sort(natural);
+  const st=$("#status");
+  if(db&&!items.length){st.hidden=false;st.innerHTML='<h2>Браслетов пока нет</h2><p>Нажмите «+ Добавить браслеты» и введите номер или сразу диапазон, например с 1 по 20.</p>'}
+  else if(db&&!list.length){st.hidden=false;st.innerHTML='<h2>Ничего не найдено</h2><p>Измените фильтр или поиск.</p>'}
+  else if(db) st.hidden=true;
+  $("#grid").innerHTML=list.map(i=>`<div class="card ${i.takenBy?"taken":"free"}${i.id===selId?" sel":""}" data-id="${esc(i.id)}">
+    <button class="open" data-act="open" aria-label="Подробнее о ${esc(i.code)}">
+      <span class="dot"></span><span class="code">${esc(i.code)}</span>
+      <span class="pill">${i.takenBy?"Взят":"Свободен"}</span>
+      <span class="who">${i.takenBy?esc(i.takenBy)+" · "+ago(i.takenAt):"Никто не взял"}</span>
+    </button>
+    <button class="quick ${i.takenBy?"q-ret":"q-take"}" data-act="${i.takenBy?"ret":"take"}">${i.takenBy?"Вернули":"Взяли"}</button></div>`).join("");
+  renderPanel();
+}
+
+function renderPanel(){
+  const p=$("#panel"), it=items.find(i=>i.id===selId);
+  if(!it){p.hidden=true;renderPanel.key="";return}
+  p.hidden=false;
+  const key=JSON.stringify([it.id,it.takenBy,it.takenAt,(it.history||[]).length,confirmDel]);
+  if(key===renderPanel.key)return; renderPanel.key=key;
+  const hist=(it.history||[]).slice().reverse().map(h=>`<li>${fmtTime(h.at)} — ${h.type==="take"?"взяли":"вернули"}: ${esc(h.name)}${h.phone?", родитель "+esc(h.phone):""}</li>`).join("");
+  const head=`<div class="ph"><span class="code">${esc(it.code)}</span><span class="${it.takenBy?"taken":"free"}"><span class="pill">${it.takenBy?"Взят":"Свободен"}</span></span><button class="btn ghost x" id="close">Закрыть</button></div>`;
+  const body=it.takenBy
+    ?`<p class="meta">Ребёнок: <strong>${esc(it.takenBy)}</strong><br>Номер родителя: <span class="phone">${esc(it.phone||"не указан")}</span>${it.note?"<br>Комментарий: "+esc(it.note):""}<br>Взяли ${fmtTime(it.takenAt)} (${ago(it.takenAt)} назад)</p>
+      <div class="row">${it.phone?'<button class="btn ghost" id="copy">Скопировать номер</button>':""}<button class="btn warn" id="ret">Браслет вернули</button></div>`
+    :`<form id="takeForm" novalidate style="display:grid;gap:10px">
+        <div class="field"><label for="child">Имя ребёнка <em>*</em></label><input id="child" autocomplete="off" placeholder="Например, Амир"></div>
+        <div class="field"><label for="phone">Номер родителя <em>*</em></label><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+998 90 123 45 67"></div>
+        <div class="field"><label for="note">Комментарий</label><input id="note" autocomplete="off" placeholder="Необязательно"></div>
+        <p class="err" id="formErr" hidden></p>
+        <button class="btn" id="take" type="submit">Браслет взяли</button>
+      </form>`;
+  const del=confirmDel
+    ?`<div class="row"><span class="meta">Удалить ${esc(it.code)} из списка?</span><button class="btn danger" id="delYes">Да, удалить</button><button class="btn ghost" id="delNo">Отмена</button></div>`
+    :`<details><summary>История и настройки</summary><div class="addbox">${hist?`<ul class="hist">${hist}</ul>`:'<p class="note">История пока пуста.</p>'}<div class="row"><button class="btn danger" id="del">Удалить браслет</button></div></div></details>`;
+  $("#panelIn").innerHTML=head+body+del;
+  $("#close").onclick=closePanel;
+  const f=$("#takeForm"); if(f){$("#child").focus();f.onsubmit=e=>{e.preventDefault();take(it)}}
+  if($("#ret"))$("#ret").onclick=()=>giveBack(it);
+  if($("#copy"))$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(it.phone);toast("Номер скопирован")}catch(e){toast(it.phone)}};
+  if($("#del"))$("#del").onclick=()=>{confirmDel=true;renderPanel()};
+  if($("#delNo"))$("#delNo").onclick=()=>{confirmDel=false;renderPanel()};
+  if($("#delYes"))$("#delYes").onclick=()=>remove(it);
+}
+function closePanel(){selId=null;confirmDel=false;render()}
+
+function hist(it,entry){return [...(it.history||[]),entry].slice(-20)}
+const NO_RIGHTS="У вашего аккаунта доступ только на просмотр, поэтому сохранить нельзя. Владелец страницы должен открыть «Поделиться» и выдать вам право на изменение (уровень «Участник» или выше).";
+function errText(e){const c=e&&e.code;if(c==="invalid_argument"||c==="permission_denied"||c==="not_granted"){showReadOnly();return NO_RIGHTS}
+  if(c==="unavailable")return "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.";
+  return "Не удалось сохранить"+(c?" ("+c+")":"")+". Попробуйте ещё раз."}
+function showReadOnly(){const b=$("#ro");if(b)b.hidden=false}
+async function take(it){
+  const cEl=$("#child"), pEl=$("#phone"), err=$("#formErr");
+  const child=cEl.value.trim(), phone=pEl.value.trim(), note=$("#note").value.trim();
+  const digits=phone.replace(/\D/g,"");
+  cEl.setAttribute("aria-invalid",!child); pEl.setAttribute("aria-invalid",digits.length<7);
+  if(!child||digits.length<7){
+    err.textContent=!child&&digits.length<7?"Впишите имя ребёнка и номер родителя.":!child?"Впишите имя ребёнка.":"Впишите номер родителя полностью.";
+    err.hidden=false;(!child?cEl:pEl).focus();return}
+  err.hidden=true; $("#take").disabled=true;
+  const at=new Date().toISOString();
+  try{await db.collection("bracelets").doc(it.id).set({code:it.code,takenBy:child,phone,note,takenAt:at,history:hist(it,{type:"take",name:child,phone,at})});toast(it.code+" взяли: "+child);closePanel()}
+  catch(e){err.textContent=errText(e);err.hidden=false;$("#take").disabled=false}
+}
+async function giveBack(it){
+  const at=new Date().toISOString();
+  try{await db.collection("bracelets").doc(it.id).set({code:it.code,takenBy:"",phone:"",note:"",takenAt:"",history:hist(it,{type:"return",name:it.takenBy,phone:it.phone||"",at})});toast(it.code+" свободен")}
+  catch(e){toast(errText(e))}
+}
+async function remove(it){
+  try{await db.collection("bracelets").doc(it.id).delete();selId=null;confirmDel=false;toast(it.code+" удалён")}
+  catch(e){toast("Не удалось удалить.")}
+}
+function idFor(code){const s=code.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"");return (s&&/^[\x00-\x7f]*$/.test(code))?s:"b-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+async function addCodes(codes){
+  if(!db)return;
+  const existing=new Set(items.map(i=>i.code.toLowerCase()));
+  const fresh=codes.filter(c=>c&&!existing.has(c.toLowerCase()));
+  if(!fresh.length){toast("Такие браслеты уже есть");return}
+  if(fresh.length>300){toast("За раз можно добавить до 300 браслетов");return}
+  try{for(const code of fresh){await db.collection("bracelets").doc(idFor(code)).set({code,takenBy:"",note:"",takenAt:"",history:[]})}
+    toast("Добавлено: "+fresh.length)}
+  catch(e){toast(e&&e.code==="quota_exceeded"?"Достигнут лимит хранилища":"Не удалось добавить. Проверьте доступ на запись.")}
+}
+
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+$("#q").oninput=e=>{query=e.target.value;render()};
+$("#addToggle").onclick=()=>{$("#addBox").hidden=!$("#addBox").hidden};
+$("#addOneBtn").onclick=()=>{const v=$("#addOne").value.trim();if(!v){toast("Введите номер браслета");return}addCodes([v]);$("#addOne").value=""};
+$("#addOne").onkeydown=e=>{if(e.key==="Enter")$("#addOneBtn").click()};
+$("#addRangeBtn").onclick=()=>{const a=parseInt($("#addFrom").value||"1"),b=parseInt($("#addTo").value);
+  if(!b||b<a){toast("Укажите конечный номер не меньше начального");return}
+  const out=[];for(let n=a;n<=b;n++)out.push("B-"+String(n).padStart(3,"0"));addCodes(out)};
+$("#grid").onclick=async e=>{
+  const b=e.target.closest("[data-act]"), c=e.target.closest(".card");if(!b||!c)return;
+  const it=items.find(i=>i.id===c.dataset.id);if(!it)return;
+  if(b.dataset.act==="open"||b.dataset.act==="take"){selId=it.id;confirmDel=false;render();return}
+  b.disabled=true;
+  await giveBack(it);
+  b.disabled=false;
+};
+$("#panel").onclick=e=>{if(e.target.id==="panel")closePanel()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&selId)closePanel()});
+setInterval(()=>{if(items.some(i=>i.takenBy))render()},60000);
+
+(async()=>{
+  db=window.claude?await window.claude.use("db"):null;
+  if(window.claude)window.claude.use("user").then(u=>{if(u)Promise.resolve(u.can("data.write")).then(ok=>{if(ok===false)showReadOnly()}).catch(()=>{})});
+  if(!db){const st=$("#status");st.innerHTML='<h2>Нет подключения к базе</h2><p>Войдите в аккаунт Claude и откройте страницу снова, чтобы видеть и менять статусы браслетов.</p>';return}
+  db.collection("bracelets").onSnapshot(snap=>{
+    items=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(selId&&!items.some(i=>i.id===selId))selId=null;
+    render();
+  },()=>{$("#status").hidden=false;$("#status").innerHTML='<h2>Связь потеряна</h2><p>Обновите страницу.</p>'});
+})();
+</script>
+
+</body></html>

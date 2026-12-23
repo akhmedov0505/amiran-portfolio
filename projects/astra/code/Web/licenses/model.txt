@@ -1,0 +1,1 @@
+Модель VRM1_Constraint_Twist_Sample, (c) 2022 pixiv Inc., VRM Public License 1.0 https://vrm.dev/licenses/1.0/ (при показе изменены волосы и глаза, добавлена одежда)

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хранители Слова</title>
+<meta name="claude:search" content="Виртуальная настольная игра по русскому языку для 5 класса, в которую весь класс играет командами на проекторе или интерактивной доске. Компьютер ведёт поле-карту с Великой библиотекой и шестью землями, бросает кубик, выдаёт карточки вопросов, практических заданий, событий и диктанта, считает свитки и следит за таймером. Похоже на игру-бродилку с викториной.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: весёлый школьный турнир, крупно и ясно — читается с последней парты
+   IDEA: волшебная карта Королевства Русского языка на доске ведущего
+   PICTURE: само поле с фишками команд — оно и есть главная картинка
+   COLOUR and TYPE: чернильно-синий фон-обложка, белая бумага карт, цвета шести земель; Rubik + Nunito
+   LAYOUT: поле слева, пульт хода справа, команды полосой снизу; на телефоне всё в столбик */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#0c1322);--paper:light-dark(#ffffff,#16203a);--ink:light-dark(#17233a,#e9eef8);--mute:light-dark(#5a6a85,#9fb0cc);--line:light-dark(#d5deeb,#2a3a5c);--navy:#1b3a63;--acc:#e63946;--board:light-dark(#f7f9fc,#111b31);--road:light-dark(#dde4ee,#24324f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Nunito,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f4a100;outline-offset:2px}
+button.pri{background:var(--navy);border-color:var(--navy);color:#fff}button.ok{background:#2a9d5c;border-color:#2a9d5c;color:#fff}button.no{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff;padding:14px max(3vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(24px,3vw,34px);font-weight:800}.top p{margin:0;opacity:.85;font-size:15px}
+.top .sp{flex:1}.top button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.wrap{padding:16px max(3vw,16px) 40px;max-width:1500px;margin:0 auto}
+</style>
+<header class="top"><div><h1>Хранители Слова</h1><p>Виртуальная игра по русскому языку · 5 класс · весь класс командами</p></div><div class="sp"></div><button id="newBtn" type="button">Новая игра</button></header>
+
+<style>
+.setup{max-width:860px;margin:10px auto;background:var(--paper);border-radius:20px;padding:clamp(18px,3vw,32px);border:2px solid var(--line)}
+.setup h2{font-size:30px;margin-bottom:6px}.setup .lead{color:var(--mute);margin:0 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0}.row label{display:grid;gap:4px;font-weight:700}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:10px 0 18px}
+.names div{display:flex;align-items:center;gap:8px}.dot{width:18px;height:18px;border-radius:50%;flex:none}
+.hint{font-size:14px;color:var(--mute);background:var(--bg);border-radius:12px;padding:10px 14px}
+</style>
+<section class="wrap" id="setupView">
+<div class="setup">
+<h2>Новая партия</h2>
+<p class="lead">Злой колдун Ошибкус спутал все правила и украл волшебные предметы из шести земель. Команды — Хранители Слова: верните предметы в их земли, отвечая на вопросы и выполняя задания.</p>
+<div class="row">
+<label>Сколько команд<select id="nTeams"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+<label>Предметов у команды<select id="nItems"><option value="2" selected>2 — партия на урок</option><option value="3">3 — длинная партия</option></select></label>
+<label>Режим<select id="mode"><option value="comp">Соревнование команд</option><option value="coop">Весь класс против Ошибкуса</option></select></label>
+</div>
+<div class="names" id="names"></div>
+<p class="hint">Можно сделать до 12 команд. Для 20–21 ученика удобно 7 команд по 3 человека или 10 команд по 2. Чем больше команд, тем реже ходит каждая — для партии на один урок берите 2 предмета. Ведущий (учитель) управляет игрой на проекторе или интерактивной доске: читает карточки, нажимает «Верно» или «Неверно», а практические задания команды выполняют у доски или за партой.</p>
+<button class="pri" id="startBtn" type="button" style="margin-top:14px;font-size:18px;padding:12px 28px">Начать игру</button>
+</div>
+</section>
+
+<style>
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+.bwrap{background:var(--board);border-radius:20px;border:2px solid var(--line);padding:6px;position:relative}
+#board{width:100%;height:auto;display:block}
+.cell rect{transition:transform .2s}.reach rect{stroke:#f4a100!important;stroke-width:3!important;cursor:pointer}
+.reach{animation:pulse 1s infinite alternate;cursor:pointer}@keyframes pulse{to{opacity:.55}}
+.osh{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-weight:700}
+.osh i{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:inline-block}.osh i.on{background:var(--acc);border-color:var(--acc)}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.turn{display:flex;align-items:center;gap:12px}.turn .big{width:40px;height:40px;border-radius:50%;flex:none;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.turn h2{font-size:24px}.turn small{color:var(--mute);font-weight:700}
+.dice{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.die{width:78px;height:78px;border-radius:18px;background:var(--navy);color:#fff;display:grid;place-items:center;font:800 44px Rubik,sans-serif}
+.die.spin{animation:spin .5s}@keyframes spin{50%{transform:rotate(180deg) scale(.8)}}
+.msg{font-weight:700;color:var(--mute)}
+.card{border-radius:16px;border:3px solid var(--c,#444);overflow:hidden;background:var(--paper)}
+.card .band{background:var(--c,#444);color:#fff;padding:8px 14px;display:flex;justify-content:space-between;font-weight:800;font-family:Rubik,sans-serif}
+.card .body{padding:14px 16px;display:grid;gap:10px}
+.card .q{font-size:clamp(19px,1.8vw,24px);font-weight:800;line-height:1.25}
+.card ol{margin:0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:19px}
+.card ol li{padding:6px 10px;border-radius:10px;background:var(--bg)}.card ol li.gone{text-decoration:line-through;opacity:.35}
+.ans{background:#2a9d5c22;border-left:5px solid #2a9d5c;padding:8px 12px;border-radius:8px;font-weight:700}
+.ans.bad{background:#e6394622;border-left-color:#e63946}
+.opts{display:grid;gap:8px}.opt{text-align:left;font-size:19px;font-weight:700;background:var(--bg);border-color:var(--line);color:var(--ink)}.opt:disabled{opacity:1}.opt.gone{text-decoration:line-through;opacity:.35!important}.opt.right{background:#2a9d5c;border-color:#2a9d5c;color:#fff}.opt.wrong{background:#e63946;border-color:#e63946;color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.timer{display:flex;align-items:center;gap:10px}.timer b{font:800 40px Rubik,sans-serif;min-width:90px}
+.word{font:800 34px Rubik,sans-serif;letter-spacing:.5px}.blur{filter:blur(12px);user-select:none}
+.log{font-size:14px;color:var(--mute);max-height:120px;overflow:auto;border-top:2px dashed var(--line);padding-top:8px}
+.log p{margin:2px 0}
+.win{text-align:center;padding:10px}.win h2{font-size:34px;margin:6px 0}
+</style>
+<section class="wrap" id="gameView" hidden>
+<div class="game">
+<div>
+<div class="bwrap"><svg id="board" viewBox="82 18 430 384" role="img" aria-label="Игровое поле: Великая библиотека в центре и шесть земель вокруг"></svg></div>
+<div class="osh" id="osh"></div>
+</div>
+<div class="panel">
+<div class="turn" id="turn"></div>
+<div class="dice"><div class="die" id="die">?</div><div style="display:grid;gap:8px"><button class="pri" id="rollBtn" type="button">Бросить кубик</button><button id="rerollBtn" type="button" hidden>Перебросить (Капитан)</button></div><div class="msg" id="msg"></div></div>
+<div id="card"></div>
+<div class="log" id="log" aria-live="polite"></div>
+</div>
+</div>
+
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:16px}
+.team{background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.team.cur{border-color:var(--tc);box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 30%,transparent)}
+.team h3{font-size:18px;display:flex;align-items:center;gap:8px}.team .role{font-size:13px;color:var(--mute);font-weight:700}
+.items{display:flex;flex-wrap:wrap;gap:4px}.items span{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;border:2px solid var(--ic);color:var(--ink)}
+.items span.done{background:var(--ic);color:#fff}
+.sc{display:flex;align-items:center;gap:6px;font-weight:800}.sc button{min-height:32px;padding:0 10px;border-radius:8px}
+.tags{font-size:12px;font-weight:800;color:var(--mute)}
+</style>
+<div class="teams" id="teams"></div>
+
+<style>
+.help{margin-top:22px;display:grid;gap:10px}
+.help details{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 16px}
+.help summary{font:700 19px Rubik,sans-serif;cursor:pointer}
+.help li{margin:4px 0}.help table{border-collapse:collapse;width:100%}.help td,.help th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+<div class="help">
+<details><summary>Как играть</summary>
+<ul>
+<li><b>Ход команды.</b> Нажмите «Бросить кубик», затем нажмите на одну из мигающих клеток — фишка пойдёт туда. Земля (большой круг) и Великая библиотека останавливают движение.</li>
+<li><b>? Знание</b> — вопрос с четырьмя вариантами, все выглядят одинаково. Команда называет ответ, ведущий нажимает на него — только тогда видно, верно ли: правильный вариант загорается зелёным. Верно — команда получает свиток.</li>
+<li><b>✋ Мастерская</b> — практическое задание: команда выполняет его у доски или за партой, ведущий включает таймер и решает, засчитать ли. Засчитано — свиток.</li>
+<li><b>! Событие</b> — случайное событие. <b>⇄ Почта</b> — можно отдать 1 свиток и получить +2 к следующему броску. <b>✎ Диктант</b> — ведущий произносит словарное слово, команда пишет его на листке.</li>
+<li><b>Испытание земли.</b> Если у команды есть предмет этой земли: вопрос + задание на время. Ведущий нажимает «Начать — время пошло!», и команда должна успеть до конца отсчёта; не успели — испытание не пройдено. Справились с обоими — предмет возвращён. Не справились — можно отдать 2 свитка и попробовать снова или остаться и повторить в следующий ход.</li>
+<li><b>Победа.</b> Соревнование: первая команда, вернувшая все предметы и пришедшая в Великую библиотеку. Против Ошибкуса: все команды должны вернуть все предметы, пока Ошибкус не дошёл до 12 (он шагает после каждого круга и за каждое проваленное испытание).</li>
+<li><b>Роли.</b> Словесник выбирает из двух заданий, Писарь получает за диктант 2 свитка, Почтальон получает бонус Почты бесплатно, Мастер получает +15 секунд в заданиях «собери, нарисуй, составь», Капитан может один раз за ход перебросить кубик, Мудрец может убрать один неверный вариант ответа.</li>
+<li>Ведущий может поправить число свитков кнопками «−» и «+» у команды. Игра сохраняется в этом браузере: если закрыть страницу, партия продолжится.</li>
+</ul>
+<p>На листках нужны ручки, для заданий — цветные карандаши, а буквы-фишки, морфемный конструктор и слова для предложений есть в печатной версии игры.</p>
+</details>
+<details><summary>Справочник Хранителя</summary>
+<ul>
+<li><b>ЖИ-ШИ</b> пиши с И, <b>ЧА-ЩА</b> — с А, <b>ЧУ-ЩУ</b> — с У.</li>
+<li><b>Безударная гласная в корне</b> проверяется ударением: вода — вОды.</li>
+<li><b>Ь после шипящих</b> у существительных пишется в женском роде (ночь), не пишется в мужском (мяч).</li>
+<li><b>-тся / -ться</b>: что делать? → -ться; что делает? → -тся.</li>
+<li><b>НЕ с глаголами</b> пишется раздельно: не знаю.</li>
+<li><b>Запятая</b> — между однородными членами без союзов и перед А, НО.</li>
+</ul>
+<p><b>Обращение</b> выделяется запятыми: Саша, иди сюда! Помоги мне, мама, донести сумку.</p><p><b>Прямая речь:</b> А: «П». — Мама сказала: «Пора спать». · «П», — а. — «Пора спать», — сказала мама. В диалоге каждая реплика с новой строки и с тире.</p><p><b>Однородные члены:</b> О, О, О. — запятые между всеми · О и О. — без запятой · О, а О. и О, но О. — с запятой · обобщающее слово: О, О. — после него двоеточие.</p>
+</details>
+</div>
+</section>
+
+<script>
+const D={"lands": [{"id": "zvuk", "city": "Звукоград", "era": "Фонетика", "color": "#C0392B", "light": "#F6D5D1"}, {"id": "morf", "city": "Морфемия", "era": "Состав слова", "color": "#E67E00", "light": "#FDE3C4"}, {"id": "slov", "city": "Словария", "era": "Лексика", "color": "#1E6FD9", "light": "#D2E3FA"}, {"id": "orfo", "city": "Орфоград", "era": "Орфография", "color": "#2E8B57", "light": "#D3EEDD"}, {"id": "chast", "city": "Беседоград", "era": "Прямая речь и обращение", "color": "#7B3FA0", "light": "#E6D7F0"}, {"id": "sint", "city": "Однородия", "era": "Однородные члены", "color": "#8B5A2B", "light": "#EBDCCB"}], "q": {"zvuk": [{"q": "Сколько букв в русском алфавите?", "o": ["33", "32", "31", "36"], "a": "33"}, {"q": "Какие буквы не обозначают звуков?", "o": ["Ъ и Ь", "Е и Ё", "Й и Ы", "Щ и Ц"], "a": "Ъ и Ь"}, {"q": "Какой согласный звук всегда мягкий?", "o": ["[ч’]", "[ж]", "[ш]", "[ц]"], "a": "[ч’]"}, {"q": "Какой согласный звук всегда твёрдый?", "o": ["[ш]", "[щ’]", "[ч’]", "[й’]"], "a": "[ш]"}, {"q": "В каком слове ударение поставлено верно?", "o": ["тОрты", "тортЫ", "щАвель", "звОнит"], "a": "ТОрты"}, {"q": "Сколько звуков в слове «ель»?", "o": ["3", "2", "4", "1"], "a": "3"}, {"q": "Сколько слогов в слове «библиотека»?", "o": ["5", "4", "6", "3"], "a": "5"}, {"q": "Какие буквы могут обозначать два звука?", "o": ["Е, Ё, Ю, Я", "А, О, У, Ы", "Ъ, Ь, Й, Щ", "И, Э, Ы, У"], "a": "Е, Ё, Ю, Я"}], "morf": [{"q": "Как называется общая часть однокоренных слов?", "o": ["корень", "суффикс", "окончание", "приставка"], "a": "Корень"}, {"q": "Какая часть слова стоит перед корнем?", "o": ["приставка", "суффикс", "окончание", "основа"], "a": "Приставка"}, {"q": "Какая изменяемая часть слова связывает слова в предложении?", "o": ["окончание", "корень", "приставка", "суффикс"], "a": "Окончание"}, {"q": "Какое слово однокоренное к слову «лес»?", "o": ["лесник", "лестница", "лесть", "лезть"], "a": "Лесник"}, {"q": "В каком слове есть приставка?", "o": ["переход", "перец", "перо", "персик"], "a": "Переход"}, {"q": "Что такое основа слова?", "o": ["часть слова без окончания", "только корень", "приставка и корень", "корень и окончание"], "a": "Часть слова без окончания"}, {"q": "Какое окончание у слова «дом»?", "o": ["нулевое", "-ом", "-м", "-о"], "a": "Нулевое"}, {"q": "Сколько корней в слове «пароход»?", "o": ["2", "1", "3", "4"], "a": "2"}], "slov": [{"q": "Как называются слова, близкие по значению?", "o": ["синонимы", "антонимы", "омонимы", "архаизмы"], "a": "Синонимы"}, {"q": "Какой антоним к слову «горячий»?", "o": ["холодный", "тёплый", "жаркий", "кипящий"], "a": "Холодный"}, {"q": "Что значит выражение «бить баклуши»?", "o": ["бездельничать", "драться", "спешить", "шуметь"], "a": "Бездельничать"}, {"q": "Как называются слова, одинаковые по звучанию, но разные по значению (коса — коса)?", "o": ["омонимы", "синонимы", "антонимы", "неологизмы"], "a": "Омонимы"}, {"q": "В каком словаре объясняется значение слова?", "o": ["в толковом", "в орфографическом", "в орфоэпическом", "в словаре синонимов"], "a": "В толковом"}, {"q": "Какое слово устаревшее?", "o": ["кольчуга", "компьютер", "самолёт", "телефон"], "a": "Кольчуга"}, {"q": "Что значит «держать язык за зубами»?", "o": ["молчать", "болеть", "обижаться", "торопиться"], "a": "Молчать"}, {"q": "В каком выражении слово употреблено в переносном значении?", "o": ["золотые руки", "золотое кольцо", "золотая монета", "золотая цепочка"], "a": "Золотые руки"}], "orfo": [{"q": "Какое слово написано верно?", "o": ["машина", "машына", "мошина", "мащина"], "a": "Машина"}, {"q": "Какое слово проверяет гласную в слове «в_да»?", "o": ["вОды", "водяной", "подводный", "водопад"], "a": "ВОды"}, {"q": "Какое слово написано без ошибки?", "o": ["чайка", "чяйка", "чаика", "чайко"], "a": "Чайка"}, {"q": "Когда в глаголе пишется -ться?", "o": ["если в вопросе есть Ь (что делать?)", "если в вопросе нет Ь (что делает?)", "всегда", "никогда"], "a": "Если в вопросе есть Ь (что делать?)"}, {"q": "Как пишется существительное женского рода «ноч…»?", "o": ["ночь", "ноч", "ночъ", "нощь"], "a": "Ночь"}, {"q": "Как пишется существительное мужского рода «мяч…»?", "o": ["мяч", "мячь", "мячъ", "мечь"], "a": "Мяч"}, {"q": "Как пишется НЕ с глаголами?", "o": ["раздельно", "слитно", "через дефис", "по-разному"], "a": "Раздельно"}, {"q": "Какую букву вставить: «с_бака»?", "o": ["о", "а", "у", "ы"], "a": "О"}], "chast": [{"q": "Что такое обращение?", "o": ["слово, называющее того, к кому обращаются", "слово, называющее действие предмета", "слово, называющее признак предмета", "слово, называющее место действия"], "a": "Слово, называющее того, к кому обращаются"}, {"q": "Является ли обращение членом предложения?", "o": ["нет", "да, подлежащим", "да, дополнением", "да, сказуемым"], "a": "Нет"}, {"q": "Какой знак нужен после обращения: «Саша_ иди сюда!»?", "o": ["запятая", "тире", "двоеточие", "точка"], "a": "Запятая"}, {"q": "Где нужны запятые: «Помоги мне_ мама_ донести сумку»?", "o": ["до и после слова «мама»", "только перед словом «мама»", "только после слова «мама»", "запятые не нужны"], "a": "До и после слова «мама»"}, {"q": "Что такое прямая речь?", "o": ["чужие слова, переданные дословно", "чужие слова, пересказанные своими словами", "слова автора о событиях", "вопрос, на который нет ответа"], "a": "Чужие слова, переданные дословно"}, {"q": "Какой знак ставят после слов автора перед прямой речью?", "o": ["двоеточие", "запятую", "тире", "точку"], "a": "Двоеточие"}, {"q": "Какая схема у предложения: «Пора спать», — сказала мама.", "o": ["«П», — а.", "А: «П».", "«П» — а.", "А, «П»."], "a": "«П», — а."}, {"q": "Чем выделяют прямую речь на письме?", "o": ["кавычками", "скобками", "запятыми", "подчёркиванием"], "a": "Кавычками"}], "sint": [{"q": "Что такое однородные члены предложения?", "o": ["члены, которые отвечают на один вопрос и относятся к одному слову", "члены, которые отвечают на разные вопросы и относятся к разным словам", "только подлежащее и сказуемое", "слова, близкие по значению"], "a": "Члены, которые отвечают на один вопрос и относятся к одному слову"}, {"q": "С какой интонацией произносят однородные члены?", "o": ["с интонацией перечисления", "с вопросительной интонацией", "с восклицательной интонацией", "ровно, без пауз"], "a": "С интонацией перечисления"}, {"q": "Где нужны запятые: «Мы ели яблоки груши сливы»?", "o": ["между всеми однородными членами", "только перед словом «сливы»", "только после слова «яблоки»", "запятые не нужны"], "a": "Между всеми однородными членами"}, {"q": "Нужна ли запятая перед одиночным союзом И: «Мама и папа ушли»?", "o": ["не нужна", "нужна", "нужно тире", "нужно двоеточие"], "a": "Не нужна"}, {"q": "Ставится ли запятая перед А и НО между однородными членами?", "o": ["ставится", "не ставится", "только перед А", "только перед НО"], "a": "Ставится"}, {"q": "В каком предложении однородные сказуемые?", "o": ["Дети бегали и смеялись.", "Дети и взрослые гуляли.", "Дети гуляли в парке.", "Весёлые дети гуляли."], "a": "Дети бегали и смеялись."}, {"q": "Какой знак ставят после обобщающего слова перед однородными членами: «В вазе лежали фрукты_ яблоки, груши»?", "o": ["двоеточие", "тире", "запятую", "точку"], "a": "Двоеточие"}, {"q": "Какая схема у предложения «Мы купили яблоки, груши и сливы»?", "o": ["О, О и О.", "О и О, О.", "О, О, и О.", "О и О и О."], "a": "О, О и О."}]}, "p": {"zvuk": [{"t": "Скажи скороговорку «Шла Саша по шоссе и сосала сушку» 3 раза подряд.", "tm": "30 сек", "ok": "ни разу не сбился"}, {"t": "Ведущий называет 5 слов. Хлопни столько раз, сколько слогов в каждом.", "tm": "45 сек", "ok": "4 слова из 5 верно"}, {"t": "Собери из букв-фишек самое длинное слово.", "tm": "60 сек", "ok": "слово из 6 букв и больше"}, {"t": "Ведущий называет 8 звуков. Гласный — руки вверх, согласный — руки вниз.", "tm": "30 сек", "ok": "7 из 8 верно"}, {"t": "Прочитай вслух с правильным ударением: торты, звонит, щавель, красивее, банты.", "tm": "30 сек", "ok": "тОрты, звонИт, щавЕль, красИвее, бАнты"}, {"t": "Нарисуй звуковую схему слова «кит»: красный кружок — гласный, синий — твёрдый согласный, зелёный — мягкий.", "tm": "45 сек", "ok": "зелёный, красный, синий"}], "morf": [{"t": "Разбери по составу слово «подснежник» значками на листке.", "tm": "45 сек", "ok": "под- | снеж | -ник | нулевое окончание"}, {"t": "Собери из Морфемного конструктора 3 настоящих слова.", "tm": "60 сек", "ok": "например: переход, выводить, заказчик"}, {"t": "Назови 5 однокоренных слов к слову «вода».", "tm": "30 сек", "ok": "водный, водяной, подводный, водица, наводнение"}, {"t": "Меняй только приставку у слова «ход»: назови 4 новых слова.", "tm": "30 сек", "ok": "приход, уход, переход, выход"}, {"t": "Добавь суффикс, чтобы слово стало ласковым: кот, рука, дом, мама.", "tm": "30 сек", "ok": "котик, ручка, домик, мамочка"}, {"t": "Покажи без слов разницу между «войти» и «выйти».", "tm": "20 сек", "ok": "ведущий понял, где какая приставка"}], "slov": [{"t": "Нарисуй фразеологизм, который шепнёт ведущий («вешать нос», «как кошка с собакой», «на седьмом небе»). Остальные угадывают.", "tm": "60 сек", "ok": "угадали выражение"}, {"t": "Назови 5 пар антонимов.", "tm": "30 сек", "ok": "все пары верные"}, {"t": "Подбери 3 синонима к слову «смелый».", "tm": "30 сек", "ok": "храбрый, отважный, бесстрашный"}, {"t": "Объясни 2 словарных слова, не называя их. Остальные угадывают.", "tm": "45 сек", "ok": "угадали оба слова"}, {"t": "Покажи жестами 2 значения слова «ручка».", "tm": "30 сек", "ok": "угадали оба значения"}, {"t": "Составь предложение, где слово «лук» встречается в двух значениях.", "tm": "45 сек", "ok": "есть и овощ, и оружие"}], "orfo": [{"t": "Ведущий диктует 3 словарных слова. Напиши их без ошибок.", "tm": "45 сек", "ok": "3 слова без ошибок"}, {"t": "Найди и исправь ошибки: «Чюдо-щюка жывёт в речке».", "tm": "30 сек", "ok": "Чудо-щука живёт: 3 ошибки"}, {"t": "Вставь букву и назови проверочное слово: з_ма, тр_ва, г_ра, л_са.", "tm": "45 сек", "ok": "зИмы, трАвы, гОры, лИсы"}, {"t": "Ведущий называет: ночь, мяч, дочь, луч, рожь, плащ. Если нужен Ь — встань.", "tm": "30 сек", "ok": "Ь: ночь, дочь, рожь (5 из 6 верно)"}, {"t": "Слитно или раздельно: не/знаю, не/друг, не/спит, не/ряха, не/читал, не/настье? Раздельно — хлопок, слитно — топ.", "tm": "45 сек", "ok": "раздельно: не знаю, не спит, не читал"}, {"t": "Ведущий читает: «хочет учи(?)ся», «он учи(?)ся», «надо умыва(?)ся», «кот умывае(?)ся». Где нужен Ь — подними руку.", "tm": "30 сек", "ok": "Ь: учиться, умываться"}], "chast": [{"t": "Обратись к соседу по имени с просьбой. Запиши это предложение и выдели обращение запятыми.", "tm": "45 сек", "ok": "обращение выделено запятыми"}, {"t": "Ведущий читает: «Ребята пойдёмте в парк». «Ты Маша молодец». Хлопни там, где нужна запятая.", "tm": "30 сек", "ok": "после «Ребята»; до и после «Маша»"}, {"t": "Придумай и запиши предложение с прямой речью по схеме А: «П».", "tm": "60 сек", "ok": "двоеточие, кавычки, прямая речь с большой буквы"}, {"t": "Переделай предложение Мама сказала: «Пора спать». так, чтобы прямая речь стояла первой. Запиши.", "tm": "45 сек", "ok": "«Пора спать», — сказала мама."}, {"t": "Разыграй с соседом диалог из 4 реплик и запиши его: каждая реплика с новой строки и с тире.", "tm": "90 сек", "ok": "4 реплики, каждая с тире"}, {"t": "Ведущий пишет без знаков: Петя крикнул Ура. Расставь все знаки препинания.", "tm": "45 сек", "ok": "Петя крикнул: «Ура!»"}], "sint": [{"t": "Ведущий читает: «Мы купили яблоки груши и сливы». «Я хотел гулять но пошёл дождь». Хлопни там, где нужна запятая.", "tm": "30 сек", "ok": "после «яблоки», перед «но»"}, {"t": "Продолжи ряд однородных членов: «В лесу растут ели, …». Добавь 3 дерева.", "tm": "30 сек", "ok": "например: берёзы, сосны и дубы"}, {"t": "Составь предложение с однородными сказуемыми о своём утре.", "tm": "45 сек", "ok": "например: Я проснулся, умылся и позавтракал."}, {"t": "Начерти схему предложения «Мы купили яблоки, груши и сливы».", "tm": "45 сек", "ok": "О, О и О."}, {"t": "Придумай предложение по схеме: О, но О.", "tm": "45 сек", "ok": "например: Он маленький, но сильный."}, {"t": "На одном дыхании скажи «Я люблю…» и перечисли 5 однородных членов с интонацией перечисления.", "tm": "20 сек", "ok": "5 слов, слышно перечисление"}]}, "a": {"zvuk": [{"n": "Колокольчик звуков", "f": "В русском алфавите 33 буквы."}, {"n": "Знак ударения", "f": "Ударение может падать на любой слог: тОрты, звонИт."}, {"n": "Буква Ё", "f": "Буква Ё в русских словах почти всегда ударная."}], "morf": [{"n": "Волшебный корень", "f": "Корень — общая часть однокоренных слов."}, {"n": "Шапочка-приставка", "f": "Приставка стоит перед корнем и помогает образовать новые слова."}, {"n": "Хвостик-окончание", "f": "Окончание изменяется и связывает слова в предложении."}], "slov": [{"n": "Толковый словарь", "f": "Значение слова объясняет толковый словарь."}, {"n": "Зеркало антонимов", "f": "Антонимы — слова с противоположным значением: день — ночь."}, {"n": "Шкатулка фразеологизмов", "f": "Фразеологизм — устойчивое выражение: «бить баклуши» — бездельничать."}], "orfo": [{"n": "Перо правописания", "f": "ЖИ-ШИ пиши с буквой И, ЧА-ЩА — с А, ЧУ-ЩУ — с У."}, {"n": "Мягкий знак", "f": "После шипящих Ь пишется у существительных женского рода: ночь, мышь."}, {"n": "Свиток проверки", "f": "Безударную гласную в корне проверяй ударением: вода — вОды."}], "chast": [{"n": "Колокольчик обращения", "f": "Обращение выделяется запятыми и не является членом предложения."}, {"n": "Кавычки-ворота", "f": "Прямую речь заключают в кавычки."}, {"n": "Двоеточие-вестник", "f": "Если слова автора стоят перед прямой речью, после них ставят двоеточие: А: «П»."}], "sint": [{"n": "Запятая-хранительница", "f": "Перед А и НО между однородными членами ставится запятая."}, {"n": "Цепочка перечисления", "f": "Однородные члены без союзов разделяются запятыми: яблоки, груши, сливы."}, {"n": "Двоеточие-привратник", "f": "После обобщающего слова перед однородными членами ставится двоеточие."}]}, "roles": [{"t": "Словесник", "d": "На клетке ✋ тянешь 2 карточки практики и выбираешь одну."}, {"t": "Писарь", "d": "На клетке ✎ (Диктант) получаешь 2 свитка вместо 1."}, {"t": "Почтальон", "d": "На клетке ⇄ делаешь оба действия: обмен и бонус +2 клетки."}, {"t": "Мастер", "d": "В заданиях «собери», «нарисуй», «составь» получаешь +15 секунд и можешь позвать помощника."}, {"t": "Капитан", "d": "Один раз за ход можешь перебросить кубик."}, {"t": "Мудрец", "d": "Один раз за испытание можешь попросить ведущего убрать один неверный вариант ответа."}], "dict": ["аккуратный", "алфавит", "багаж", "берёза", "библиотека", "вагон", "вокзал", "восток", "горизонт", "деревня", "жёлтый", "завтра", "здравствуйте", "интересный", "календарь", "класс", "корабль", "лестница", "магазин", "метро", "огород", "орфография", "пассажир", "портрет", "профессия", "растение", "сегодня", "словарь", "тетрадь", "фамилия"]};
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TC=['#E63946','#1D7FD8','#2A9D5C','#F4A100','#8E44AD','#16A3B8','#6D4C41','#D81B60','#7CB342','#3949AB','#FB8C00','#546E7A'];
+const LD={};D.lands.forEach(l=>LD[l.id]=l);
+const SLOT={zvuk:180,morf:120,slov:60,orfo:0,chast:-60,sint:-120};
+const ORD=D.lands.map(l=>l.id);
+const RING=[['zvuk','morf','!'],['morf','slov','!'],['slov','orfo','⇄'],['orfo','chast','!'],['chast','sint','⇄'],['sint','zvuk','⇄']];
+const CX=297,CY=210,R=175,CR=32,MR=40;
+const N={},ADJ={};
+const link=(a,b)=>{(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)};
+N.lib={x:CX,y:CY,k:'lib'};
+ORD.forEach(k=>{const a=SLOT[k]*Math.PI/180;N[k]={x:CX+R*Math.cos(a),y:CY-R*Math.sin(a),k:'city',land:k}});
+const along=(a,b,r0,r1,n,i)=>{const A=N[a],B=N[b],d=Math.hypot(B.x-A.x,B.y-A.y),g=(d-r0-r1)/n,t=(r0+g*(i-.5))/d;return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t}};
+RING.forEach(([a,b,m],ri)=>{const sy=[['?',a],['✋',a],[m,null],['✋',b],['?',b]];let prev=a;
+ sy.forEach(([s,l],j)=>{const id='r'+ri+'_'+j;N[id]={...along(a,b,CR,CR,5,j+1),k:'cell',s,land:l};link(prev,id);prev=id});link(prev,b)});
+ORD.forEach(k=>{const sy=[['✎',null],['?',k],['✋',k],['?',k]];let prev='lib';
+ sy.forEach(([s,l],j)=>{const id='s'+k+'_'+j;N[id]={...along('lib',k,MR,CR,4,j+1),k:'cell',s,land:l};link(prev,id);prev=id});link(prev,k)});
+
+const EVS=[
+ {t:'Попутный ветер',d:'+2 к следующему броску кубика.',f:T=>{T.bonus+=2}},
+ {t:'Новое слово в словаре',d:'Команда сразу ходит ещё раз.',f:T=>{S.extra=true}},
+ {t:'Ошибкус перепутал буквы',d:'−2 к следующему броску кубика.',neg:1,f:T=>{T.bonus-=2}},
+ {t:'Почтовый голубь',d:'Команда получает 1 свиток от команды, у которой свитков больше всех.',f:T=>{const o=S.teams.filter(x=>x!==T&&x.sc>0).sort((a,b)=>b.sc-a.sc)[0];if(o){o.sc--;T.sc++;log(`${T.name} получает свиток от команды «${o.name}»`)}else{T.sc++}}},
+ {t:'Клякса',d:'Команда пропускает следующий ход.',neg:1,f:T=>{T.skip=true}},
+ {t:'Читальный зал',d:'Вопрос из случайной земли. Верно — свиток.',sub:'q'},
+ {t:'Быстрая рифма',d:'Ведущий называет слово, команда за 10 секунд придумывает к нему рифму. Получилось — +3 к следующему броску.',sub:'v',win:T=>{T.bonus+=3}},
+ {t:'Конкурс скороговорок',d:'Команда хором говорит «Шла Саша по шоссе и сосала сушку». Ни разу не сбились — свиток.',sub:'v',win:T=>{T.sc++}},
+ {t:'Ластик',d:'Команда получает Ластик: он отменит одно плохое событие.',f:T=>{T.shield=true}},
+ {t:'Подсказка учебника',d:'Команда получает Подсказку: в испытании можно один раз заменить карточку.',f:T=>{T.swap=true}},
+ {t:'Взаимовыручка',d:'Команда, вернувшая меньше всех предметов, получает +3 к следующему броску.',f:T=>{const m=[...S.teams].sort((a,b)=>done(a)-done(b))[0];m.bonus+=3;log(`${m.name}: +3 к броску`)}},
+ {t:'Ошибкус наступает',d:'Против Ошибкуса: Ошибкус делает шаг. Соревнование: каждая команда теряет 1 свиток.',neg:1,f:T=>{if(S.mode==='coop')osh(1);else S.teams.forEach(x=>{if(x.sc>0)x.sc--})}},
+ {t:'Ошибкус диктует',d:'Диктант! Верно — Ошибкус отступает (или свиток в соревновании), неверно — Ошибкус шагает вперёд.',sub:'d'},
+ {t:'Волшебная закладка',d:'Фишка переносится в Великую библиотеку.',f:T=>{T.pos='lib'}},
+ {t:'Найди ошибку',d:'Назовите ошибку и правило. Верно — команда забирает свиток у лидера.',sub:'e'},
+ {t:'Друг-словарь',d:'В следующем испытании команда может позвать на помощь одного ученика из другой команды.',f:T=>{T.friend=true}}];
+const WRONG=['жыраф','чюдо','щявель','мячь','сабака','шына','ночъ','чяйка'];
+
+let S=null;
+const save=()=>{try{localStorage.setItem('hs-game',JSON.stringify(S))}catch(e){}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+function draw(kind,land){const key=kind+(land||'');S.decks=S.decks||{};let d=S.decks[key];
+ if(!d||!d.length){const len=kind==='ev'?EVS.length:kind==='dict'?D.dict.length:D[kind][land].length;d=S.decks[key]=shuffle(range(len))}
+ const i=d.pop();return kind==='ev'?i:kind==='dict'?D.dict[i]:D[kind][land][i]}
+const done=T=>T.items.filter(i=>i.done).length;
+const cur=()=>S.teams[S.cur];
+function log(t){S.log.unshift(t);S.log=S.log.slice(0,40)}
+function osh(n){S.osh=Math.max(0,Math.min(12,S.osh+n));if(n>0)log(`Ошибкус шагает: ${S.osh} из 12`)}
+
+/* ---------- setup ---------- */
+function names(){const n=+$('#nTeams').value,box=$('#names');const old=[...box.querySelectorAll('input')].map(i=>i.value);
+ box.innerHTML=range(n).map(i=>`<div><span class="dot" style="background:${TC[i]}"></span><input id="tn${i}" aria-label="Название команды ${i+1}" value="${esc(old[i]||'Команда '+(i+1))}"></div>`).join('')}
+function start(){const n=+$('#nTeams').value,ni=+$('#nItems').value;const roles=shuffle(range(6));
+ S={mode:$('#mode').value,cur:0,round:1,osh:0,phase:'roll',extra:false,log:[],decks:{},teams:range(n).map(i=>{const lands=shuffle(ORD).slice(0,ni);
+  return{name:$('#tn'+i).value.trim()||'Команда '+(i+1),color:TC[i],role:roles[i%6],pos:'lib',sc:0,bonus:0,skip:false,stay:false,shield:false,swap:false,friend:false,
+  items:lands.map(l=>{const a=D.a[l][Math.floor(Math.random()*3)];return{land:l,n:a.n,f:a.f,done:false}})}})};
+ log('Игра началась! Ошибкус украл волшебные предметы. Удачи, Хранители!');show();beginTurn()}
+
+/* ---------- board ---------- */
+function drawBoard(reach){const s=[];
+ const road=(a,b)=>`<line x1="${N[a].x}" y1="${N[a].y}" x2="${N[b].x}" y2="${N[b].y}" stroke="var(--road)" stroke-width="14" stroke-linecap="round"/>`;
+ RING.forEach(([a,b])=>s.push(road(a,b)));ORD.forEach(k=>s.push(road('lib',k)));
+ for(const id in N){const c=N[id];if(c.k!=='cell')continue;const L=c.land&&LD[c.land],r=reach&&reach[id];
+  s.push(`<g class="cell${r?' reach':''}" data-id="${id}"><rect x="${c.x-9.5}" y="${c.y-9.5}" width="19" height="19" rx="3" fill="${L?L.light:'#fff'}" stroke="${L?L.color:'#555'}" stroke-width="1"/><text x="${c.x}" y="${c.y+3.6}" text-anchor="middle" font-size="10" fill="#222">${c.s}</text></g>`)}
+ ORD.forEach(k=>{const c=N[k],L=LD[k],r=reach&&reach[k];
+  s.push(`<g class="cell${r?' reach':''}" data-id="${k}"><circle cx="${c.x}" cy="${c.y}" r="${CR}" fill="${L.light}" stroke="${r?'#f4a100':L.color}" stroke-width="${r?4:2.4}"/><text x="${c.x}" y="${c.y-2}" text-anchor="middle" font-size="${L.city.length>8?5.4:6.2}" font-weight="800" fill="#222" font-family="Rubik,sans-serif">${L.city}</text><text x="${c.x}" y="${c.y+6}" text-anchor="middle" font-size="3.6" fill="#444">${esc(L.era.length>14?L.era.split(' и ')[0]+' и…':L.era)}</text></g>`)});
+ const r=reach&&reach.lib;s.push(`<g class="cell${r?' reach':''}" data-id="lib"><circle cx="${CX}" cy="${CY}" r="${MR}" fill="#fff" stroke="${r?'#f4a100':'#555'}" stroke-width="${r?4:2.4}"/><text x="${CX}" y="${CY-4}" text-anchor="middle" font-size="6.4" font-weight="800" fill="#222" font-family="Rubik,sans-serif">ВЕЛИКАЯ</text><text x="${CX}" y="${CY+5}" text-anchor="middle" font-size="5.6" font-weight="800" fill="#222" font-family="Rubik,sans-serif">БИБЛИОТЕКА</text></g>`);
+ const at={};S.teams.forEach((t,i)=>{(at[t.pos]=at[t.pos]||[]).push(i)});
+ for(const p in at){const g=at[p],c=N[p],big=c.k!=='cell';g.forEach((ti,j)=>{let x,y;if(big&&g.length>6){const a=-Math.PI/2+j/g.length*Math.PI*2,rr=c.k==='lib'?46:38;x=c.x+Math.cos(a)*rr;y=c.y+Math.sin(a)*rr}else if(big){x=c.x+(j-(g.length-1)/2)*10;y=c.y+19}else{const row=Math.floor(j/4),n=Math.min(4,g.length-row*4);x=c.x+(j%4-(n-1)/2)*7;y=c.y-13-row*8}
+  s.push(`<circle cx="${x}" cy="${y}" r="${big?5:4.2}" fill="${S.teams[ti].color}" stroke="#fff" stroke-width="1.6"${ti===S.cur?' style="filter:drop-shadow(0 0 3px #000)"':''}/>`)})}
+ $('#board').innerHTML=s.join('')}
+function paths(from,steps){const out={};
+ (function walk(n,prev,left,path){for(const nb of ADJ[n]){if(nb===prev)continue;const p=[...path,nb];
+  if(N[nb].k!=='cell'||left===1){if(!out[nb])out[nb]=p;continue}walk(nb,n,left-1,p)}})(from,null,steps,[]);return out}
+
+/* ---------- panels ---------- */
+function showTeams(){$('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team${i===S.cur?' cur':''}" style="--tc:${t.color}"><h3><span class="dot" style="background:${t.color}"></span>${esc(t.name)}</h3>
+ <div class="role">${D.roles[t.role].t}: ${D.roles[t.role].d}</div>
+ <div class="items">${t.items.map(it=>`<span class="${it.done?'done':''}" style="--ic:${LD[it.land].color}" title="${esc(it.n)}">${it.done?'✓ ':''}${LD[it.land].city}</span>`).join('')}</div>
+ <div class="sc">Свитки: ${t.sc} <button type="button" data-sc="${i}" data-d="-1" aria-label="Убрать свиток">−</button><button type="button" data-sc="${i}" data-d="1" aria-label="Добавить свиток">+</button></div>
+ <div class="tags">${[t.bonus?`к броску ${t.bonus>0?'+':''}${t.bonus}`:'',t.skip?'пропуск хода':'',t.stay?'повторит испытание':'',t.shield?'Ластик':'',t.swap?'Подсказка':'',t.friend?'Друг-словарь':''].filter(Boolean).join(' · ')}</div></div>`).join('')}
+function showOsh(){$('#osh').innerHTML=S.mode==='coop'?'Ошибкус: '+range(12).map(i=>`<i class="${i<S.osh?'on':''}"></i>`).join('')+` <span>${S.osh} из 12</span>`:`Круг ${S.round}`}
+function show(){$('#setupView').hidden=true;$('#gameView').hidden=false;const T=cur();
+ $('#turn').innerHTML=`<span class="big" style="background:${T.color}"></span><div><small>Ходит</small><h2>${esc(T.name)}</h2></div>`;
+ drawBoard(S.reach);showTeams();showOsh();$('#log').innerHTML=S.log.map(l=>`<p>${esc(l)}</p>`).join('');
+ $('#rollBtn').disabled=S.phase!=='roll';$('#rerollBtn').hidden=!(S.phase==='choose'&&D.roles[T.role].t==='Капитан'&&!S.rerolled);save()}
+
+/* ---------- card engine ---------- */
+let ACT={};
+function card(c,title,body,acts){ACT=acts||{};$('#card').innerHTML=`<div class="card" style="--c:${c}"><div class="band"><span>${title}</span></div><div class="body">${body}</div></div>`;$('#card').scrollIntoView({block:'nearest',behavior:'smooth'})}
+const btn=(a,t,cls='')=>`<button type="button" class="${cls}" data-a="${a}">${t}</button>`;
+function qCard(land,cb,opt={}){const T=cur(),L=LD[land],Q=draw('q',land);let wise=D.roles[T.role].t==='Мудрец';const ord=shuffle([0,1,2,3]);let gone=null,pick=null;
+ const render=()=>{const acts={wise:()=>{wise=false;gone=1+Math.floor(Math.random()*3);render()},swap:()=>{T.swap=false;qCard(land,cb,opt)},n:()=>cb(pick===0)};
+  ord.forEach(oi=>acts['o'+oi]=()=>{if(pick===null&&gone!==oi){pick=oi;render()}});
+  const li=ord.map((oi,i)=>{let cls='opt';if(gone===oi)cls+=' gone';if(pick!==null){if(oi===0)cls+=' right';else if(oi===pick)cls+=' wrong'}
+   return `<button type="button" class="${cls}" data-a="o${oi}"${pick!==null||gone===oi?' disabled':''}>${'абвг'[i]}) ${esc(Q.o[oi])}</button>`}).join('');
+  const res=pick===null?`<div class="msg">Команда выбирает ответ — нажмите на него.</div><div class="btns">${wise&&gone==null?btn('wise','Мудрец: убрать неверный вариант'):''}${opt.swap&&T.swap?btn('swap','Подсказка: заменить'):''}</div>`
+   :`<div class="ans ${pick===0?'':'bad'}">${pick===0?'Верно!':'Неверно. Правильный ответ: '+esc(Q.a)}</div><div class="btns">${btn('n','Дальше','pri')}</div>`;
+  card(L.color,`? Вопрос · ${L.city}`,`<div class="q">${esc(Q.q)}</div><div class="opts">${li}</div>${res}`,acts)};render()}
+function secs(tm){const m=tm.match(/(\d+)\s*сек/);return m?+m[1]:0}
+let TM=null;
+function pCard(land,cb,opt={}){const T=cur(),L=LD[land],role=D.roles[T.role].t;
+ const go=P=>{let s=secs(P.tm);if(opt.timed&&!s)s=60;if(role==='Мастер'&&/собери|нарисуй|составь|Собери|Нарисуй|Составь/.test(P.t))s+=15;let left=s,shown=false,run=false,over=false;clearInterval(TM);
+  const tick=()=>{left--;const e=$('#tt');if(e)e.textContent=Math.max(0,left);if(left<=0){clearInterval(TM);beep();run=false;if(opt.timed){over=true;render()}}};
+  const start=()=>{clearInterval(TM);left=s;run=true;TM=setInterval(tick,1000);render()};
+  const render=()=>{let mid;
+   if(over)mid=`<div class="ans bad">Время вышло! Задание не выполнено.</div><div class="btns">${btn('late','Дальше','pri')}</div>`;
+   else if(opt.timed&&!run)mid=`<div class="timer"><b id="tt">${left}</b><span class="msg">секунд на задание</span></div><div class="btns">${btn('tgo','Начать — время пошло!','pri')}${opt.swap&&T.swap?btn('swap','Подсказка: заменить'):''}</div>`;
+   else mid=`${s?`<div class="timer"><b id="tt">${left}</b>${opt.timed?'<span class="msg">время идёт…</span>':btn('tgo','Старт таймера','pri')}</div>`:`<div class="msg">${esc(P.tm)}</div>`}
+    ${shown?`<div class="ans">Засчитать, если: ${esc(P.ok)}</div>`:''}<div class="btns">${shown?'':btn('crit','Как засчитать')}${!opt.timed&&opt.swap&&T.swap?btn('swap','Подсказка: заменить'):''}</div><div class="btns">${btn('ok','Справились ✓','ok')}${btn('no','Не справились ✗','no')}</div>`;
+   card(L.color,`✋ ${opt.timed?'Испытание на время':'Мастерская'} · ${L.city}`,`<div class="q">${esc(P.t)}</div>${mid}`,
+    {crit:()=>{shown=true;render()},tgo:start,late:()=>cb(false),
+     swap:()=>{T.swap=false;clearInterval(TM);pCard(land,cb,opt)},ok:()=>{clearInterval(TM);cb(true)},no:()=>{clearInterval(TM);cb(false)}})};render()};
+ if(role==='Словесник'){const a=draw('p',land),b=draw('p',land);card(L.color,`✋ Мастерская · ${L.city}`,`<div class="msg">Словесник выбирает одно из двух заданий:</div><div class="btns">${btn('a',esc(a.t))}${btn('b',esc(b.t))}</div>`,{a:()=>go(a),b:()=>go(b)})}else go(draw('p',land))}
+function dCard(title,cb){const W=draw('dict');let open=false;
+ const render=()=>card('#1b3a63',`✎ ${title}`,`<div class="msg">Ведущий произносит слово, команда пишет его на листке. Потом откройте слово и сверьте.</div>
+  <div class="word ${open?'':'blur'}" id="dw">${esc(W)}</div><div class="btns">${btn('say','🔊 Произнести')}${open?'':btn('open','Открыть слово')}</div><div class="btns">${btn('ok','Написали верно ✓','ok')}${btn('no','Есть ошибка ✗','no')}</div>`,
+  {say:()=>{try{const u=new SpeechSynthesisUtterance(W);u.lang='ru-RU';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},open:()=>{open=true;render()},ok:()=>cb(true),no:()=>cb(false)});render()}
+let AC=null;function beep(){try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=660;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.8);o.start();o.stop(AC.currentTime+.8)}catch(e){}}
+function info(c,title,text,next='Дальше'){card(c,title,`<div class="q">${esc(text)}</div><div class="btns">${btn('n',next,'pri')}</div>`,{n:endTurn})}
+
+/* ---------- turn flow ---------- */
+function beginTurn(){const T=cur();S.reach=null;S.rerolled=false;$('#die').textContent='?';
+ if(S.phase==='over')return show();
+ if(T.skip){T.skip=false;log(`${T.name} пропускает ход (Клякса)`);S.phase='wait';show();return info('#555','Пропуск хода',`${T.name} пропускает этот ход.`)}
+ if(T.stay&&N[T.pos].k==='city'){T.stay=false;S.phase='card';show();return trial(T.pos)}
+ S.phase='roll';$('#msg').textContent='Бросайте кубик!';$('#card').innerHTML='';show()}
+function roll(){const T=cur();const d=1+Math.floor(Math.random()*6);const n=Math.max(1,d+T.bonus);
+ const die=$('#die');die.classList.remove('spin');void die.offsetWidth;die.classList.add('spin');die.textContent=d;
+ $('#msg').textContent=T.bonus?`Выпало ${d}, с бонусом ${T.bonus>0?'+':''}${T.bonus}: ходов ${n}. Выберите мигающую клетку.`:`Выпало ${d}. Выберите мигающую клетку.`;
+ T.bonus=0;S.steps=n;S.reach=paths(T.pos,n);S.phase='choose';show()}
+function moveTo(id){const T=cur(),path=S.reach[id];S.reach=null;S.phase='moving';show();let i=0;
+ const st=setInterval(()=>{T.pos=path[i++];drawBoard(null);if(i>=path.length){clearInterval(st);S.phase='card';land(id)}},220)}
+function land(id){const T=cur(),c=N[id];show();log(`${T.name} → ${c.k==='city'?LD[id].city:c.k==='lib'?'Великая библиотека':'клетка '+c.s}`);
+ if(c.k==='lib'){if(S.mode==='comp'&&done(T)===T.items.length)return victory(T);return info('#1b3a63','Великая библиотека','Здесь можно отдохнуть. Возвращайте предметы в их земли!')}
+ if(c.k==='city')return trial(id);
+ if(c.s==='?')return qCard(c.land,ok=>{if(ok){T.sc++;log(`${T.name}: верно, +1 свиток`)}else log(`${T.name}: неверно`);endTurn()});
+ if(c.s==='✋')return pCard(c.land,ok=>{if(ok){T.sc++;log(`${T.name}: задание выполнено, +1 свиток`)}else log(`${T.name}: задание не засчитано`);endTurn()});
+ if(c.s==='✎')return dCard('Диктант',ok=>{if(ok){const k=D.roles[T.role].t==='Писарь'?2:1;T.sc+=k;log(`${T.name}: диктант без ошибок, +${k}`)}else log(`${T.name}: в диктанте ошибка`);endTurn()});
+ if(c.s==='⇄')return post();
+ if(c.s==='!')return event()}
+function post(){const T=cur(),free=D.roles[T.role].t==='Почтальон';
+ card('#16a3b8','⇄ Почта',`<div class="q">${free?'Почтальон получает +2 к следующему броску бесплатно.':'Отдать 1 свиток и получить +2 к следующему броску?'}</div><div class="btns">${free?btn('y','Получить +2','pri'):btn('y','Отдать свиток',T.sc?'pri':'')+btn('n','Не надо')}</div>`,
+  {y:()=>{if(free||T.sc>0){if(!free)T.sc--;T.bonus+=2;log(`${T.name}: +2 к броску`)}endTurn()},n:endTurn})}
+function event(){const T=cur(),E=EVS[draw('ev')];const head='! Событие: '+E.t;
+ if(E.neg&&T.shield)return card('#444',head,`<div class="q">${esc(E.d)}</div><div class="btns">${btn('sh','Стереть Ластиком','pri')}${btn('go','Принять событие')}</div>`,{sh:()=>{T.shield=false;log(`${T.name} стирает событие Ластиком`);endTurn()},go:()=>apply()});
+ apply();
+ function apply(){if(E.sub==='q'){const l=ORD[Math.floor(Math.random()*6)];return qCard(l,ok=>{if(ok)T.sc++;endTurn()})}
+  if(E.sub==='d')return dCard('Ошибкус диктует',ok=>{if(S.mode==='coop')osh(ok?-1:1);else if(ok)T.sc++;endTurn()});
+  if(E.sub==='v')return card('#444',head,`<div class="q">${esc(E.d)}</div><div class="btns">${btn('ok','Получилось ✓','ok')}${btn('no','Не получилось ✗','no')}</div>`,{ok:()=>{E.win(T);endTurn()},no:endTurn});
+  if(E.sub==='e'){const w=WRONG[Math.floor(Math.random()*WRONG.length)];return card('#444',head,`<div class="q">${esc(E.d)}</div><div class="word">${esc(w)}</div><div class="btns">${btn('ok','Нашли ✓','ok')}${btn('no','Не нашли ✗','no')}</div>`,
+   {ok:()=>{const o=S.teams.filter(x=>x!==T&&x.sc>0).sort((a,b)=>b.sc-a.sc)[0];if(o){o.sc--;}T.sc++;endTurn()},no:endTurn})}
+  E.f(T);log(`${T.name}: ${E.t}`);info('#444',head,E.d)}}
+function trial(id){const T=cur(),L=LD[id],it=T.items.find(i=>i.land===id&&!i.done);
+ if(!it)return card(L.color,L.city,`<div class="q">У команды нет предмета этой земли. Ответьте на вопрос земли — верно получите свиток.</div><div class="btns">${btn('g','Вопрос','pri')}</div>`,{g:()=>qCard(id,ok=>{if(ok)T.sc++;endTurn()})});
+ card(L.color,`Испытание · ${L.city}`,`<div class="q">Команда возвращает предмет «${esc(it.n)}». Нужно ответить на вопрос и выполнить задание.</div>${T.friend?'<div class="msg">Друг-словарь: можно позвать одного помощника из другой команды.</div>':''}<div class="btns">${btn('g','Начать испытание','pri')}</div>`,
+  {g:()=>{T.friend=false;qCard(id,ok=>ok?pCard(id,ok2=>ok2?win():fail(),{swap:1,timed:1}):fail(),{swap:1})}});
+ function win(){it.done=true;log(`${T.name} вернула предмет «${it.n}» в ${L.city}!`);
+  if(S.mode==='coop'&&S.teams.every(t=>done(t)===t.items.length))return victory(null);
+  card(L.color,`★ Предмет возвращён!`,`<div class="q">${esc(it.n)}</div><div class="ans">${esc(it.f)}</div><div class="msg">Прочитайте правило вслух всем классом.</div><div class="btns">${btn('n','Дальше','pri')}</div>`,{n:endTurn})}
+ function fail(){if(S.mode==='coop')osh(1);log(`${T.name}: испытание не пройдено`);if(S.osh>=12)return lose();
+  card(L.color,`Испытание не пройдено`,`<div class="q">Что делает команда?</div><div class="btns">${T.sc>=2?btn('pay','Отдать 2 свитка и попробовать снова','pri'):''}${btn('stay','Остаться и повторить в следующий ход')}${btn('go','Уйти')}</div>`,
+   {pay:()=>{T.sc-=2;trial(id)},stay:()=>{T.stay=true;endTurn()},go:endTurn})}}
+function endTurn(){if(S.phase==='over')return;clearInterval(TM);const T=cur();
+ if(S.extra){S.extra=false;log(`${T.name} ходит ещё раз`);return beginTurn()}
+ S.cur=(S.cur+1)%S.teams.length;if(S.cur===0){S.round++;if(S.mode==='coop'){osh(1);if(S.osh>=12)return lose()}}beginTurn()}
+function victory(T){S.phase='over';log(T?`${T.name} побеждает!`:'Класс победил Ошибкуса!');show();
+ card(T?T.color:'#2a9d5c','Победа!',`<div class="win"><h2>${T?esc(T.name)+' побеждает!':'Все предметы возвращены!'}</h2><p>${T?'Команда вернула все волшебные предметы в Великую библиотеку.':'Ошибкус побеждён. Правила снова на своих местах!'}</p></div><div class="btns">${btn('r','Новая игра','pri')}</div>`,{r:reset})}
+function lose(){S.phase='over';log('Ошибкус дошёл до 12');show();card('#e63946','Ошибкус победил',`<div class="win"><h2>Ошибкус успел первым</h2><p>Вернули предметов: ${S.teams.reduce((s,t)=>s+done(t),0)} из ${S.teams.reduce((s,t)=>s+t.items.length,0)}. Попробуйте ещё раз!</p></div><div class="btns">${btn('r','Новая игра','pri')}</div>`,{r:reset})}
+function reset(){clearInterval(TM);try{localStorage.removeItem('hs-game')}catch(e){}S=null;$('#gameView').hidden=true;$('#setupView').hidden=false;$('#card').innerHTML=''}
+
+/* ---------- events ---------- */
+$('#nTeams').addEventListener('change',names);
+$('#startBtn').addEventListener('click',start);
+$('#newBtn').addEventListener('click',()=>{if(!S||S.phase==='over'){reset();return}card('#e63946','Начать заново?','<div class="q">Текущая партия будет потеряна.</div><div class="btns">'+btn('y','Да, новая игра','no')+btn('n','Продолжить партию')+'</div>',{y:reset,n:()=>{$('#card').innerHTML='';show()}})});
+$('#rollBtn').addEventListener('click',()=>{if(S&&S.phase==='roll')roll()});
+$('#rerollBtn').addEventListener('click',()=>{const T=cur();if(S.phase!=='choose'||S.rerolled)return;S.rerolled=true;const d=1+Math.floor(Math.random()*6);$('#die').textContent=d;S.steps=d;S.reach=paths(T.pos,d);$('#msg').textContent=`Переброс: ${d}. Выберите клетку.`;log(`${T.name}: Капитан перебрасывает кубик`);show()});
+$('#board').addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(!g||!S||S.phase!=='choose')return;const id=g.dataset.id;if(S.reach&&S.reach[id])moveTo(id)});
+$('#card').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a])ACT[b.dataset.a]()});
+$('#teams').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b)return;const t=S.teams[+b.dataset.sc];t.sc=Math.max(0,t.sc+ +b.dataset.d);show()});
+names();
+try{const s=JSON.parse(localStorage.getItem('hs-game')||'null');if(s&&s.teams){S=s;if(S.phase==='choose'||S.phase==='moving'||S.phase==='card'||S.phase==='wait'){S.phase='roll';S.reach=null}show();if(S.phase==='over'){card('#1b3a63','Партия окончена','<div class="q">Начните новую игру кнопкой «Новая игра».</div>',{})}else{$('#msg').textContent='Партия продолжается. Бросайте кубик!'}}}catch(e){}
+}
+</script>
+</body>
+</html>

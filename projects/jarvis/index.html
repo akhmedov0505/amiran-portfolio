@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Джарвис</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный личный помощник, как живой человек на том конце провода
+   IDEA: экран телефонного звонка — Джарвис звонит сам
+   PICTURE: светящийся «голос»-шар, который пульсирует, когда говорит
+   COLOUR and TYPE: тёмная слива + коралл, тёплая бумага днём; Unbounded + Manrope
+   LAYOUT: телефон: шар и ближайшее дело сверху, сегодня, завтра, настройки */
+:root{color-scheme:light dark;--bg:light-dark(#f7f2ec,#150e18);--ink:light-dark(#1f1622,#f3ebf4);--mut:light-dark(#6f6372,#a898ab);--card:light-dark(#fff,#211726);--line:light-dark(#e9e0d7,#33263a);--acc:#ff5a3c;--plum:#2a1631}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;font-weight:500;line-height:1.1;margin:0}
+.wrap{max-width:520px;margin:0 auto}
+button{font:inherit;cursor:pointer;border:0;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--plum);color:#f6eef7;padding:22px 18px 26px;border-radius:0 0 28px 28px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#cdb9d2}
+.orbbox{display:grid;place-items:center;height:190px;position:relative}
+.orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd3c4,#ff5a3c 45%,#7a2a4a 100%);box-shadow:0 0 60px #ff5a3c66,inset -10px -14px 30px #3a0f2a;position:relative}
+.orb::before,.orb::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid #ff5a3c55;animation:ring 3s ease-out infinite}
+.orb::after{animation-delay:1.5s}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.5);opacity:0}}
+.next{text-align:center}
+.next small{color:#cdb9d2;font-size:14px}
+.next h1{font-size:clamp(26px,7vw,34px);margin:4px 0 2px;text-wrap:balance}
+.next p{margin:0;color:#e5d6e9}
+.callme{display:flex;gap:10px;margin-top:20px}
+.callme button{flex:1;border-radius:999px;padding:12px 16px;font-weight:700}
+.go{background:var(--acc);color:#fff}
+.ghost{background:#ffffff18;color:#f6eef7}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top"><span id="hello">Джарвис на связи</span><span id="clock"></span></div>
+    <div class="orbbox"><div class="orb"></div></div>
+    <div class="next" id="next"><small>Дальше</small><h1>Скажи мне планы</h1><p>Я сам составлю график и позвоню</p></div>
+    <div class="callme">
+      <button class="go" id="callBtn">Позвонить Джарвису</button>
+    </div>
+    <div class="callme">
+      <button class="ghost" id="demoM">Утренний звонок</button>
+      <button class="ghost" id="demoE">Вечерний звонок</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.sec{padding:22px 18px 4px}
+.sec h2{font-size:20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h2 span{font:600 14px Manrope,sans-serif;color:var(--mut)}
+ol.plan{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px}
+ol.plan li{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:8px;padding:10px 6px 10px 16px;border-top:1px solid var(--line)}
+ol.plan li:first-child{border-top:0}
+ol.plan .t{font:700 18px Unbounded,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol.plan small{display:block;color:var(--mut);font-size:14px}
+ol.plan li.past{opacity:.45}
+ol.plan li.now .t{color:var(--acc)}
+.x{background:none;color:var(--mut);font-size:22px;width:44px}
+.empty{padding:18px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:18px;margin:0}
+</style>
+<main class="wrap">
+  <section class="sec"><h2>Сегодня <span id="dToday"></span></h2><div id="today"></div></section>
+  <section class="sec"><h2>Завтра <span id="dTom"></span></h2><div id="tom"></div></section>
+
+<style>
+.set{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.set label{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px;font-weight:600}
+.set input{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.note{font-size:13px;color:var(--mut);padding:14px 18px 40px;margin:0}
+</style>
+  <section class="sec">
+    <h2>Настройки</h2>
+    <div class="set">
+      <label>Как к тебе обращаться<input id="sName" placeholder="Имя" autocomplete="given-name"></label>
+      <label>Утренний звонок<input id="sMorning" type="time"></label>
+      <label>Вечерний звонок<input id="sEvening" type="time"></label>
+    </div>
+  </section>
+  <p class="note">Прототип: звонки приходят, пока это окно открыто, а перед каждым делом Джарвис звонит за 15 минут. В Telegram-версии он будет звонить сам, даже когда телефон заблокирован.</p>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:#1b1020;color:#f6eef7;display:none;flex-direction:column;z-index:10}
+.ov.on{display:flex}
+.ov .wrap{width:100%;height:100%;display:flex;flex-direction:column;padding:28px 18px 18px}
+.who{text-align:center}
+.who small{color:#cdb9d2;font-size:14px}
+.who h1{font-size:30px;margin:6px 0 2px}
+.who p{margin:0;color:#cdb9d2;font-variant-numeric:tabular-nums}
+.ov .orbbox{height:170px;flex:none}
+.ov .orb{width:100px;height:100px}
+.ov[data-s=think] .orb{animation:breathe 1.2s ease-in-out infinite}
+.ov[data-s=speak] .orb{animation:talk .35s ease-in-out infinite alternate}
+@keyframes breathe{50%{transform:scale(.88);filter:saturate(.6)}}
+@keyframes talk{to{transform:scale(1.08)}}
+.ringbtns{margin-top:auto;display:flex;justify-content:space-around;padding-bottom:30px}
+.rb{width:76px;height:76px;border-radius:50%;color:#fff;font-weight:700;font-size:13px}
+.rb.ok{background:#2fbf71;animation:bob 1s ease-in-out infinite}
+.rb.no,.end{background:#e5383b}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.ringbtns span{display:block;text-align:center;margin-top:8px;font-size:14px;color:#cdb9d2}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 10px}
+.b{max-width:86%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.4}
+.b.a{background:#2e1d36;align-self:flex-start;border-bottom-left-radius:6px}
+.b.u{background:var(--acc);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.live{min-height:22px;font-size:14px;color:#cdb9d2;text-align:center}
+.bar{display:flex;gap:8px;align-items:center}
+.bar input{flex:1;font:inherit;font-size:16px;padding:12px 14px;border-radius:999px;border:0;background:#2e1d36;color:#f6eef7;min-height:48px}
+.ic{width:52px;height:52px;border-radius:50%;background:#2e1d36;color:#f6eef7;flex:none;display:grid;place-items:center}
+.ic svg{width:24px;height:24px}
+.mic.on{background:var(--acc)}
+.end{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff}
+</style>
+<div class="ov" id="ring" role="dialog" aria-label="Входящий звонок">
+  <div class="wrap">
+    <div class="who"><small id="ringMode">Входящий звонок</small><h1>Джарвис</h1><p>Telegram · аудиозвонок</p></div>
+    <div class="orbbox"><div class="orb"></div></div>
+    <div class="ringbtns">
+      <div><button class="rb no" id="decline" aria-label="Отклонить">✕</button><span>Отклонить</span></div>
+      <div><button class="rb ok" id="accept" aria-label="Принять">✓</button><span>Принять</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="call" role="dialog" aria-label="Звонок с Джарвисом">
+  <div class="wrap">
+    <div class="who"><small id="callMode">Звонок</small><h1>Джарвис</h1><p id="timer">00:00</p></div>
+    <div class="orbbox"><div class="orb"></div></div>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="live" id="live"></div>
+    <form class="bar" id="form">
+      <button type="button" class="ic mic" id="mic" aria-label="Говорить" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <input id="msg" placeholder="Скажи или напиши…" autocomplete="off">
+      <button type="submit" class="ic" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+      <button type="button" class="end" id="hang" aria-label="Завершить"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 9c-2.6 0-5 .6-7.2 1.7-.5.3-.8.8-.8 1.3v2.6c0 .6.5 1 1.1.9l3-.6c.5-.1.9-.6.9-1.1v-1.6a11 11 0 0 1 6 0v1.6c0 .5.4 1 .9 1.1l3 .6c.6.1 1.1-.3 1.1-.9V12c0-.5-.3-1-.8-1.3C17 9.6 14.6 9 12 9z"/></svg></button>
+    </form>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const toMin=t=>{const p=String(t).split(':').map(Number);return p[0]*60+(p[1]||0)};
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const nice=d=>d.getDate()+' '+MON[d.getMonth()]+', '+WD[d.getDay()];
+const MODES={morning:'Утренний звонок',evening:'Вечерний звонок',inbound:'Ты звонишь Джарвису',reminder:'Напоминание'};
+
+let S={name:'',morning:'07:00',evening:'21:00',plans:{},done:{},updatedAt:0};
+try{const l=JSON.parse(localStorage.getItem('jarvis')||'null');if(l&&l.plans)S={...S,...l}}catch(e){}
+let ref=null,sample=null,tts=null,dict=null;
+const keys=()=>{const n=new Date();return{n,tk:dk(n),mk:dk(addD(n,1))}};
+const day=k=>S.plans[k]||[];
+
+function save(){
+  S.updatedAt=Date.now();
+  const keep=dk(addD(new Date(),-3));
+  for(const k of Object.keys(S.plans))if(k<keep)delete S.plans[k];
+  for(const k of Object.keys(S.done))if(k.slice(1,11)<keep)delete S.done[k];
+  try{localStorage.setItem('jarvis',JSON.stringify(S))}catch(e){}
+  clearTimeout(save.t);
+  save.t=setTimeout(()=>{if(ref)Promise.resolve(ref.set(JSON.parse(JSON.stringify(S)))).catch(()=>{})},700);
+}
+
+function listHTML(items,k,isToday){
+  if(!items.length)return `<p class="empty">${isToday?'Пусто. Позвони Джарвису и перечисли дела — он сам расставит их по времени.':'Вечером Джарвис позвонит и спросит планы на завтра.'}</p>`;
+  const nm=toMin(hm(new Date()));
+  let nowSet=false;
+  return '<ol class="plan">'+items.map((it,i)=>{
+    let cls='';
+    if(isToday){if(toMin(it.time)<nm-30)cls='past';else if(!nowSet){cls='now';nowSet=true}}
+    return `<li class="${cls}"><b class="t">${esc(it.time)}</b><span>${esc(it.title)}${it.note?`<small>${esc(it.note)}</small>`:''}</span><button class="x" data-k="${esc(k)}" data-i="${i}" aria-label="Удалить">×</button></li>`;
+  }).join('')+'</ol>';
+}
+
+function render(){
+  const {n,tk,mk}=keys();
+  $('#clock').textContent=hm(n);
+  $('#hello').textContent=S.name?`Привет, ${S.name}`:'Джарвис на связи';
+  $('#dToday').textContent=nice(n);
+  $('#dTom').textContent=nice(addD(n,1));
+  $('#today').innerHTML=listHTML(day(tk),tk,true);
+  $('#tom').innerHTML=listHTML(day(mk),mk,false);
+  const nm=toMin(hm(n));
+  const nx=day(tk).find(i=>toMin(i.time)>=nm);
+  const box=$('#next');
+  if(nx){box.innerHTML=`<small>Дальше в ${esc(nx.time)}</small><h1>${esc(nx.title)}</h1><p>${esc(nx.note||'Позвоню за 15 минут')}</p>`}
+  else if(day(tk).length){box.innerHTML=`<small>На сегодня</small><h1>Всё сделано</h1><p>Вечером позвоню в ${esc(S.evening)} спросить про завтра</p>`}
+  else{box.innerHTML=`<small>Дальше</small><h1>Скажи мне планы</h1><p>Я сам составлю график и позвоню</p>`}
+  for(const [id,k] of [['#sName','name'],['#sMorning','morning'],['#sEvening','evening']])if(document.activeElement!==$(id))$(id).value=S[k];
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.x');if(!b)return;
+  const k=b.dataset.k,i=+b.dataset.i;
+  if(S.plans[k]){S.plans[k].splice(i,1);save();render()}
+});
+$('#sName').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,40);save();$('#hello').textContent=S.name?`Привет, ${S.name}`:'Джарвис на связи'});
+$('#sMorning').addEventListener('change',e=>{if(e.target.value){S.morning=e.target.value;save()}});
+$('#sEvening').addEventListener('change',e=>{if(e.target.value){S.evening=e.target.value;save()}});
+
+/* ---------- звонок ---------- */
+let C={active:false},ringing=null,timerI=null;
+const nmS=()=>S.name?', '+S.name:'';
+const listStr=a=>a.map(i=>`в ${i.time} — ${i.title}`).join('; ');
+
+function opener(mode,x){
+  const {tk,mk}=keys();
+  if(mode==='morning'){const a=day(tk);return `Доброе утро${nmS()}! `+(a.length?`Твои планы на сегодня: ${listStr(a)}. `:'На сегодня планов пока нет. ')+'Если что-то поменять — просто скажи, я сам всё перестрою. Хорошего дня!'}
+  if(mode==='evening'){const a=day(mk);return `Добрый вечер${nmS()}! `+(a.length?`На завтра уже стоит: ${listStr(a)}. Что ещё добавить на завтра?`:'Какие планы на завтра? Просто перечисли дела, график я составлю сам.')}
+  if(mode==='reminder')return `Напоминаю${nmS()}: через ${x.diff} минут — ${x.it.title}${x.it.note?', '+x.it.note:''}.`;
+  return `Привет${nmS()}! Слушаю тебя.`;
+}
+
+function ring(mode,x){
+  if(C.active||ringing)return;
+  ringing={mode,x};
+  $('#ringMode').textContent=MODES[mode];
+  $('#ring').classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+}
+$('#decline').addEventListener('click',()=>{ringing=null;$('#ring').classList.remove('on')});
+$('#accept').addEventListener('click',()=>{const r=ringing;ringing=null;$('#ring').classList.remove('on');if(r)startCall(r.mode,r.x)});
+$('#callBtn').addEventListener('click',()=>startCall('inbound'));
+$('#demoM').addEventListener('click',()=>ring('morning'));
+$('#demoE').addEventListener('click',()=>ring('evening'));
+
+function setOrb(s){$('#call').dataset.s=s}
+function renderLog(){
+  const l=$('#log');
+  l.innerHTML=C.lines.map(m=>`<div class="b ${m.who}">${esc(m.text)}</div>`).join('');
+  l.scrollTop=l.scrollHeight;
+}
+function startCall(mode,x){
+  C={active:true,mode,lines:[],busy:false,start:Date.now()};
+  $('#callMode').textContent=MODES[mode];
+  $('#call').classList.add('on');
+  clearInterval(timerI);
+  timerI=setInterval(()=>{const s=Math.floor((Date.now()-C.start)/1000);$('#timer').textContent=pad(Math.floor(s/60))+':'+pad(s%60)},1000);
+  say(opener(mode,x));
+}
+function say(text){
+  if(!C.active)return;
+  C.lines.push({who:'a',text});renderLog();
+  if(tts){setOrb('speak');Promise.resolve().then(()=>tts.speak(text,{language:'ru'})).catch(()=>{}).finally(()=>{if($('#call').dataset.s==='speak')setOrb('')})}
+}
+function endCall(){
+  C.active=false;clearInterval(timerI);
+  try{tts&&tts.stop()}catch(e){}
+  try{dict&&dict.stop().catch(()=>{})}catch(e){}
+  $('#call').classList.remove('on');setOrb('');$('#live').textContent='';
+  render();
+}
+$('#hang').addEventListener('click',endCall);
+$('#form').addEventListener('submit',e=>{e.preventDefault();const v=$('#msg').value.trim();if(!v||C.busy)return;$('#msg').value='';userSays(v)});
+
+function userSays(t){
+  try{tts&&tts.stop()}catch(e){}
+  C.lines.push({who:'u',text:t});renderLog();think();
+}
+
+function prompt(){
+  const {n,tk,mk}=keys();
+  const why={morning:'утренний звонок: ты уже зачитал план дня, теперь выполняй просьбы',evening:'вечерний звонок: собери планы на завтра, сам составь график tomorrow и зачитай его целиком',inbound:'пользователь сам позвонил: отвечай, меняй планы по его словам',reminder:'звонок-напоминание о ближайшем деле'}[C.mode];
+  return `Ты — Джарвис, личный голосовой ассистент${S.name?' пользователя по имени '+S.name:''}. Вы говорите по телефону (звонок в Telegram). Сейчас ${nice(n)}, ${hm(n)}. Тип звонка: ${why}.
+Правила:
+- Действуй сам. Никогда не спрашивай подтверждения и не предлагай варианты: сразу делай и коротко говори, что сделал.
+- Говори как живой человек по телефону: коротко, тепло, без списков, без эмодзи и разметки. Время произноси в виде «в 9:30». Отвечай на языке пользователя (русский или узбекский).
+- Когда называют дела — сам расставь их по времени: учитывай уже назначенное, дорогу около 30 минут между местами, часы работы банков и учреждений 9:00–18:00, обед около 13:00, важное и дедлайны — с утра. Время не названо — выбери сам.
+- После составления или изменения графика зачитай его целиком.
+План на сегодня (${tk}): ${JSON.stringify(day(tk))}
+План на завтра (${mk}): ${JSON.stringify(day(mk))}
+Разговор:
+${C.lines.map(m=>(m.who==='a'?'Джарвис: ':'Пользователь: ')+m.text).join('\n')}
+
+Ответь на последнюю реплику пользователя. Верни ТОЛЬКО JSON без пояснений:
+{"say":"что сказать вслух","today":null,"tomorrow":null,"end":false}
+"today"/"tomorrow" — полный новый список дня, только если он изменился, иначе null. Элемент: {"time":"HH:MM","title":"коротко","note":"место или деталь, можно пусто"}, по возрастанию времени. "end": true, если пользователь прощается.`;
+}
+
+function norm(a){
+  return a.filter(i=>i&&/^\d{1,2}:\d{2}$/.test(String(i.time))&&i.title).map(i=>{const [h,m]=String(i.time).split(':');return{time:pad(+h)+':'+m,title:String(i.title).slice(0,80),note:i.note?String(i.note).slice(0,100):''}}).sort((a,b)=>toMin(a.time)-toMin(b.time));
+}
+
+async function think(){
+  if(!sample){say('В этом окне мне не дали доступ к мозгу — открой приложение на claude.ai, и я смогу отвечать.');return}
+  C.busy=true;setOrb('think');
+  try{
+    const r=await sample(prompt(),{cache:false});
+    const t=r.text||'';const a=t.indexOf('{'),b=t.lastIndexOf('}');
+    const j=JSON.parse(t.slice(a,b+1));
+    const {tk,mk}=keys();
+    let ch=false;
+    if(Array.isArray(j.today)){S.plans[tk]=norm(j.today);ch=true}
+    if(Array.isArray(j.tomorrow)){S.plans[mk]=norm(j.tomorrow);ch=true}
+    if(ch){save();render()}
+    setOrb('');
+    say(String(j.say||'Готово.'));
+    if(j.end)setTimeout(()=>{if(C.active)endCall()},4000);
+  }catch(e){
+    setOrb('');
+    if(e&&e.code==='not_granted')say('Нужно разрешить мне отвечать — нажми «Разрешить» в запросе.');
+    else if(e&&e.code==='rate_limited')say('Секунду, слишком много запросов. Повтори чуть позже.');
+    else say('Связь прервалась, повтори, пожалуйста.');
+  }finally{C.busy=false}
+}
+
+/* ---------- голос ---------- */
+let listening=false,buf='';
+$('#mic').addEventListener('click',()=>{
+  if(!dict)return;
+  if(listening){dict.stop().catch(()=>{});return}
+  if(C.busy)return;
+  try{tts&&tts.stop()}catch(e){}
+  buf='';
+  dict.start().catch(e=>{if(e&&e.code==='not_granted')$('#mic').hidden=true});
+});
+
+/* ---------- расписание звонков ---------- */
+function tick(){
+  render();
+  if(C.active||ringing)return;
+  const {n,tk}=keys();const nm=toMin(hm(n));
+  const near=(t)=>{const d=nm-toMin(t);return d>=0&&d<30};
+  if(near(S.morning)&&!S.done['m'+tk]){S.done['m'+tk]=1;save();ring('morning');return}
+  if(near(S.evening)&&!S.done['e'+tk]){S.done['e'+tk]=1;save();ring('evening');return}
+  for(const it of day(tk)){
+    const diff=toMin(it.time)-nm,key='r'+tk+it.time+it.title;
+    if(diff<=15&&diff>=5&&!S.done[key]){S.done[key]=1;save();ring('reminder',{it,diff});return}
+  }
+}
+render();
+setInterval(tick,15000);
+
+(async()=>{
+  if(!window.claude||!claude.use)return;
+  const [s,t,d]=await Promise.all(['sample','tts','dictation'].map(n=>claude.use(n).catch(()=>null)));
+  sample=s;tts=t;dict=d;
+  if(tts&&tts.onState)tts.onState(({state})=>{if(state==='idle'&&$('#call').dataset.s==='speak')setOrb('')});
+  if(dict){
+    $('#mic').hidden=false;
+    dict.onPartial(({text})=>{$('#live').textContent=(buf+' '+text).trim()});
+    dict.onFinal(({text})=>{buf=(buf+' '+text).trim();$('#live').textContent=buf});
+    dict.onState(({state})=>{
+      listening=state==='listening';$('#mic').classList.toggle('on',listening);
+      if(state==='idle'){const v=buf.trim();buf='';$('#live').textContent='';if(v&&C.active&&!C.busy)userSays(v)}
+    });
+  }
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();
+    ref=db.collection('data/users/'+id).doc('state');
+    const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);
+    let v=snap;
+    if(snap&&typeof snap.data==='function')v=snap.data();
+    else if(snap&&snap.data&&typeof snap.data==='object')v=snap.data;
+    if(v&&v.plans&&(v.updatedAt||0)>S.updatedAt){S={...S,...v};try{localStorage.setItem('jarvis',JSON.stringify(S))}catch(e){}render()}
+    else if(S.updatedAt)save();
+  }catch(e){}
+  tick();
+})();
+}
+</script>
+</body>
+</html>

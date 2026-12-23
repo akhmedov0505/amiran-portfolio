@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Барбос</string>
+	<key>CFBundleExecutable</key>
+	<string>Barbos</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.ars.barbos</string>
+	<key>CFBundleName</key>
+	<string>Барбос</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.8.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>local.ars.barbos</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>barbos</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>7</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Экспорт выбранных заметок в Apple Notes по поручению пользователя.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Добавление встреч и тренировок по поручению Арса.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Барбос слушает поручения по кнопке или ждёт имя после включения голосового режима в настройках.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Добавление задач по поручению Арса.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Распознавание поручений на русском и английском; ожидание имени использует локальное распознавание, когда оно доступно.</string>
+</dict>
+</plist>

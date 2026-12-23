@@ -1,0 +1,616 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Лесенка и вода</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+/* Layout: 3D-столбы посреди воды слева (твой в центре, соперники сзади), вопрос, таблица игроков справа */
+:root{
+  --bg:#eef3f2; --surface:#ffffff; --ink:#15302f; --muted:#5b7372; --line:#cfdcda;
+  --water:#1f8fa6; --hero:#f2b632; --ok:#2f9e5b; --bad:#d2483c; --ok-bg:#e3f4ea; --bad-bg:#fbe6e3;
+  --display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1b1c; --surface:#16292a; --ink:#e3efed; --muted:#93aeac; --line:#28403f;
+  --water:#3fb3c6; --ok:#4cc27c; --bad:#ef6b5f; --ok-bg:#163526; --bad-bg:#3a1c1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1b1c; --surface:#16292a; --ink:#e3efed; --muted:#93aeac; --line:#28403f;
+  --water:#3fb3c6; --ok:#4cc27c; --bad:#ef6b5f; --ok-bg:#163526; --bad-bg:#3a1c1a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:20px 32px;display:flex;flex-direction:column;gap:16px}
+h1{font:700 clamp(22px,5vw,32px)/1.15 var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2.h{font:700 15px/1.3 var(--display);margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:65ch}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+details.subj summary{cursor:pointer;font-weight:600}
+details.subj summary span{color:var(--muted);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:500 14px var(--body);border:1.5px solid var(--line);background:var(--bg);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--water);color:var(--ink);background:color-mix(in srgb,var(--water) 16%,var(--surface))}
+.chip.all{border-style:dashed}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--hero);outline-offset:2px}
+.lobby{display:flex;flex-direction:column;gap:10px}
+.lobby .fields{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.lobby label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);flex:1 1 160px;min-width:0}
+.lobby input{font:500 16px var(--body);padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.nickl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);max-width:320px}
+.nickl input{font:500 16px var(--body);padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.sizes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.size{font:700 18px var(--display);min-width:56px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.size small{font:500 11px var(--body);color:var(--ok);min-height:13px}
+.size[aria-pressed="true"]{border-color:var(--water);background:color-mix(in srgb,var(--water) 16%,var(--surface))}
+.size:focus-visible{outline:3px solid var(--hero);outline-offset:2px}
+details.cls summary{cursor:pointer;font-size:14px;color:var(--muted)}
+details.cls .fields{margin-top:10px}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--water);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.note{font-size:14px;color:var(--muted);margin:0}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.game{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:580px;border-radius:16px;overflow:hidden;background:#bfe3ee;border:1px solid var(--line)}
+@media (max-width:760px){.stage{height:360px}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:#15302f;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:6px;pointer-events:none}
+.stage .fallback{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#15302f}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:0}
+.stat b{display:block;font:700 20px/1.2 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
+.stat.warn b{color:var(--bad)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--water)}
+.sec{font:700 16px var(--display);font-variant-numeric:tabular-nums;color:var(--ink);min-width:3ch;text-align:right}
+.sec.low{color:var(--bad)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:-6px}
+.bar i{display:block;height:100%;background:var(--water);transform-origin:left;transform:scaleX(1)}
+.bar.low i{background:var(--bad)}
+.q{font:600 clamp(17px,3.6vw,20px)/1.35 var(--body);margin:0;text-wrap:balance}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.opts{grid-template-columns:1fr}}
+.opt{font:500 15px/1.3 var(--body);text-align:left;padding:12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--water)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.msg{font-size:15px;min-height:1.5em;margin:0}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:600 15px var(--body);padding:11px 18px;border-radius:10px;border:none;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.end h2{font:700 22px/1.2 var(--display);margin:0}
+.rules{font-size:14px;color:var(--muted);margin:0}
+.board ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board li{display:grid;grid-template-columns:22px 12px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;padding:6px 8px;border-radius:8px;background:var(--bg)}
+.board li.me{outline:1.5px solid var(--water)}
+.board .n{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;text-align:right}
+.board .dot{width:12px;height:12px;border-radius:50%}
+.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .st{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.board .st.win{color:var(--ok);font-weight:600}.board .st.lose{color:var(--bad)}
+.myr{margin:0;font:600 14px var(--body);color:var(--water)}
+.leaders li{grid-template-columns:22px minmax(0,1fr) auto auto}
+.leaders .rt{font:700 15px var(--display);font-variant-numeric:tabular-nums;min-width:4ch;text-align:right}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Лесенка и вода</h1>
+    <p class="sub">Викторина для 6 класса. Ты стоишь на столбе посреди воды. 5 вопросов за игру. Правильный ответ — столб растёт, и чем быстрее ответ, тем больше блоков. Вода поднимается после каждого вопроса.</p>
+  </header>
+
+  <section class="box lobby" id="lobby">
+    <h2 class="h">Играть онлайн</h2>
+    <p class="note" id="lobbyNote">Подключаемся…</p>
+    <p class="myr" id="myRating" hidden></p>
+    <div id="online" class="lobby" hidden>
+      <label for="nick" class="nickl">Твоё имя<input id="nick" maxlength="20" autocomplete="off" placeholder="Например, Алишер"></label>
+      <div id="lobbyHome" class="lobby">
+        <div class="sizes" role="group" aria-label="Сколько игроков">
+          <span class="note">Игроков в матче:</span>
+          <button class="size" data-n="2" aria-pressed="true">2<small></small></button>
+          <button class="size" data-n="3" aria-pressed="false">3<small></small></button>
+          <button class="size" data-n="4" aria-pressed="false">4<small></small></button>
+          <button class="size" data-n="6" aria-pressed="false">6<small></small></button>
+          <button class="btn" id="findBtn">Найти матч</button>
+        </div>
+        <details class="cls">
+          <summary>Комната класса по коду</summary>
+          <div class="fields">
+            <label for="code">Код комнаты<input id="code" maxlength="20" autocomplete="off" placeholder="6a" value="6a"></label>
+            <button class="btn ghost" id="joinBtn">Войти в комнату</button>
+          </div>
+        </details>
+      </div>
+      <div class="row" id="searching" hidden>
+        <span class="spin" aria-hidden="true"></span>
+        <span id="searchText" aria-live="polite">Ищем матч…</span>
+        <button class="btn ghost" id="cancelBtn">Отменить</button>
+      </div>
+      <div class="row" id="inRoom" hidden>
+        <span class="live" id="liveText">В матче</span>
+        <button class="btn" id="startAll" hidden>Начать раунд для всех</button>
+        <button class="btn ghost" id="leaveBtn">Выйти</button>
+      </div>
+    </div>
+  </section>
+
+  <details class="box subj">
+    <summary>Предметы <span id="subjCount">· все 16</span></summary>
+    <div class="chips" id="chips"></div>
+  </details>
+
+  <div class="game">
+    <div class="stage" id="stage"><span class="hint">Потяни, чтобы повернуть камеру</span></div>
+    <div class="panel">
+      <div class="stats" aria-live="polite">
+        <div class="stat">Высота<b id="sPos">5</b></div>
+        <div class="stat">Вода<b id="sWater">0</b></div>
+        <div class="stat" id="gapWrap">Запас<b id="sGap">5</b></div>
+        <div class="stat">Вопрос<b id="sTurn">1/5</b></div>
+      </div>
+      <div class="card" id="card"></div>
+      <section class="box board" id="board" hidden>
+        <h2 class="h">Игроки в комнате</h2>
+        <ol id="boardList"></ol>
+      </section>
+      <p class="rules">В игре 5 вопросов, и каждая новая игра даёт новые вопросы. Правильный ответ — столб растёт: до 3 секунд — +4 блока, до 5 с — +3, до 8 с — +2, до 10 с — +1. Ошибка или нет ответа — столб не растёт. Вода поднимается на 2 блока после каждого вопроса. Продержись все 5 вопросов и построй столб как можно выше.</p>
+      <div class="row"><button class="btn ghost" id="restart">Новая игра</button></div>
+    </div>
+  </div>
+  <section class="box board leaders" id="leaders" hidden>
+    <h2 class="h">Таблица лидеров</h2>
+    <p class="note">Рейтинг растёт на 25 очков за каждую победу в матче против других игроков: побеждает самый высокий столб среди тех, кто не утонул. Одиночные игры рейтинг не меняют.</p>
+    <p class="note" id="leadEmpty">Пока никто не выиграл ни одного матча. Найди матч и стань первым!</p>
+    <ol id="leadList"></ol>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const SUBJ={math:"Математика",rus:"Русский язык",lit:"Литература",uzb:"Узбекский язык",eng:"Английский язык",uzhist:"История Узбекистана",whist:"Всемирная история",geo:"География",bio:"Биология",phys:"Физика",inf:"Информатика",art:"ИЗО",mus:"Музыка",pe:"Физкультура",tech:"Технология",vos:"Воспитание"};
+// первый вариант ответа — правильный
+const BANK=[
+ ["math","Чему равен НОД(12, 18)?",["6","3","2","36"]],
+ ["math","Чему равно НОК(4, 6)?",["12","24","2","10"]],
+ ["math","Сколько будет 3/4 + 1/8?",["7/8","4/12","1","5/8"]],
+ ["math","Какое из чисел делится на 9?",["738","735","742","751"]],
+ ["math","Сколько составляет 20% от 150?",["30","20","15","75"]],
+ ["math","Сколько будет −7 + 4?",["−3","3","−11","11"]],
+ ["math","Найдите x в пропорции x : 6 = 10 : 15",["4","9","5","25"]],
+ ["math","Сократите дробь 18/24",["3/4","2/3","9/12","6/8"]],
+ ["math","Длина окружности с радиусом 5 см (π ≈ 3,14) равна…",["31,4 см","15,7 см","78,5 см","10 см"]],
+ ["math","Чему равен модуль числа −12?",["12","−12","0","1/12"]],
+ ["rus","В каком слове пишется приставка ПРЕ-?",["пр…красный","пр…морский","пр…школьный","пр…летел"]],
+ ["rus","К какой части речи относится слово «семеро»?",["числительное","существительное","наречие","прилагательное"]],
+ ["rus","Какое существительное разносклоняемое?",["время","мебель","кофе","ночь"]],
+ ["rus","Какой разряд у местоимения «себя»?",["возвратное","личное","указательное","притяжательное"]],
+ ["rus","В каком слове пишется суффикс -ЩИК?",["камен…ик","развед…ик","перевод…ик","лёт…ик"]],
+ ["rus","Какое слово сложное?",["пароход","подход","переход","выход"]],
+ ["rus","В каком слове НЕ пишется слитно?",["(не)навидеть","(не)был","(не)хочу","(не)знал"]],
+ ["lit","Кто написал роман «Дубровский»?",["А. С. Пушкин","М. Ю. Лермонтов","Н. В. Гоголь","И. С. Тургенев"]],
+ ["lit","Кто автор сказа «Левша»?",["Н. С. Лесков","А. П. Чехов","Л. Н. Толстой","И. А. Крылов"]],
+ ["lit","Кто написал рассказ «Бежин луг»?",["И. С. Тургенев","А. С. Пушкин","В. Г. Распутин","Н. А. Некрасов"]],
+ ["lit","Автор басни «Свинья под дубом» —",["И. А. Крылов","Эзоп","А. С. Пушкин","Лафонтен"]],
+ ["lit","Кто написал рассказ «Уроки французского»?",["В. Г. Распутин","В. П. Астафьев","М. М. Пришвин","А. П. Платонов"]],
+ ["lit","Как называется короткое иносказательное произведение с моралью?",["басня","былина","повесть","ода"]],
+ ["uzb","Что означает слово «kitob»?",["книга","тетрадь","ручка","стол"]],
+ ["uzb","Что означает слово «rahmat»?",["спасибо","привет","до свидания","пожалуйста"]],
+ ["uzb","С помощью какого аффикса образуется множественное число?",["-lar","-ni","-da","-ga"]],
+ ["uzb","Как по-узбекски «школа»?",["maktab","uy","bogʻ","koʻcha"]],
+ ["uzb","Какой цвет обозначает слово «qizil»?",["красный","синий","зелёный","жёлтый"]],
+ ["eng","Past Simple от глагола «go»:",["went","goed","gone","goes"]],
+ ["eng","She ___ to school every day.",["goes","go","going","gone"]],
+ ["eng","Множественное число слова «child»:",["children","childs","childes","child"]],
+ ["eng","Как по-английски «яблоко»?",["apple","orange","pear","plum"]],
+ ["eng","There ___ two cats in the room.",["are","is","am","be"]],
+ ["uzhist","Как называется священная книга зороастрийцев?",["Авеста","Коран","Веды","Библия"]],
+ ["uzhist","Кто возглавил борьбу согдийцев против Александра Македонского?",["Спитамен","Тумарис","Широк","Джалолиддин"]],
+ ["uzhist","Какая царица массагетов победила персидского царя Кира?",["Тумарис","Клеопатра","Нефертити","Бибиханым"]],
+ ["uzhist","Как в древности назывался Самарканд?",["Мараканда","Бактры","Ниса","Хива"]],
+ ["uzhist","Чем известна пещера Тешик-Таш?",["находкой останков древнего человека","золотыми монетами","наскальной надписью царя","древней обсерваторией"]],
+ ["uzhist","В низовьях какой реки находилось древнее государство Хорезм?",["Амударьи","Сырдарьи","Зеравшана","Чирчика"]],
+ ["uzhist","Какой торговый путь проходил через земли Узбекистана?",["Великий шёлковый путь","Путь из варяг в греки","Янтарный путь","Чайный путь"]],
+ ["whist","В какой стране построены пирамиды в Гизе?",["в Египте","в Греции","в Китае","в Индии"]],
+ ["whist","Где проводились первые Олимпийские игры?",["в Древней Греции","в Древнем Риме","в Египте","в Вавилоне"]],
+ ["whist","Как называлось письмо древних египтян?",["иероглифы","клинопись","кириллица","латиница"]],
+ ["whist","Законы какого царя высечены на каменном столбе в Вавилоне?",["Хаммурапи","Тутанхамона","Дария","Александра"]],
+ ["whist","В какой стране построена Великая стена?",["в Китае","в Индии","в Персии","в Египте"]],
+ ["whist","Кто стал первым императором Рима?",["Октавиан Август","Юлий Цезарь","Нерон","Спартак"]],
+ ["whist","Какой царь Македонии завоевал Персидскую державу?",["Александр Македонский","Филипп II","Дарий I","Ксеркс"]],
+ ["geo","Какой океан самый большой?",["Тихий","Атлантический","Индийский","Северный Ледовитый"]],
+ ["geo","Самая высокая гора Земли —",["Джомолунгма (Эверест)","Эльбрус","Килиманджаро","Монблан"]],
+ ["geo","Каким прибором измеряют атмосферное давление?",["барометром","термометром","флюгером","гигрометром"]],
+ ["geo","Как называют линии на карте, соединяющие точки с одинаковой высотой?",["горизонтали","параллели","меридианы","изобары"]],
+ ["geo","Как меняется температура воздуха при подъёме на 1 км?",["понижается на 6 °C","повышается на 6 °C","не меняется","понижается на 1 °C"]],
+ ["geo","Ветер дует из области…",["высокого давления в область низкого","низкого давления в область высокого","только с суши на море","только с моря на сушу"]],
+ ["geo","Азимут направления на восток равен…",["90°","0°","180°","270°"]],
+ ["geo","Какое море в Узбекистане сильно обмелело?",["Аральское","Каспийское","Чёрное","Красное"]],
+ ["bio","Как называется зелёный пигмент растений?",["хлорофилл","каротин","гемоглобин","меланин"]],
+ ["bio","В каких органоидах идёт фотосинтез?",["в хлоропластах","в ядре","в вакуолях","в рибосомах"]],
+ ["bio","Какой газ растение поглощает при фотосинтезе?",["углекислый газ","кислород","азот","водород"]],
+ ["bio","Клубень картофеля — это видоизменённый…",["побег","корень","лист","плод"]],
+ ["bio","Как называется наука о растениях?",["ботаника","зоология","микология","анатомия"]],
+ ["bio","Где находятся устьица?",["в кожице листа","в корневом чехлике","в сердцевине стебля","в семени"]],
+ ["phys","Основная единица длины в СИ —",["метр","сантиметр","километр","дюйм"]],
+ ["phys","Основная единица массы в СИ —",["килограмм","грамм","тонна","ньютон"]],
+ ["phys","Каким прибором измеряют температуру?",["термометром","барометром","динамометром","спидометром"]],
+ ["phys","Что происходит с большинством тел при нагревании?",["расширяются","сжимаются","не меняются","становятся тяжелее"]],
+ ["phys","Как найти скорость движения?",["путь разделить на время","время разделить на путь","путь умножить на время","массу разделить на объём"]],
+ ["phys","Из каких мельчайших частиц состоят вещества?",["из молекул и атомов","из клеток","из песчинок","из капель"]],
+ ["inf","Сколько бит в одном байте?",["8","10","2","16"]],
+ ["inf","Какое устройство служит для ввода информации?",["клавиатура","монитор","принтер","колонки"]],
+ ["inf","Минимальная единица информации —",["бит","байт","килобайт","пиксель"]],
+ ["inf","Какую клавишу удерживают, чтобы напечатать заглавную букву?",["Shift","Enter","Delete","Tab"]],
+ ["inf","Как называется программа для просмотра сайтов?",["браузер","антивирус","архиватор","драйвер"]],
+ ["art","Как называется картина с изображением природы?",["пейзаж","портрет","натюрморт","анималистика"]],
+ ["art","Как называется изображение неодушевлённых предметов?",["натюрморт","пейзаж","портрет","графика"]],
+ ["art","Какой цвет получится, если смешать синий и жёлтый?",["зелёный","фиолетовый","оранжевый","коричневый"]],
+ ["art","Какой из цветов не относится к основным?",["зелёный","красный","жёлтый","синий"]],
+ ["art","Великий художник-миниатюрист из Герата —",["Камолиддин Бехзод","Леонардо да Винчи","Илья Репин","Рафаэль"]],
+ ["mus","Сколько основных нот в музыке?",["7","5","8","12"]],
+ ["mus","Из скольких линеек состоит нотный стан?",["5","4","6","7"]],
+ ["mus","Узбекский народный двухструнный инструмент —",["дутар","балалайка","скрипка","арфа"]],
+ ["mus","Как обозначают громкое исполнение?",["форте","пиано","адажио","легато"]],
+ ["mus","Кто написал балет «Щелкунчик»?",["П. И. Чайковский","М. И. Глинка","В. А. Моцарт","Л. Бетховен"]],
+ ["pe","Сколько игроков одной команды на футбольном поле?",["11","10","9","12"]],
+ ["pe","Сколько колец на олимпийском флаге?",["5","4","6","7"]],
+ ["pe","Сколько игроков одной команды на площадке в волейболе?",["6","5","7","11"]],
+ ["pe","Национальная борьба Узбекистана —",["кураш","сумо","самбо","дзюдо"]],
+ ["pe","Длина марафонской дистанции —",["42 км 195 м","21 км","10 км","50 км"]],
+ ["tech","Каким инструментом забивают гвозди?",["молотком","отвёрткой","рубанком","напильником"]],
+ ["tech","Каким инструментом закручивают шурупы?",["отвёрткой","ножовкой","рубанком","молотком"]],
+ ["tech","Какое растение называют «белым золотом» Узбекистана?",["хлопок","лён","пшеница","рис"]],
+ ["tech","Из нитей тутового шелкопряда получают…",["шёлк","хлопок","шерсть","лён"]],
+ ["tech","Каким инструментом строгают древесину?",["рубанком","пилой","молотком","клещами"]],
+ ["vos","Как называется главный закон государства?",["Конституция","Кодекс","Указ","Устав"]],
+ ["vos","Когда отмечают День независимости Узбекистана?",["1 сентября","8 декабря","21 марта","9 мая"]],
+ ["vos","Какой весенний праздник отмечают 21 марта?",["Навруз","Новый год","День учителя","День знаний"]],
+ ["vos","По какому номеру вызывают пожарных в Узбекистане?",["101","102","103","104"]],
+ ["vos","По какому номеру вызывают скорую помощь в Узбекистане?",["103","101","102","104"]],
+ ["vos","На какой сигнал светофора можно переходить дорогу?",["на зелёный","на жёлтый","на красный","на мигающий жёлтый"]],
+ ["vos","Ты нашёл в школе чужой телефон. Как поступить?",["отдать учителю или владельцу","оставить себе","спрятать","положить на пол"]]
+];
+const GOAL=25, QN=5, START=5, WSTEP=2, TIME=10, KEYS=Object.keys(SUBJ);
+const COLORS=["#e8553e","#7b5cd6","#2f9e5b","#e07fb0","#3c7fd9","#c9873a","#2bb3a5","#8a9b2c","#d14b8f","#5a6bd0"];
+let on=new Set(KEYS), pool=[], s, timer=null, rnd=Math.random;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function seeded(n){let t=n>>>0;return()=>{t=t+0x6D2B79F5>>>0;let r=Math.imul(t^t>>>15,1|t);r=r+Math.imul(r^r>>>7,61|r)^r;return((r^r>>>14)>>>0)/4294967296}}
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+
+/* ---------- 3D: растущий столб посреди воды ---------- */
+const W3=(()=>{
+  const stage=$("stage");
+  let ok=false;try{const c=document.createElement("canvas");ok=!!window.THREE&&!!(c.getContext("webgl")||c.getContext("experimental-webgl"))}catch(e){}
+  if(!ok){const d=document.createElement("div");d.className="fallback";d.textContent="3D не поддерживается на этом устройстве. Следите за высотой и водой по цифрам.";stage.appendChild(d);stage.querySelector(".hint").hidden=true;return{set(){},snap(){},others(){},gain(){}}}
+  const T=THREE, PR=.85;
+  const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(r.domElement);
+  const scene=new T.Scene(), cam=new T.PerspectiveCamera(42,1,.1,220);
+  {const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,"#5aa9d6");gr.addColorStop(.6,"#a9d8ea");gr.addColorStop(1,"#d9f0f4");g.fillStyle=gr;g.fillRect(0,0,4,256);scene.background=new T.CanvasTexture(c)}
+  scene.fog=new T.Fog(0xc4e6ef,26,85);
+  scene.add(new T.HemisphereLight(0xeaf6ff,0x2d5560,.9));
+  const sun=new T.DirectionalLight(0xfff1d6,.8);sun.position.set(6,30,10);scene.add(sun);
+  function bricks(rx){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#4c463e";g.fillRect(0,0,256,256);
+    for(let row=0;row<8;row++){const off=(row%2)*32;for(let x=-64;x<256;x+=64){const v=112+Math.random()*35|0;g.fillStyle=`rgb(${v+30},${v+18},${v})`;g.fillRect(x+off+2,row*32+2,60,28)}}
+    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,1);return t}
+  const bed=new T.Mesh(new T.CircleGeometry(90,48),new T.MeshStandardMaterial({color:0x2f5a5c}));bed.rotation.x=-Math.PI/2;bed.position.y=-.02;scene.add(bed);
+  const stone=new T.MeshStandardMaterial({color:0x9b9284,roughness:.9});
+  function label(txt,col,w=128,size=40){const c=document.createElement("canvas");c.width=w;c.height=64;const g=c.getContext("2d");g.font=`700 ${size}px Unbounded, Arial, sans-serif`;g.fillStyle=col;g.strokeStyle="rgba(0,0,0,.6)";g.lineWidth=6;g.textAlign="center";g.textBaseline="middle";g.strokeText(txt,w/2,34);g.fillText(txt,w/2,34);
+    return new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}))}
+  // столб из единичного цилиндра: растягиваем по высоте, текстура повторяется по блокам
+  const unitCyl=new T.CylinderGeometry(1,1.06,1,32);unitCyl.translate(0,.5,0);
+  function makePillar(rad,rx){const tex=bricks(rx);const m=new T.Mesh(unitCyl,new T.MeshStandardMaterial({map:tex,roughness:.95}));m.scale.set(rad,1,rad);
+    const cap=new T.Mesh(new T.CylinderGeometry(rad*1.5,rad*1.2,.3,32),stone);return{m,cap,tex}}
+  function sizePillar(p,h){p.m.scale.y=Math.max(.01,h);p.tex.repeat.y=Math.max(.01,h)/1.2;p.cap.position.y=h+.15}
+  const myP=makePillar(PR,3);scene.add(myP.m,myP.cap);
+  // флаг победы
+  const flagG=new T.Group();const pole=new T.Mesh(new T.CylinderGeometry(.035,.035,1.6,8),new T.MeshStandardMaterial({color:0xdddddd}));pole.position.set(-.8,.8,-.3);flagG.add(pole);
+  const flagGeo=new T.PlaneGeometry(.8,.48,10,1);const flag=new T.Mesh(flagGeo,new T.MeshStandardMaterial({color:0x3fbf6a,side:T.DoubleSide}));flag.position.set(-.4,1.35,-.3);flagG.add(flag);
+  const flagBase=flagGeo.attributes.position.array.slice();flagG.visible=false;scene.add(flagG);
+  // вода
+  const sGeo=new T.RingGeometry(PR*1.08,90,72,28);
+  const surf=new T.Mesh(sGeo,new T.MeshPhongMaterial({color:0x2a9db3,transparent:true,opacity:.78,shininess:110,specular:0xbfefff,side:T.DoubleSide,depthWrite:false}));
+  surf.rotation.x=-Math.PI/2;surf.renderOrder=2;scene.add(surf);
+  const base=sGeo.attributes.position.array.slice();
+  const shade=new T.Mesh(new T.CylinderGeometry(90,90,1,48,1,true),new T.MeshBasicMaterial({color:0x1f7486,transparent:true,opacity:.35,side:T.BackSide,depthWrite:false}));scene.add(shade);
+  // фигурка
+  const skin=new T.MeshStandardMaterial({color:0xffd58a,roughness:.6}), dark=new T.MeshStandardMaterial({color:0x1a2a2a});
+  function figure(color){const g=new T.Group(), mat=new T.MeshStandardMaterial({color,roughness:.6});
+    const body=new T.Mesh(new T.CylinderGeometry(.2,.24,.55,16),mat);body.position.y=.62;g.add(body);
+    const head=new T.Mesh(new T.SphereGeometry(.21,20,16),skin);head.position.y=1.1;g.add(head);
+    [-.075,.075].forEach(x=>{const e=new T.Mesh(new T.SphereGeometry(.032,8,8),dark);e.position.set(x,1.13,.19);g.add(e)});
+    const hat=new T.Mesh(new T.SphereGeometry(.22,16,8,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:0x1f6f8a}));hat.position.y=1.14;g.add(hat);
+    const legs=[-.09,.09].map(x=>{const l=new T.Mesh(new T.CylinderGeometry(.06,.06,.36,8),dark);l.position.set(x,.18,0);g.add(l);return l});
+    const arms=[-.29,.29].map(x=>{const p=new T.Group();p.position.set(x,.84,0);const a=new T.Mesh(new T.CylinderGeometry(.05,.05,.42,8),mat);a.position.y=-.2;p.add(a);g.add(p);return p});
+    return{g,legs,arms,mode:null}}
+  function pose(f,t,y,growing){let ry=0;
+    if(f.mode==="win"&&!reduce){y+=Math.abs(Math.sin(t*5))*.35;ry=t*4}
+    f.g.position.y=y;f.g.rotation.y=ry;f.g.rotation.z+=((f.mode==="lose"?.6:0)-f.g.rotation.z)*.1;
+    const up=f.mode==="win"||(growing&&!reduce);
+    f.arms[0].rotation.x=up?Math.PI*.85:0;f.arms[1].rotation.x=up?Math.PI*.85:0;
+    f.arms[0].rotation.z=up?-.35:-.15;f.arms[1].rotation.z=up?.35:.15}
+  const me=figure(0xf2b632);scene.add(me.g);
+  // всплывающие «+N»
+  const pops=[];
+  function gain(n){if(!n)return;const sp=label("+"+n,"#ffe27a",128,46);sp.scale.set(.9,.45,1);sp.position.set(.9,st.h+1.3,.4);scene.add(sp);pops.push({sp,t:0})}
+  // соперники
+  const others=new Map();
+  function slot(i){return[((i%6)-2.5)*3.4,-7-Math.floor(i/6)*4.6]}
+  const ringMat=new T.MeshBasicMaterial({color:0x7fe9f7,transparent:true,opacity:.85,side:T.DoubleSide}), ringGeo=new T.CylinderGeometry(.74,.74,.12,24,1,true);
+  function addOther(key,color){const g=new T.Group();const p=makePillar(.6,2);g.add(p.m,p.cap);
+    const ring=new T.Mesh(ringGeo,ringMat);g.add(ring);
+    const f=figure(new T.Color(color));f.g.scale.setScalar(.9);g.add(f.g);
+    scene.add(g);const o={g,p,ring,f,h:START,hT:START,w:0,wT:0,name:null,tag:null};others.set(key,o);return o}
+  function setOthers(list){
+    const keep=new Set(list.map(p=>p.key));
+    for(const[k,o]of others)if(!keep.has(k)){scene.remove(o.g);if(o.tag)o.tag.material.map.dispose();o.p.tex.dispose();others.delete(k)}
+    list.forEach((p,i)=>{const o=others.get(p.key)||addOther(p.key,p.color);const[x,z]=slot(i);o.g.position.set(x,0,z);
+      o.hT=p.h;o.f.mode=p.over;o.wT=p.water+.05;
+      if(o.name!==p.name){if(o.tag){o.f.g.remove(o.tag);o.tag.material.map.dispose()}o.tag=label(p.name,"#ffffff",320,34);o.tag.scale.set(2.2,.44,1);o.tag.position.y=1.75;o.f.g.add(o.tag);o.name=p.name}})}
+  // камера
+  let az=.4, tY=6, drag=null;
+  const cv=r.domElement;
+  cv.addEventListener("pointerdown",e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing"});
+  cv.addEventListener("pointermove",e=>{if(drag==null)return;az=Math.max(-1.3,Math.min(1.3,az-(e.clientX-drag)*.007));drag=e.clientX});
+  const up=()=>{drag=null;cv.style.cursor="grab"};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  function size(){const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  new ResizeObserver(size).observe(stage);size();
+  const st={h:START,hT:START,wH:.05,wT:.05};
+  let t=0,last=performance.now();
+  function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    const kH=reduce?1:1-Math.pow(.03,dt), kW=reduce?1:1-Math.pow(.05,dt);
+    const growing=st.hT-st.h>.03;
+    st.h+=(st.hT-st.h)*kH;st.wH+=(st.wT-st.wH)*kW;
+    sizePillar(myP,st.h);pose(me,t,st.h+.3,growing);
+    flagG.visible=me.mode==="win";flagG.position.y=st.h+.3;
+    for(const o of others.values()){const g2=o.hT-o.h>.03;o.h+=(o.hT-o.h)*kH;o.w+=(o.wT-o.w)*kW;sizePillar(o.p,o.h);pose(o.f,t,o.h+.3,g2);o.ring.position.y=o.w}
+    for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;p.sp.position.y+=dt*.9;p.sp.material.opacity=Math.max(0,1-p.t/1.4);if(p.t>1.4){scene.remove(p.sp);p.sp.material.map.dispose();pops.splice(i,1)}}
+    surf.position.y=st.wH;shade.scale.y=Math.max(.01,st.wH);shade.position.y=st.wH/2;
+    if(!reduce){const p=sGeo.attributes.position.array;for(let i=0;i<p.length;i+=3){p[i+2]=Math.sin(base[i]*1.3+t*1.8)*.07+Math.cos(base[i+1]*1.1+t*1.4)*.07}sGeo.attributes.position.needsUpdate=true;
+      const f=flagGeo.attributes.position.array;for(let i=0;i<f.length;i+=3){f[i+2]=Math.sin(flagBase[i]*6+t*6)*.06*(flagBase[i]+.4)}flagGeo.attributes.position.needsUpdate=true}
+    const ty=Math.max(3.2,Math.min(GOAL+1,st.h+.9));tY+=(ty-tY)*(reduce?1:.05);
+    const Rr=cam.aspect<.9?11:9;
+    cam.position.set(Math.sin(az)*Rr,tY+2.8,Math.cos(az)*Rr);cam.lookAt(0,tY,-(others.size?1.2:0));
+    r.render(scene,cam);requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  return{
+    set(h,water,mode){st.hT=mode==="lose"?h:h;st.wT=water+.05;me.mode=mode},
+    snap(){st.h=st.hT;st.wH=st.wT;me.g.rotation.set(0,0,0)},
+    others:setOthers, gain
+  };
+})();
+
+/* ---------- предметы ---------- */
+const N=KEYS.length, chips=$("chips");
+function chipState(){KEYS.forEach(k=>$("chip-"+k).setAttribute("aria-pressed",on.has(k)));$("subjCount").textContent=on.size===N?`· все ${N}`:`· выбрано ${on.size} из ${N}`}
+const all=document.createElement("button");all.className="chip all";all.id="chip-all";all.textContent="Все предметы";all.onclick=()=>{on=new Set(KEYS);chipState();newGame()};chips.appendChild(all);
+KEYS.forEach(k=>{const b=document.createElement("button");b.className="chip";b.id="chip-"+k;b.textContent=SUBJ[k];
+  b.onclick=()=>{if(on.size===N){on=new Set([k])}else if(on.has(k)){if(on.size===1)return;on.delete(k)}else on.add(k);chipState();newGame()};chips.appendChild(b)});
+chipState();
+
+/* ---------- онлайн ---------- */
+let room=null, cur=null, curKind=null, me={nick:"",canEdit:false}, roundId=0, mm=null, mmSize=2;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const BAD_CH=new RegExp("[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff]","g");
+const cleanNick=v=>String(v||"").replace(BAD_CH,"").trim().slice(0,20);
+const cleanCode=v=>String(v||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,20);
+function num(v,lo,hi,d){v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d}
+function pushPresence(){if(!cur||!s)return;cur.presence({nick:me.nick,h:s.h,water:s.water,over:s.over,turn:s.turn,right:s.right,round:roundId,doneAt:s.doneAt||0}).catch(()=>{})}
+
+/* ---------- рейтинг ---------- */
+let db=null, uid=null, myRating=null, awarded=new Set(), rateBusy=Promise.resolve();
+const RATE0=1000, WIN_PTS=25;
+function renderMyRating(){const el=$("myRating");if(!db||!uid){el.hidden=true;return}el.hidden=false;
+  const r=myRating||{rating:RATE0,wins:0,games:0};el.textContent=`Твой рейтинг: ${r.rating} · побед ${r.wins} · матчей ${r.games}`}
+function renderLeaders(snap){const ol=$("leadList");ol.replaceChildren();
+  const rows=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));
+  $("leadEmpty").hidden=rows.length>0;
+  rows.forEach((r,i)=>{const li=document.createElement("li");if(r.id===uid)li.className="me";
+    const n=document.createElement("span");n.className="n";n.textContent=i+1;
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=(cleanNick(r.nick)||"Игрок")+(r.id===uid?" (ты)":"");
+    const w=document.createElement("span");w.className="st";w.textContent=`побед ${num(r.wins,0,1e6,0)}`;
+    const rt=document.createElement("b");rt.className="rt";rt.textContent=num(r.rating,0,1e7,RATE0);
+    li.append(n,nm,w,rt);ol.appendChild(li)});
+}
+function saveResult(won){if(!db||!uid)return;
+  rateBusy=rateBusy.then(async()=>{const r=myRating||{rating:RATE0,wins:0,games:0};
+    const next={nick:me.nick||"Игрок",rating:num(r.rating,0,1e7,RATE0)+(won?WIN_PTS:0),wins:num(r.wins,0,1e6,0)+(won?1:0),games:num(r.games,0,1e6,0)+1};
+    myRating=next;renderMyRating();
+    try{await db.collection("ratings").doc(uid).set(next)}catch(e){note("Не удалось сохранить рейтинг: для этого нужен доступ «Участник» (Contributor) к странице.")}
+  })}
+/* итог матча: когда все игроки этого раунда закончили */
+function roundPlayers(){if(!cur||!roundId)return[];return cur.peers().filter(p=>p.kind==="viewer"&&p.presence&&p.presence.round===roundId).map(p=>{const x=p.presence;
+  return{key:p.peer,isMe:p.sameTab,name:cleanNick(x.nick)||"Игрок",h:num(x.h,0,GOAL+10,0),turn:num(x.turn,1,999,999),over:x.over==="win"||x.over==="lose"?x.over:null,doneAt:Number(x.doneAt)||0}})}
+function checkMatchEnd(){
+  if(!roundId||awarded.has(roundId)||!s||!s.over)return;
+  const ps=roundPlayers();if(ps.length<2||ps.some(p=>!p.over))return;
+  ps.sort((a,b)=>((b.over==="win")-(a.over==="win"))||(b.h-a.h)||(a.over==="win"?a.doneAt-b.doneAt:b.doneAt-a.doneAt)||(a.key<b.key?-1:1));
+  awarded.add(roundId);const winner=ps[0], won=winner.isMe;
+  saveResult(won);
+  const text=won?`Ты победил в матче! +${WIN_PTS} к рейтингу.`:`Матч окончен. Победил ${winner.name}.`;
+  note(text);const mr=$("mres");if(mr){mr.textContent=text;mr.className="msg "+(won?"ok":"")}
+}
+function pl(n){const a=n%10,b=n%100;if(a===1&&b!==11)return"игрок";if(a>=2&&a<=4&&(b<12||b>14))return"игрока";return"игроков"}
+function lobbyView(v){$("lobbyHome").hidden=v!=="home";$("searching").hidden=v!=="search";$("inRoom").hidden=v!=="room"}
+function note(t){$("lobbyNote").textContent=t}
+function needNick(){const n=cleanNick($("nick").value);if(!n){note("Впиши своё имя, чтобы соперники тебя видели.");$("nick").focus();return null}me.nick=n;store.set("lv-nick",n);return n}
+
+function renderPeers(){
+  if(!cur){W3.others([]);$("board").hidden=true;return}
+  const list=cur.peers().filter(p=>p.kind==="viewer"&&p.presence&&typeof p.presence.h!=="undefined").map(p=>{const x=p.presence;
+    return{key:p.peer,isMe:p.sameTab,name:cleanNick(x.nick)||"Игрок",h:num(x.h,0,GOAL+10,START),water:num(x.water,0,GOAL+20,0),turn:num(x.turn,1,999,1),right:num(x.right,0,999,0),
+      over:x.over==="win"||x.over==="lose"?x.over:null,color:COLORS[hash(p.peer)%COLORS.length]}});
+  const rank=p=>(p.over==="lose"?-1000:0)+p.h*10+(p.h-p.water);
+  list.sort((a,b)=>rank(b)-rank(a));
+  W3.others(list.filter(p=>!p.isMe).sort((a,b)=>a.key<b.key?-1:1));
+  $("liveText").textContent=curKind==="match"?`Матч: ${list.length} ${pl(list.length)}`:`Комната «${cur.name.replace(/^g-/,"")}»: ${list.length} ${pl(list.length)}`;
+  const ol=$("boardList");ol.replaceChildren();
+  list.forEach((p,i)=>{const li=document.createElement("li");if(p.isMe)li.className="me";
+    const n=document.createElement("span");n.className="n";n.textContent=i+1;
+    const d=document.createElement("span");d.className="dot";d.style.background=p.isMe?"#f2b632":p.color;
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=p.name+(p.isMe?" (ты)":"");
+    const st=document.createElement("span");st.className="st"+(p.over?" "+p.over:"");
+    st.textContent=p.over==="win"?`финиш · высота ${p.h}`:p.over==="lose"?`утонул · высота ${p.h}`:`вопрос ${Math.min(p.turn,QN)}/${QN} · высота ${p.h}`;
+    li.append(n,d,nm,st);ol.appendChild(li)});
+  $("board").hidden=list.length===0;
+  checkMatchEnd();
+}
+let unsub=[];
+async function enter(r,kind){cur=r;curKind=kind;unsub=[r.onPeers(renderPeers,()=>{})];lobbyView("room");$("startAll").hidden=!(kind==="class"&&me.canEdit)}
+async function leaveRoom(quiet){const r=cur;cur=null;curKind=null;unsub.forEach(u=>u());unsub=[];if(r)await r.leave().catch(()=>{});
+  lobbyView("home");renderPeers();if(!quiet)note("Ты вышел. Можно играть одному или найти новый матч.")}
+
+/* поиск матча: все ищущие видны в общем лобби через presence */
+function searchers(size){return room.peers().filter(p=>p.kind==="viewer"&&p.presence&&p.presence.mm===size&&Number.isFinite(p.presence.since))
+  .sort((a,b)=>a.presence.since-b.presence.since||(a.peer<b.peer?-1:1))}
+function updateSizeCounts(){if(!room)return;document.querySelectorAll(".size").forEach(b=>{const n=+b.dataset.n,c=searchers(n).filter(p=>!p.sameTab).length;b.querySelector("small").textContent=c?`ищут: ${c}`:"";})}
+async function findMatch(){
+  if(!room||!needNick())return;
+  if(cur)await leaveRoom(true);
+  mm={size:mmSize,since:Date.now(),last:null,busy:false};
+  room.presence({nick:me.nick,mm:mmSize,since:mm.since,subj:[...on]}).catch(()=>{});
+  lobbyView("search");$("searchText").textContent=`Ищем матч на ${mmSize} ${pl(mmSize)}… найдено 1 из ${mmSize}`;
+  note("Как только наберётся нужное число игроков, игра начнётся у всех сразу с одинаковыми вопросами.");
+}
+function cancelSearch(){mm=null;room&&room.presence({mm:null,since:null,subj:null}).catch(()=>{});lobbyView("home");note("Поиск отменён.")}
+async function mmTick(){
+  updateSizeCounts();
+  if(!mm||mm.busy)return;
+  const ps=searchers(mm.size);
+  if(!ps.some(p=>p.sameTab)){room.presence({nick:me.nick,mm:mm.size,since:mm.since,subj:[...on]}).catch(()=>{});return}
+  $("searchText").textContent=`Ищем матч на ${mm.size} ${pl(mm.size)}… найдено ${Math.min(ps.length,mm.size)} из ${mm.size}`;
+  if(ps.length<mm.size){mm.last=null;return}
+  const grp=ps.slice(0,mm.size);
+  if(!grp.some(p=>p.sameTab)){mm.last=null;return}
+  const key=grp.map(p=>p.peer).sort().join(",");
+  if(mm.last!==key){mm.last=key;return}            // ждём, чтобы состав подтвердился дважды подряд
+  mm.busy=true;
+  const h=hash(key), seed=h%2147483646+1, size=mm.size;
+  const sub=Array.isArray(grp[0].presence.subj)?grp[0].presence.subj.filter(k=>KEYS.includes(k)):[];
+  mm=null;room.presence({mm:null,since:null,subj:null}).catch(()=>{});
+  try{const r=await room.join("m-"+h.toString(36)+"-"+size);await enter(r,"match");
+    if(sub.length){on=new Set(sub);chipState()}
+    roundId=seed;newGame(seed);
+    note(`Матч найден! ${size} ${pl(size)}, вопросы у всех одинаковые. Кто быстрее отвечает, тот выше строит.`);
+  }catch(e){lobbyView("home");note("Не получилось начать матч. Нажми «Найти матч» ещё раз.")}
+}
+
+/* комната класса по коду */
+async function joinClass(){
+  if(!room||!needNick())return;
+  const code=cleanCode($("code").value);
+  if(!code){note("Код комнаты — латинские буквы или цифры, например 6a.");$("code").focus();return}
+  if(mm)cancelSearch();
+  if(cur)await leaveRoom(true);
+  $("joinBtn").disabled=true;note("Входим в комнату…");
+  try{const r=await room.join("g-"+code);store.set("lv-code",code);await enter(r,"class");
+    unsub.push(r.on("start",msg=>{const d=msg.data||{};const seed=num(d.seed,1,2147483647,0);if(!seed)return;
+      const sub=Array.isArray(d.subj)?d.subj.filter(k=>KEYS.includes(k)):[];if(sub.length){on=new Set(sub);chipState()}
+      roundId=seed;newGame(seed);note("Учитель начал раунд. Вопросы у всех одинаковые.")},()=>{}));
+    note(me.canEdit?"Когда все войдут, нажми «Начать раунд для всех».":"Ждём, пока учитель начнёт раунд. А пока можно играть.");
+    pushPresence();renderPeers();
+  }catch(e){note("Не получилось войти в комнату. Попробуй ещё раз через минуту.")}
+  $("joinBtn").disabled=false;
+}
+document.querySelectorAll(".size").forEach(b=>b.onclick=()=>{mmSize=+b.dataset.n;document.querySelectorAll(".size").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("findBtn").onclick=findMatch;$("cancelBtn").onclick=cancelSearch;
+$("joinBtn").onclick=joinClass;$("leaveBtn").onclick=()=>leaveRoom();
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")joinClass()});
+$("startAll").onclick=async()=>{if(!cur)return;const seed=1+Math.floor(Math.random()*2147483646);
+  try{await cur.emit("start",{seed,subj:[...on]})}catch(e){note("Начать раунд может только учитель (редактор этой страницы).")}};
+(async()=>{
+  $("nick").value=store.get("lv-nick")||"";const c=store.get("lv-code");if(c)$("code").value=c;
+  const use=window.claude&&window.claude.use?window.claude.use.bind(window.claude):null;
+  if(!use){note("Онлайн-игра работает, когда страница открыта в Claude. Сейчас можно играть одному.");return}
+  const[rm,us,d]=await Promise.all([use("room").catch(()=>null),use("user").catch(()=>null),use("db").catch(()=>null)]);
+  room=rm;
+  if(us&&d){uid=await us.id();if(uid){db=d;$("leaders").hidden=false;
+    db.collection("ratings").orderBy("rating","desc").limit(20).onSnapshot(renderLeaders,()=>{$("leaders").hidden=true});
+    db.collection("ratings").doc(uid).onSnapshot(sn=>{if(sn.exists){const x=sn.data();myRating={rating:num(x.rating,0,1e7,RATE0),wins:num(x.wins,0,1e6,0),games:num(x.games,0,1e6,0)}}renderMyRating()},()=>{})}}
+  if(!room){note("Онлайн недоступен в этом просмотре. Чтобы играть с другими, войди в Claude и открой страницу по ссылке, которой поделился учитель. Одному можно играть и так.");return}
+  if(us){const v=await us.me();me.canEdit=!!v.canEdit;if(!$("nick").value&&v.name)$("nick").value=cleanNick(v.name)}
+  note("Выбери, на сколько игроков матч, и нажми «Найти матч».");
+  $("online").hidden=false;lobbyView("home");
+  setInterval(mmTick,800);
+})();
+
+/* ---------- игра ---------- */
+function gainFor(sec){return sec<=3?4:sec<=5?3:sec<=8?2:1}
+/* 5 вопросов на игру: разные предметы, без повторов из прошлых игр */
+function loadSeen(){try{return new Set(JSON.parse(localStorage.getItem("lv-seen")||"[]"))}catch(e){return new Set()}}
+function saveSeen(set){try{localStorage.setItem("lv-seen",JSON.stringify([...set].slice(-400)))}catch(e){}}
+function pickFive(seed){
+  const list=BANK.filter(q=>on.has(q[0]));let src=list;
+  if(!seed){const seen=loadSeen();src=list.filter(q=>!seen.has(q[1]));
+    if(src.length<QN){list.forEach(q=>seen.delete(q[1]));saveSeen(seen);src=list}}
+  const mixed=shuffle(src), out=[], used=new Set();
+  for(const q of mixed)if(out.length<QN&&!used.has(q[0])){out.push(q);used.add(q[0])}
+  for(const q of mixed)if(out.length<QN&&!out.includes(q))out.push(q);
+  const seen=loadSeen();out.forEach(q=>seen.add(q[1]));saveSeen(seen);
+  return out.reverse();
+}
+function nextQ(){return pool.pop()}
+function draw(){
+  $("sPos").textContent=s.h;$("sWater").textContent=s.water;
+  const g=Math.max(0,s.h-s.water);$("sGap").textContent=g;$("gapWrap").classList.toggle("warn",g<=WSTEP);
+  $("sTurn").textContent=`${Math.min(s.turn,QN)}/${QN}`;W3.set(s.h,s.water,s.over);pushPresence();
+}
+function stopTimer(){if(timer){clearInterval(timer.iv);clearTimeout(timer.to);const i=document.querySelector(".bar i");if(i){const tr=getComputedStyle(i).transform;i.style.transition="none";i.style.transform=tr}}const t=timer;timer=null;return t}
+function startTimer(correct){
+  const bar=document.querySelector(".bar"),fill=bar.querySelector("i"),sec=$("sec"),t0=performance.now();
+  fill.style.transition="none";fill.style.transform="scaleX(1)";void fill.offsetWidth;
+  fill.style.transition=`transform ${TIME}s linear`;fill.style.transform="scaleX(0)";
+  timer={t0,iv:setInterval(()=>{const left=Math.max(0,Math.ceil(TIME-(performance.now()-t0)/1000));sec.textContent=left;const low=left<=3;sec.classList.toggle("low",low);bar.classList.toggle("low",low)},200),
+         to:setTimeout(()=>{sec.textContent=0;resolve(null,false,correct)},TIME*1000)};
+}
+let pending=[];
+function later(fn,ms){pending.push(setTimeout(fn,ms))}
+function newGame(seed){stopTimer();pending.forEach(clearTimeout);pending=[];rnd=seed?seeded(seed):Math.random;if(!seed)roundId=0;
+  pool=pickFive(seed);s={h:START,water:0,turn:1,over:null,right:0};draw();W3.snap();ask()}
+function ask(){
+  const q=nextQ(),correct=q[2][0],card=$("card");card.className="card";
+  card.innerHTML=`<div class="top"><span class="tag"></span><span class="sec" id="sec" aria-label="Осталось секунд">${TIME}</span></div><div class="bar"><i></i></div><p class="q"></p><div class="opts"></div><p class="msg" id="msg"></p><div class="row" id="act"></div>`;
+  card.querySelector(".tag").textContent=SUBJ[q[0]];card.querySelector(".q").textContent=q[1];
+  const box=card.querySelector(".opts");
+  shuffle(q[2]).forEach((t,i)=>{const b=document.createElement("button");b.className="opt";b.id="opt-"+i;b.textContent=t;b.onclick=()=>resolve(b,t===correct,correct);box.appendChild(b)});
+  startTimer(correct);
+}
+function blocks(n){const a=n%10,b=n%100;if(a===1&&b!==11)return"блок";if(a>=2&&a<=4&&(b<12||b>14))return"блока";return"блоков"}
+function resolve(btn,ok,correct){
+  if(!timer)return;const tm=stopTimer();const sec=Math.min(TIME,(performance.now()-tm.t0)/1000);
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add("right")});
+  if(btn&&!ok)btn.classList.add("wrong");
+  const msg=$("msg"), add=ok?gainFor(sec):0;
+  if(ok){s.right++;msg.className="msg ok";msg.textContent=`Верно за ${sec.toFixed(1).replace(".",",")} с! Столб растёт на ${add} ${blocks(add)}.`}
+  else{msg.className="msg bad";msg.textContent=(btn?"Неверно. ":"Время вышло! ")+"Правильный ответ: "+correct+"."}
+  later(()=>{
+    if(ok){s.h+=add;W3.gain(add);draw()}
+    later(()=>{
+      s.water+=WSTEP;
+      if(s.water>=s.h){s.over="lose";s.doneAt=Date.now()}
+      else if(s.turn>=QN){s.over="win";s.doneAt=Date.now()}
+      draw();
+      if(s.over)return later(end,1100);
+      const n=document.createElement("button");n.className="btn";n.id="next";n.textContent="Следующий вопрос";
+      n.onclick=()=>{s.turn++;draw();ask()};$("act").appendChild(n);n.focus({preventScroll:true});
+    },ok?1000:200);
+  },400);
+}
+function word(n){const a=n%10,b=n%100;if(a===1&&b!==11)return"ход";if(a>=2&&a<=4&&(b<12||b>14))return"хода";return"ходов"}
+function end(){
+  const card=$("card"),win=s.over==="win";card.className="card end";
+  card.innerHTML=`<h2>${win?"Финиш!":"Вода догнала"}</h2><p class="msg">${win?`Ты ответил на все ${QN} вопросов и удержался над водой. Высота столба — ${s.h} ${blocks(s.h)}. Правильных ответов: ${s.right} из ${QN}.`:`Вода догнала на ${s.turn}-м вопросе. Столб вырос до ${s.h} ${blocks(s.h)}. Правильных ответов: ${s.right} из ${s.turn}. В следующей игре будут новые вопросы!`}</p><p class="msg" id="mres"></p><div class="row"><button class="btn" id="again">${curKind==="match"?"Найти новый матч":"Играть снова"}</button></div>`;
+  $("again").onclick=()=>curKind==="match"?findMatch():newGame();
+  if(roundId&&cur){$("mres").textContent="Ждём, когда закончат остальные игроки…";checkMatchEnd()}
+}
+$("restart").onclick=()=>newGame();
+newGame();
+</script>
+
+</body></html>

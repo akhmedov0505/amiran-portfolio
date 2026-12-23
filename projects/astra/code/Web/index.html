@@ -1,0 +1,193 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%!important;height:100%!important}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { dress, recolor, soften, dyeTo } from './outfit.js'
+import { SHAPES, reshape, realism, anchors, wardrobe, cubes, magic } from './styles.js'
+import { tail, keyboard, gamepad, ears } from './props.js'
+import { VRMLoaderPlugin, VRMUtils } from './lib/three-vrm.module.min.js'
+
+const q = new URLSearchParams(location.search), post = m => window.webkit?.messageHandlers?.pet?.postMessage(m)
+const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: q.has('still') })
+r.setPixelRatio(Math.min(devicePixelRatio, 2) * 1.5); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.setClearColor(0, 0); document.body.append(r.domElement)
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(18, 1, .1, 50), gaze = new THREE.Object3D()
+scene.add(gaze, new THREE.HemisphereLight(0xffffff, 0xd8cfe6, 1.15))
+const sun = new THREE.DirectionalLight(0xfff4ea, 1.75); sun.position.set(1.3, 3.1, 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.0004; sun.shadow.normalBias = .012; sun.shadow.radius = 4; scene.add(sun, sun.target)
+{ // мягкие студийные отражения для ткани и металла
+  const e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), new THREE.MeshBasicMaterial({ color: 0x8d88a6, side: THREE.BackSide })))
+  for (const [x, y, z, c] of [[5, 5, 5, 0xffffff], [-6, 3, 2, 0xcdd6ff], [0, 6, -5, 0xffffff]]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(3), side: THREE.DoubleSide })); b.position.set(x, y, z); b.lookAt(0, 0, 0); e.add(b) }
+  const p = new THREE.PMREMGenerator(r); scene.environment = p.fromScene(e, .05).texture; scene.environmentIntensity = .55; p.dispose()
+}
+const spot = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), a = g.createRadialGradient(64, 64, 4, 64, 64, 64); a.addColorStop(0, 'rgba(12,8,30,.62)'); a.addColorStop(.5, 'rgba(12,8,30,.25)'); a.addColorStop(1, 'rgba(12,8,30,0)'); g.fillStyle = a; g.fillRect(0, 0, 128, 128)
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.62, .46), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .001; scene.add(m); return m })()
+const rig = new THREE.Group(); scene.add(rig)
+let act = 'stand', dir = 0, turnY = 0, step = 0, hipY = .9, view = 1
+const style = q.has('hair') ? q.get('s') || 'real' : '', fx = magic(scene), tall = style === 'cute' || style === 'cube'; let vrm, wear, box, joy = 0, patted = -9, nextHeart = 0, worn = []
+let s = 1, height = 1.6, mood = 'idle', look = { x: 0, y: 0 }, soft = { x: 0, y: 0 }, t = 0, blinkAt = 2, pose = {}
+
+function frame() {
+  const w = innerWidth || 320, h = innerHeight || 440
+  r.setSize(w, h); cam.aspect = w / h
+  const half = height * (tall ? .66 : .56), mid = height * (tall ? .63 : .53), d = Math.max(half, height * .42 / cam.aspect) / Math.tan(THREE.MathUtils.degToRad(9))
+  cam.position.set(0, mid, d); cam.lookAt(0, mid, 0); cam.updateProjectionMatrix()
+  view = 2 * d * Math.tan(THREE.MathUtils.degToRad(9)); const at = y => .5 + (y - mid) / view
+  const c = sun.shadow.camera, w2 = height * .62; c.left = -w2; c.right = w2; c.top = w2; c.bottom = -w2; c.near = .1; c.far = 10; c.updateProjectionMatrix(); sun.target.position.set(0, height * .5, 0)
+  if (vrm) post(`geom ${at(0)} ${at(hipY - (style === 'cube' ? .068 : .085))} ${at(height)}`)
+}
+addEventListener('resize', () => { frame(); if (vrm) r.render(scene, cam) })
+
+const bone = n => vrm.humanoid.getNormalizedBoneNode(n)
+// Углы заданы для VRM 1.0; у моделей VRM 0.x оси X и Z развёрнуты. Пружина даёт плавный разгон и торможение.
+function turn(n, x, y, z, dt, w = 11) {
+  const b = bone(n); if (!b) return
+  const p = pose[n] ??= [0, 0, 0, 0, 0, 0], to = [x, y, z]
+  for (let i = 0; i < 3; i++) {
+    if (dt >= 1) { p[i] = to[i]; p[i + 3] = 0; continue }
+    const d = p[i] - to[i], v = (p[i + 3] + w * d) * dt, e = Math.exp(-w * dt); p[i + 3] = (p[i + 3] - w * v) * e; p[i] = to[i] + (d + v) * e
+  }
+  b.rotation.set(p[0] * s, p[1], p[2] * s)
+}
+// Поза по направлениям: куда смотрит плечо и предплечье (или бедро и голень) относительно туловища
+const V = (...a) => new THREE.Vector3(...a).normalize(), euler = q => { const e = new THREE.Euler().setFromQuaternion(q, 'XYZ'); return [e.x, e.y, e.z] }
+const chain = names => names.reduce((q, n) => { const p = pose[n]; return p ? q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p[0], p[1], p[2]))) : q }, new THREE.Quaternion())
+function basis(x, y) { return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y))) }
+function aim(kind, side, a, b) {
+  const g = side === 'left' ? 1 : -1, d1 = V(...a), d2 = V(...b), h = d1.clone().cross(d2).normalize()
+  const perp = d => h.clone().addScaledVector(d, -h.dot(d)).normalize()
+  const q1 = kind === 'leg' ? basis(perp(d1), d1.clone().negate()) : basis(d1.clone().multiplyScalar(g), perp(d1).multiplyScalar(-g))
+  const q2 = kind === 'leg' ? basis(perp(d2), d2.clone().negate()) : basis(d2.clone().multiplyScalar(g), perp(d2).multiplyScalar(-g))
+  const up = chain(kind === 'leg' ? ['hips'] : ['hips', 'spine', 'chest', 'upperChest', side + 'Shoulder']).invert()
+  return [euler(up.multiply(q1)), euler(q1.clone().invert().multiply(q2))]
+}
+// ll/rl — ноги, la/ra — руки, back — наклон спины вперёд, low — сидит на полу, keep — руки заняты и во время разговора
+const POSES = {
+  sit: { ll: [[.10, -.12, 1], [.02, -1, .12]], rl: [[-.10, -.12, 1], [-.02, -1, .12]], la: [[.32, -.9, .22], [-.12, -.72, .68]], ra: [[-.32, -.9, .22], [.12, -.72, .68]], back: .05, swing: 1 },
+  cross: { ll: [[-.02, -.13, 1], [.03, -1, .08]], rl: [[.20, .13, 1], [.30, -.86, .42]], la: [[.30, -.86, .42], [-.72, -.30, .62]], ra: [[-.34, -.86, .36], [.62, -.26, .74]], back: .07, swing: .35 },
+  lean: { ll: [[.12, -.10, 1], [.04, -.9, .42]], rl: [[-.12, -.10, 1], [-.04, -.9, .42]], la: [[.34, -.82, -.46], [.16, -.95, -.26]], ra: [[-.34, -.82, -.46], [-.16, -.95, -.26]], back: -.2, swing: 1, keep: 1 },
+  chin: { ll: [[.10, -.10, 1], [.0, -1, .1]], rl: [[-.08, -.04, 1], [0, -1, .16]], la: [[.24, -.86, .44], [-.84, -.18, .5]], ra: [[-.03, -.86, .50], [.24, .93, .02]], back: .36, swing: .3, keep: 1 },
+  lotus: { ll: [[.76, -.10, .64], [-.92, -.16, .22]], rl: [[-.76, -.10, .64], [.9, -.20, .42]], la: [[.42, -.84, .34], [.30, -.42, .85]], ra: [[-.42, -.84, .34], [-.30, -.42, .85]], back: .04, low: .26 },
+  hug: { ll: [[.10, .68, .72], [-.02, -.99, .10]], rl: [[-.10, .68, .72], [.02, -.99, .10]], la: [[.28, -.52, .8], [-.62, -.22, .75]], ra: [[-.28, -.52, .8], [.62, -.16, .77]], back: .22, low: .335, keep: 1 },
+  type: { ll: [[.76, -.10, .64], [-.92, -.16, .22]], rl: [[-.76, -.10, .64], [.9, -.20, .42]], la: [[.34, -.80, .50], [-.26, -.10, .96]], ra: [[-.34, -.80, .50], [.26, -.10, .96]], back: .10, low: .26, keep: 1 },
+  game: { ll: [[.12, -.10, 1], [.02, -1, .10]], rl: [[-.12, -.10, 1], [-.02, -1, .10]], la: [[.24, -.84, .50], [-.44, .34, .83]], ra: [[-.24, -.84, .50], [.44, .34, .83]], back: .14, swing: 1.5, keep: 1 },
+  dig: { ll: [[.16, .62, .74], [.02, -.99, .10]], rl: [[-.16, .62, .74], [-.02, -.99, .10]], la: [[.28, -.70, .65], [-.30, -.30, .9]], ra: [[-.28, -.70, .65], [.30, -.30, .9]], back: .20, low: .335, keep: 1 },
+  lie: { ll: [[-.06, -.74, .67], [-.05, -.82, -.57]], rl: [[-.02, -.93, .36], [0, -.95, -.30]], la: [[.10, -.88, .46], [-.62, -.62, .48]], ra: [[-.70, .66, .20], [.96, .16, .14]], back: 0, side: 1, keep: 1 },
+}
+let pushed = -9, struck = { left: -9, right: -9 }, hitSide = 'left', tl, kb, gp, wag = () => {}; const mid3 = new THREE.Vector3(), mid4 = new THREE.Vector3()
+let lowAt = .2, lieK = 0, drop = 0, leanK = 0, inPose = null
+const eyes = { x: 0, y: 0, jx: 0, jy: 0, at: 0 }, ges = { kind: 'wave', from: .6, to: 3, next: 14 }
+let stride = 0, voice = 0, lips = 0, heard = -9, twice = false
+const wob = (a, b = 0) => (Math.sin(t * a + b) + Math.sin(t * a * 1.71 + b * 2.3) * .6 + Math.sin(t * a * .43 + b * 1.4) * .8) / 2.4
+function animate(dt) {
+  t += dt; const sin = Math.sin, cos = Math.cos, sl = mood === 'sleeping', da = mood === 'dancing', talk = mood === 'talking', beat = t * 6, ease = k => dt >= 1 ? 1 : 1 - Math.exp(-dt * k)
+  const walk = act === 'walk', air = act === 'jump', calm = mood === 'idle' || sl, P = POSES[act], stand = !walk && !P && !air, behind = act === 'stretch', tap = act === 'tap' || act === 'dig', arm = dir > 0 ? 'left' : 'right', push = tap && t - pushed < .42 ? sin((t - pushed) / .42 * Math.PI) : 0, peek = act === 'peek', side = P?.side ? 1 : 0
+  // Жесты в покое: помахать, поправить волосы, осмотреться
+  if (t > ges.next) { ges.kind = ['hair', 'around', 'hair', 'around', 'wave'][Math.random() * 5 | 0]; ges.from = t; ges.to = t + (ges.kind === 'around' ? 4 : 2.6); ges.next = ges.to + 9 + Math.random() * 12 }
+  const g = mood === 'idle' && !walk && !air && !P?.keep && !behind && !peek && !tap && t > ges.from && t < ges.to ? ges.kind : '', gx = g === 'around' ? sin((t - ges.from) / (ges.to - ges.from) * Math.PI * 2) * .8 : 0
+  // Взгляд: глаза успевают раньше головы и чуть скачут, как у живого человека
+  const down = act === 'type' ? .62 + wob(.7) * .35 : act === 'game' ? .60 : act === 'dig' ? .7 : 0
+  const lx = sl ? 0 : tap ? dir * .9 : down ? wob(.5) * .15 : gx || look.x, ly = sl ? 0 : down || (tap ? 0 : look.y)
+  soft.x += (lx - soft.x) * ease(3.6); soft.y += (ly - soft.y) * ease(3.6)
+  if (t > eyes.at) { eyes.at = t + .5 + Math.random() * 2; eyes.jx = (Math.random() - .5) * .16; eyes.jy = (Math.random() - .5) * .08 }
+  eyes.x += (lx + eyes.jx - eyes.x) * ease(18); eyes.y += (ly + eyes.jy - eyes.y) * ease(18)
+  const speed = sl ? 1.1 : da ? 3 : 1.7, br = sin(t * speed), lean = stand && !da ? wob(.31, 2) : 0
+  stride += ((walk ? 1 : 0) - stride) * ease(8); if (walk) step += dt * 5; const st = sin(step) * stride, ct = cos(step) * stride
+  turnY += ((walk || air ? dir * 1.25 : tap ? dir * .28 : 0) - turnY) * ease(6); rig.rotation.y = turnY
+  lieK += (side - lieK) * ease(6); drop += ((P?.low ? 1 : 0) - drop) * ease(7); if (P?.low) lowAt = P.low - (style === 'cute' ? .07 : 0); leanK += ((peek ? dir : 0) - leanK) * ease(5)
+  rig.rotation.z = lieK * Math.PI / 2 - leanK * .3; rig.position.set(lieK * height * .43, lieK * .19, 0)
+  const nod = talk ? wob(3.1) * .05 + voice * .05 : 0
+  turn('hips', walk ? .03 : 0, da ? sin(beat / 2) * .12 : st * .10, da ? sin(beat / 2) * .07 : lean * .035 + ct * .03, dt)
+  turn('spine', .012 + br * .010 + (walk ? .03 : behind ? -.07 : (P?.back ?? 0) * .5), da ? sin(beat / 2) * .12 : soft.x * .07 - st * .08, da ? -sin(beat / 2) * .10 : -lean * .045 - ct * .02 - side * .24, dt)
+  turn('chest', br * .014 + (P?.back ?? 0) * .4, da ? sin(beat / 2) * .12 : soft.x * .08 - st * .08, da ? 0 : wob(.5) * .012 - side * .22, dt)
+  turn('upperChest', -.01 + br * .012, 0, -side * .1, dt)
+  turn('leftShoulder', 0, 0, br * .012, dt); turn('rightShoulder', 0, 0, -br * .012, dt)
+  turn('neck', soft.y * .1 + nod * .4 - (P?.back ?? 0) * .45, soft.x * .22, wob(.4, 1) * .015 - side * .2 + leanK * .12, dt)
+  turn('head', soft.y * .14 + nod + (sl ? .34 + br * .015 : mood === 'thinking' ? .08 : 0) + wob(.6, 3) * .012, soft.x * .27 + (talk ? wob(1.3, 4) * .06 : 0), da ? sin(beat) * .09 : mood === 'listening' ? -.16 : g === 'hair' ? .13 : wob(.45, 5) * .035 - lean * .03 + (talk ? wob(1.7) * .05 : 0) - side * .22 + leanK * .12 + (act === 'chin' ? .07 : 0), dt, 9)
+  const hang = br * .012, sw2 = wob(.7, 6) * .02
+  let L = [.05 + sw2, 0, -1.26 + hang], LE = [0, -.24, 0], R = [.05 - sw2, 0, 1.26 - hang], RE = [0, .24, 0], w = 9
+  if (talk) { const a = wob(2.3), c = wob(1.9, 2); R = [0, .28 + a * .08, 1.10]; RE = [0, 1.45 + a * .35, 0]; L = [0, -.18 + c * .06, -1.16]; LE = [0, -.85 + c * .4, 0] }
+  if (mood === 'listening') { R = [0, .25, .75]; RE = [0, .5, -2.25] }
+  if (mood === 'thinking') { L = [0, -.55, -1.12]; LE = [0, -1.45, 0]; R = [0, .6, 1.02]; RE = [0, 2.2 + wob(1.3) * .05, 0] }
+  if (da) { L = [0, -.2, -.5 + sin(beat) * .3]; LE = [0, -.3, 1.5 + sin(beat) * .3]; R = [0, .2, .5 + sin(beat) * .3]; RE = [0, .3, -1.5 + sin(beat) * .3]; w = 16 }
+  if (calm && walk) { L = [st * .42, 0, -1.24]; LE = [0, -.35 - Math.max(0, -st) * .35, 0]; R = [-st * .42, 0, 1.24]; RE = [0, .35 + Math.max(0, st) * .35, 0]; w = 22 }
+  if (P && (calm || P.keep)) { [L, LE] = aim('arm', 'left', ...P.la); [R, RE] = aim('arm', 'right', ...P.ra); if (act === 'chin' || side) { RE = [RE[0], RE[1], RE[2] + nod] } }
+  if (tap) { const d = dir > 0 ? 1 : -1, m = (a, b) => a + (b - a) * push, A = act === 'dig' ? [[d * .62, m(-.86, -.80), .30], [d * .80, m(-.38, -.56), .34]] : [[d * m(.74, .92), m(-.34, .02), m(.58, .34)], [d * m(.62, .95), m(.52, .08), m(.55, .28)]], v = aim('arm', arm, ...A); if (dir > 0) [L, LE] = v; else [R, RE] = v; w = 20 }
+  if (act === 'type') { const k = s => { const a = t - struck[s]; return a < .24 ? sin(a / .24 * Math.PI) : 0 }, y = [k('left'), k('right')], x = wob(2.2) * .05, u = [y[0] - .45 * y[1], y[1] - .45 * y[0]]; [L, LE] = aim('arm', 'left', P.la[0], [P.la[1][0] + x, P.la[1][1] + .14 - u[0] * .34, P.la[1][2]]); [R, RE] = aim('arm', 'right', P.ra[0], [P.ra[1][0] + x, P.ra[1][1] + .14 - u[1] * .34, P.ra[1][2]]); w = 34 }
+  if (act === 'game') { const x = wob(1.1) * .10, y = wob(6.5) * .03; [L, LE] = aim('arm', 'left', P.la[0], [P.la[1][0] + x, P.la[1][1] + y, P.la[1][2]]); [R, RE] = aim('arm', 'right', P.ra[0], [P.ra[1][0] + x, P.ra[1][1] - y, P.ra[1][2]]) }
+  if (behind) { L = [0, .2, 0]; LE = [0, .3, 2.5]; R = [0, -.2, 0]; RE = [0, -.3, -2.5] }
+  if (peek) { const k = [0, 0, .25 + sin(t * 8) * .22]; if (dir > 0) { L = [0, -.2, -.7]; LE = [0, -.25, 1.75 + k[2]] } else { R = [0, .2, .7]; RE = [0, .25, -1.75 - k[2]] } }
+  if (g === 'wave') { R = [0, .2, .85]; RE = [0, .25, -2.2 + sin(t * 9) * .28]; w = 14 }
+  if (g === 'hair') { R = [0, .35, .72]; RE = [0, .75, -2.35 + sin(t * 3) * .07] }
+  if (air) { L = [0, 0, -.35]; LE = [0, -.4, 0]; R = [0, 0, .35]; RE = [0, .4, 0]; w = 16 }
+  turn('leftUpperArm', ...L, dt, w); turn('leftLowerArm', ...LE, dt, w * .8); turn('rightUpperArm', ...R, dt, w); turn('rightLowerArm', ...RE, dt, w * .8)
+  turn('leftHand', 0, 0, -.06 + sw2, dt); turn('rightHand', 0, 0, .06 + sw2 + (g === 'wave' ? sin(t * 9 - .7) * .22 : 0), dt, 14)
+  for (const side of ['left', 'right']) { const k = side === 'left' ? -1 : 1, open = side === 'right' && (g === 'wave' || talk); ['Index', 'Middle', 'Ring', 'Little'].forEach((f, i) => { const c = (tap && side === arm ? (i ? 1.15 : .02) : act === 'type' ? .30 + .35 * Math.max(0, 1 - (t - struck[side]) / .2) : act === 'game' ? .75 : open ? .08 : .22 + i * .07) + wob(.8, i) * .03; turn(side + f + 'Proximal', 0, 0, k * c, dt); turn(side + f + 'Intermediate', 0, 0, k * c * 1.3, dt); turn(side + f + 'Distal', 0, 0, k * c * .7, dt) }) }
+  const sw = da ? sin(beat / 2) : 0
+  if (P) {
+    const legs = [['left', P.ll, wob(1.7)], ['right', P.rl, wob(1.7, 2.2)]]
+    for (const [n, [a, b], w] of legs) { const k = w * .28 * (P.swing ?? 0) + (side && n === 'left' ? wob(.8) * .25 : 0), [u, l] = aim('leg', n, a, [b[0], b[1], b[2] + k]); turn(n + 'UpperLeg', ...u, dt); turn(n + 'LowerLeg', ...l, dt, 9); turn(n + 'Foot', P.low ? .35 : side ? .5 : .22 + w * .1, 0, 0, dt) }
+  } else if (walk) {
+    turn('leftUpperLeg', -st * .36 - .03, -st * .08, 0, dt, 40); turn('rightUpperLeg', st * .36 - .03, -st * .08, 0, dt, 40)
+    turn('leftLowerLeg', .08 + Math.max(0, ct) * .82, 0, 0, dt, 40); turn('rightLowerLeg', .08 + Math.max(0, -ct) * .82, 0, 0, dt, 40)
+    turn('leftFoot', -Math.max(0, st) * .16 + Math.max(0, -st) * .28, 0, 0, dt, 30); turn('rightFoot', -Math.max(0, -st) * .16 + Math.max(0, st) * .28, 0, 0, dt, 30)
+  } else if (act === 'tap') {
+    turn('leftUpperLeg', -.42 + wob(1.3) * .06, 0, .04, dt); turn('rightUpperLeg', -.12 + wob(1.3, 2) * .06, 0, -.04, dt); turn('leftLowerLeg', .95, 0, 0, dt); turn('rightLowerLeg', .42, 0, 0, dt); turn('leftFoot', .45, 0, 0, dt); turn('rightFoot', .45, 0, 0, dt)
+  } else if (air) {
+    turn('leftUpperLeg', -.75, 0, 0, dt); turn('rightUpperLeg', -.3, 0, 0, dt); turn('leftLowerLeg', 1.15, 0, 0, dt); turn('rightLowerLeg', .8, 0, 0, dt); turn('leftFoot', .4, 0, 0, dt); turn('rightFoot', .4, 0, 0, dt)
+  } else {
+    // Переносит вес с ноги на ногу, свободное колено чуть сгибается
+    const a = da ? Math.max(0, sw) : Math.max(0, lean) * .28, c = da ? Math.max(0, -sw) : Math.max(0, -lean) * .28, z = da ? sin(beat / 2) * -.07 : -lean * .035
+    turn('leftUpperLeg', -a * .35, .06, .02 + z, dt); turn('leftLowerLeg', a * .7, 0, 0, dt); turn('leftFoot', da ? 0 : -a * .35, .08, 0, dt)
+    turn('rightUpperLeg', -c * .35, -.06, -.02 + z, dt); turn('rightLowerLeg', c * .7, 0, 0, dt); turn('rightFoot', da ? 0 : -c * .35, -.08, 0, dt)
+  }
+  const up = walk ? Math.abs(ct) * .018 - .012 : da && !P ? Math.abs(sin(beat)) * .025 : 0
+  { const y = up - drop * (hipY - lowAt), dy = (y - vrm.scene.position.y) * .9; if (dt < 1) for (const j of vrm.springBoneManager?.joints ?? []) { j._currentTail.y += dy; j._prevTail.y += dy } } // волосы опускаются вместе с ней
+  vrm.scene.position.y = up - drop * (hipY - lowAt); vrm.scene.position.x = da && !P ? sw * .04 : 0; spot.visible = !air && act !== 'tap' && (!P || !!P.low || !!side); spot.scale.set(1 + lieK * 1.5 + drop * .5, 1 + drop * .5, 1); spot.position.x = vrm.scene.position.x; spot.material.opacity = 1 - up * 14
+  const e = vrm.expressionManager
+  if (e) {
+    if (t > blinkAt + .2) { twice = !twice && Math.random() < .2; blinkAt = t + (twice ? .12 : 1.8 + Math.random() * 4) }
+    const b = (t - blinkAt) / .2; e.setValue('blink', sl ? 1 : b > 0 ? (b < .35 ? b / .35 : 1 - (b - .35) / .65) : 0)
+    // Губы двигаются по громкости голоса; если звука нет, просто шевелятся
+    const live = t - heard < .4, v = !talk ? 0 : live ? voice : Math.max(0, wob(9)) * .6; lips += (v - lips) * ease(24)
+    const m = (wob(7.3) + 1) / 2; e.setValue('aa', lips * (.35 + .5 * m)); e.setValue('oh', lips * .45 * (1 - m)); e.setValue('ih', lips * .3 * Math.max(0, wob(5.1, 2)))
+    const smile = da || g === 'wave' ? .55 : talk ? .22 : 0; e.setValue('happy', dt >= 1 ? smile : (e.getValue('happy') ?? 0) + (smile - (e.getValue('happy') ?? 0)) * ease(5))
+    e.setValue('relaxed', mood === 'idle' && !g ? .35 : 0); e.setValue('surprised', mood === 'listening' ? .12 : 0)
+  }
+  for (const j of vrm.springBoneManager?.joints ?? []) if (/Hair/i.test(j.bone.name)) { j.settings.gravityDir.set(wob(.9) * .35, -1, wob(.7, 2) * .2).normalize() } // лёгкий ветерок
+  joy += ((t - patted < 1.2 ? 1 : 0) - joy) * ease(5); if (joy > .4 && t > nextHeart) { nextHeart = t + .28; fx.heart(height) }
+  wear?.blush(Math.min(1, (style === 'cute' ? .75 : 0) + joy * .9)); if (e && joy > .05) { e.setValue('happy', Math.max(e.getValue('happy') ?? 0, joy * .8)); if (joy > .5) e.setValue('blink', 0) }
+  box?.face(e?.getValue('blink') ?? 0, Math.min(1, lips * 1.2), eyes.x, eyes.y, Math.max(joy, da ? .5 : 0)); fx.step(Math.min(dt, .1), height)
+  // Приставка и клавиатура сами ложатся между ладонями, поэтому подходят любому образу
+  wear?.sit(P && !side ? 1 : 0, ease(9)); wear?.step(dt, air || joy > .4); wag(t, joy, mood === 'listening', sl); tl?.step(t, Math.max(joy, da ? 1 : 0), dir < 0 ? -1 : 1)
+  if (kb) { kb.g.visible = act === 'type'; gp.g.visible = act === 'game'; if (act === 'type') kb.step(dt); if (act === 'game') gp.step(dt, t) }
+  gaze.position.set(eyes.x * 1.7, height * .88 - eyes.y * 1.2, 3); vrm.update(Math.min(dt, .05))
+  if (act === 'type' || act === 'game') { palm('left', mid3); palm('right', mid4); mid3.lerp(mid4, .5); rig.updateMatrixWorld(); rig.worldToLocal(mid3); const o = act === 'type' ? kb.g : gp.g; if (act === 'type') { mid3.y -= box ? .050 : style === 'cute' ? .085 : .100; mid3.z += box ? .050 : .012; const g = kb.g.scale.x; kb.g.scale.setScalar(dt >= 1 ? 1 : g + (1 - g) * ease(9)) } else mid3.y += .02; if (dt >= 1 || o.userData.a !== act) { o.position.copy(mid3); o.userData.a = act } else o.position.lerp(mid3, .12) } else if (kb) { kb.g.userData.a = gp.g.userData.a = ''; kb.g.scale.setScalar(.05) }
+  if (tap) { finger(arm, mid3); mid3.project(cam); post(`hand ${mid3.x.toFixed(4)} ${mid3.y.toFixed(4)}`) }
+}
+const raw = n => vrm.humanoid.getRawBoneNode(n)
+function palm(s, o) { return box ? box.hand(s, o, .5) : (raw(s + 'MiddleProximal') ?? raw(s + 'Hand')).getWorldPosition(o) }
+function finger(s, o) { if (box) return box.hand(s, o, 1); const b = raw(s + 'IndexDistal') ?? raw(s + 'Hand'); return b.getWorldPosition(o) }
+
+let last = 0, drawn = 0, slow = 0, cheap = false
+const busy = () => act === 'type' || act === 'tap' || act === 'dig' || act === 'jump'
+// Если ноутбук занят, картинка чуть проще, зато движения не замирают
+function quality(gap) { slow += ((gap > 55 ? 1 : 0) - slow) * .15; const c = cheap ? slow > .1 : slow > .6; if (c !== cheap) { cheap = c; r.setPixelRatio(Math.min(devicePixelRatio, 2) * (c ? .9 : 1.5)); r.setSize(innerWidth || 320, innerHeight || 440) } }
+function loop(now) { requestAnimationFrame(loop); const gap = mood === 'sleeping' && act !== 'walk' ? 95 : 31; if (now - last < gap) return; const dt = Math.min((now - last) / 1000, .1); if (last) quality(now - last); last = now; drawn++; animate(dt); r.render(scene, cam) }
+window.pet = {
+  // Программа просит кадр сама, когда macOS придерживает страницу в фоне
+  pump: () => { const n = performance.now(); if (vrm && last && n - last > 70) { const dt = Math.min((n - last) / 1000, .1); last = n; drawn++; animate(dt); r.render(scene, cam) } return drawn },
+  wear: (l, dye, snow) => { worn = l; wear?.show(l); tl?.show(l.includes('tail')); dyeTo(dye); box?.dye(); box?.skirt(l.includes('dress') || l.includes('skirt')); fx.snow(!!snow) }, pat: () => { patted = t }, frame: dt => { animate(dt); r.render(scene, cam) }, tap: () => { pushed = t }, key: () => { hitSide = hitSide === 'left' ? 'right' : 'left'; struck[hitSide] = t; kb?.press(hitSide === 'left') },
+  mood: m => { mood = m }, act: (a, d) => { act = a; dir = d }, look: (x, y) => { look = { x, y } }, mouth: v => { voice = v; heard = t },
+  still(m, at, a = 'stand', d = 0) { mood = m; act = a; dir = d; turnY = a === 'walk' ? d * 1.25 : 0; step = at; ges.from = a === 'wave' ? 0 : 1e9; ges.to = 2e9; ges.next = 3e9; if (a === 'wave') act = 'stand'; pose = {}; for (let i = 0; i < 3; i++) animate(1); t = at; blinkAt = 1e9; frame(); animate(1); for (let i = 0; i < 30; i++) vrm.update(.03); r.render(scene, cam); return r.domElement.toDataURL('image/png') }
+}
+const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p))
+loader.load('./model/' + (q.get('m') || 'vrm'), g => {
+  vrm = g.userData.vrm; if (!vrm) return post('error: это не VRM')
+  s = vrm.meta?.metaVersion === '0' ? -1 : 1; VRMUtils.rotateVRM0(vrm); VRMUtils.removeUnnecessaryVertices(g.scene); VRMUtils.combineSkeletons(g.scene)
+  vrm.scene.traverse(o => { o.frustumCulled = false }); 
+  vrm.scene.updateMatrixWorld(true); height = Math.max(.3, new THREE.Box3().setFromObject(vrm.scene).max.y); if (vrm.lookAt) vrm.lookAt.target = gaze; if (q.has('hair')) { recolor(vrm.scene, /HAIR/, [138, 104, 92], [255, 240, 218], .85); soften(vrm); dress(vrm); reshape(vrm, SHAPES[style]); if (style === 'cube') box = cubes(vrm); else realism(vrm, style === 'cute' ? 1 : 0)
+    vrm.scene.updateMatrixWorld(true); const a = box?.anchors ?? anchors(vrm); height = box?.height ?? a.top; wear = wardrobe(vrm, a); wag = ears(wear.ears); tl = tail(vrm, !!box); kb = keyboard(!!box); gp = gamepad(!!box); rig.add(kb.g, gp.g); kb.g.visible = gp.g.visible = false }; vrm.scene.traverse(o => { if (o.isMesh && !(o.material.transparent && o.material.isMeshBasicMaterial)) { o.castShadow = o.receiveShadow = true } }); hipY = vrm.humanoid.getRawBoneNode('hips').getWorldPosition(new THREE.Vector3()).y
+  rig.add(vrm.scene); frame(); animate(1); if (!q.has('still')) requestAnimationFrame(loop); post('ready')
+}, undefined, e => post('error: ' + (e?.message || e)))
+</script>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гонка в Кубоград</title>
+<meta name="claude:search" content="Командная настольная игра для класса об объёме куба и прямоугольного параллелепипеда (кубоида), 5 класс. От 2 до 4 команд бросают виртуальный кубик, двигают фишки по полю и попадают на клетки: задачи, задачи из жизни (класс, грузовик, бак, сок, хауз), измерение настоящих предметов линейкой, стройка, аквариум, склад, дуэль всех команд, туман, портал и кристаллы. Целые или дробные размеры, таймер, очки-кристаллы, победитель на финише. Яркое игровое поле для проектора, как настольная игра-бродилка.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: шумная командная настольная игра для класса, крупно — для проектора
+   IDEA: настоящая игра-бродилка: поле-змейка, игральный кубик, фишки-кубики команд
+   PICTURE: большое игровое поле из 30 цветных клеток с фишками
+   COLOUR and TYPE: солнечно-жёлтое поле, чернильный фиолетовый, малиновый акцент; Russo One + Rubik
+   LAYOUT: поле слева, справа пульт хода: кубик, счёт команд; задания — большой карточкой поверх */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17142e);--card:light-dark(#fffaf0,#251f4a);--ink:light-dark(#1b1b3a,#f6f1ff);--mute:light-dark(#5a5470,#b9b0d8);--acc:#ef476f;--ok:#06a77d;--line:light-dark(#1b1b3a26,#ffffff26);--field:light-dark(#fff,#17142e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Russo One",Rubik,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:46px;padding:10px 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #a3203f}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a3203f}.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+input[type=text],select{font-size:18px;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--field);min-height:46px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1320px;margin:auto;padding:16px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:0;color:var(--mute);font-weight:500}
+.game{max-width:1320px;margin:auto;padding:0 max(3vw,14px) 30px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.board{background:var(--card);border-radius:24px;padding:12px;box-shadow:0 8px 0 #1b1b3a33}
+.board svg{width:100%;display:block}
+.panel{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 0 #1b1b3a33}
+.turn h2{font-size:clamp(22px,2.6vw,30px);margin:4px 0 12px}
+.turn .who{font-weight:700;font-size:14px;color:var(--mute)}
+.dicerow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.die{width:84px;height:84px;border-radius:18px;background:#fff;border:3px solid #1b1b3a;display:grid;grid-template-columns:repeat(3,1fr);padding:10px;gap:4px;box-shadow:0 5px 0 #1b1b3a}
+.die i{border-radius:50%}.die i.on{background:#1b1b3a}
+.die.spin{animation:spin .12s linear infinite}@keyframes spin{50%{transform:rotate(12deg) scale(1.05)}}
+.log{margin:12px 0 0;min-height:3em;font-weight:500}
+.teams{display:flex;flex-direction:column;gap:8px}
+.tm{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid transparent}
+.tm.cur{border-color:var(--acc);background:var(--field)}
+.tm .sw{width:22px;height:22px;border-radius:6px;border:2px solid #1b1b3a}
+.tm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm span{white-space:nowrap;font-size:15px;color:var(--mute)}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px;font-size:15px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;gap:8px;align-items:flex-start}.legend i{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid #1b1b3a;margin-top:3px}
+.rules{max-width:1320px;margin:0 auto 40px;padding:0 max(3vw,14px)}
+.rules h3{font-size:22px;margin-bottom:10px}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header><h1>Гонка в Кубоград</h1><p>Командная игра: объём куба и прямоугольного параллелепипеда · 5 класс</p></header>
+<div class="game">
+  <div class="board" id="board" aria-label="игровое поле"></div>
+  <div class="panel">
+    <div class="box turn"><div class="who">Сейчас ходит</div><h2 id="tname">—</h2>
+      <div class="dicerow"><div class="die" id="die"></div><button class="btn" id="roll" style="font-size:20px;padding:12px 26px">Бросить кубик</button></div>
+      <p class="log" id="log" aria-live="polite">Настройте команды, чтобы начать.</p></div>
+    <div class="box"><div class="teams" id="teams"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost" id="newgame">Новая игра</button></div></div>
+  </div>
+</div>
+<section class="rules"><div class="box"><h3>Клетки поля</h3><ul class="legend" id="legend"></ul>
+<p style="margin:14px 0 0;color:var(--mute)">Команды по очереди бросают кубик. Ответ вводит капитан команды. Правильный ответ приносит кристаллы, а неправильный отбрасывает назад. Побеждает команда, первой дошедшая до Фестиваля; при равенстве считаются кристаллы. Ответ можно писать как 37,5, 75/2 или 37 1/2.</p></div></section>
+
+<style>
+.ov{position:fixed;inset:0;background:#1b1b3acc;display:grid;place-items:center;padding:14px;z-index:9;overflow:auto}
+.ov[hidden]{display:none}
+.mc{background:var(--card);border-radius:24px;width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;box-shadow:0 10px 0 #0006;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.mc .pic{background:light-dark(#fff3c4,#1e1a3d);display:grid;place-items:center;padding:16px;min-height:320px;position:relative}
+.mc .pic svg{width:100%;max-height:440px}
+.mc .note{position:absolute;left:12px;bottom:10px;font-size:15px;font-weight:700}
+.mc .side{padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:12px}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;font-weight:700;font-size:15px;border:2px solid #1b1b3a;color:#1b1b3a}
+.qt{font-size:clamp(19px,2.2vw,24px);font-weight:500;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.timer{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.timer i{display:block;height:100%;background:var(--acc);transition:width 1s linear}
+.fb{font-weight:700;font-size:19px;margin:0}.fb.ok{color:var(--ok)}.fb.no{color:var(--acc)}
+.hint{color:var(--mute);margin:0}
+.sl{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center}
+.sl input{accent-color:var(--acc);height:44px}.sl output{font-weight:700;white-space:nowrap}
+.vol{font:22px "Russo One",sans-serif;margin:0}
+.wide{grid-column:1/-1;padding:clamp(20px,4vw,40px)}
+.setup .tn{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center}
+.seg button{min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--field);cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:#1b1b3a;color:#fff;border-color:#1b1b3a}
+.rank{width:100%;border-collapse:collapse;font-size:19px}.rank td{padding:8px;border-bottom:2px solid var(--line)}.rank td:last-child{text-align:right;white-space:nowrap}
+@media(max-width:760px){.mc{grid-template-columns:minmax(0,1fr)}.mc .pic{min-height:220px}}
+</style>
+<div class="ov" id="ov" hidden><div class="mc" id="mc" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)];
+const TC=['#ef476f','#118ab2','#06a77d','#8338ec'],TN=['Кубики','Кирпичики','Брусочки','Кристаллы'];
+const T={S:['Старт','#1b1b3a'],F:['Фестиваль','#1b1b3a'],z:['Задача','#ffe08a','Решите задачу: +1 кристалл. Ошибка — назад на 2.'],
+ s:['Стройка','#ffb36b','Постройте фигуру нужного объёма: +2 кристалла. Ошибка — назад на 2.'],
+ a:['Аквариум','#7fd3ef','Налейте нужное количество литров: +2 кристалла. Ошибка — назад на 2.'],
+ k:['Склад','#b8e986','Найдите объём фигуры из кубиков: +2 кристалла. Ошибка — назад на 2.'],
+ d:['Дуэль','#ff8fab','Отвечают все команды! Кто первым ответит верно: +2 клетки и +1 кристалл.'],
+ t:['Туман','#b9b3d4','Быстрый вопрос. Ошибка — назад на 3.'],
+ r:['Из жизни','#ff9e7a','Задача из жизни: класс, грузовик, бак с водой, сок… +1 кристалл. Ошибка — назад на 2.'],
+ m:['Измерение','#4fd1a5','Практика: измерьте настоящий предмет линейкой и найдите его объём. +2 кристалла (+1 за точную оценку на глаз).'],
+ p:['Портал','#c3a6ff','Сразу вперёд на 3 клетки.'],c:['Кристалл','#ffffff','Бесплатный кристалл!']};
+const CELLS='Szsrpamdtkrscmadtrkpmstrdazmk F'.replace(' ','').split('');
+CELLS[29]='F';
+let S={teams:[],cur:0,mode:'frac',time:90,busy:true,over:false};
+
+// ---------- рисунки ----------
+const C=.866;
+function boxes(list,o={}){
+  const u=40,P=(x,y,z)=>[(x-y)*C*u,(x+y)*.5*u-z*u];let all=[];
+  list.forEach(b=>{b.x=b.x||0;b.y=b.y||0;b.z=b.z||0;for(const i of[0,b.a])for(const j of[0,b.b])for(const k of[0,b.c])all.push(P(b.x+i,b.y+j,b.z+k))});
+  const m=50,x0=Math.min(...all.map(p=>p[0]))-m-(o.lab?80:20),y0=Math.min(...all.map(p=>p[1]))-m,W=Math.max(...all.map(p=>p[0]))-x0+m+(o.lab?50:20),H=Math.max(...all.map(p=>p[1]))-y0+m;
+  const pp=(q,b)=>q.map(p=>P(b.x+p[0],b.y+p[1],b.z+p[2]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const poly=(q,b,f,ex='')=>`<polygon points="${pp(q,b)}" fill="${f}" stroke="#1b1b3a" stroke-width="2.5" stroke-linejoin="round" ${ex}/>`;
+  const ln=(p,q,b)=>{const A=P(b.x+p[0],b.y+p[1],b.z+p[2]),B=P(b.x+q[0],b.y+q[1],b.z+q[2]);return `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}"/>`};
+  const faces=(b,col,ex)=>{const{a,b:w,c}=b;return poly([[0,0,c],[a,0,c],[a,w,c],[0,w,c]],b,col[0],ex)+poly([[a,0,0],[a,w,0],[a,w,c],[a,0,c]],b,col[1],ex)+poly([[0,w,0],[a,w,0],[a,w,c],[0,w,c]],b,col[2],ex)};
+  let g='';const st=o.step;
+  for(const b of list){
+    if(o.glass){g+=poly([[0,0,0],[b.a,0,0],[b.a,b.b,0],[0,b.b,0]],b,'#cdeef8');
+      if(o.water>0)g+=faces({...b,c:o.water},['#5cc8e8','#2aa3cc','#118ab2'],'stroke-width="1.5"');
+      g+=faces(b,['#ffffff30','#ffffff20','#ffffff14'],'stroke-width="3"');continue}
+    g+=faces(b,o.cols||['#ffc94a','#ff8c42','#ef476f'],'');
+    if(st){let L='';const n=v=>Math.round(v/st),{a,b:w,c}=b;
+      for(let i=1;i<n(a);i++)L+=ln([i*st,0,c],[i*st,w,c],b)+ln([i*st,w,0],[i*st,w,c],b);
+      for(let j=1;j<n(w);j++)L+=ln([0,j*st,c],[a,j*st,c],b)+ln([a,j*st,0],[a,j*st,c],b);
+      for(let k=1;k<n(c);k++)L+=ln([a,0,k*st],[a,w,k*st],b)+ln([0,w,k*st],[a,w,k*st],b);
+      g+=`<g stroke="#1b1b3a" stroke-opacity=".45" stroke-width="1.4">${L}</g>`}
+  }
+  if(o.lab){const b=list[0],t=(p,s,dx,dy,an)=>`<text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]+dy).toFixed(1)}" text-anchor="${an}">${s}</text>`;
+    g+=`<g class="lb">${t(P(b.a/2,b.b,0),o.lab[0],-12,34,'end')+t(P(b.a,b.b/2,0),o.lab[1],12,34,'start')+t(P(0,b.b,b.c/2),o.lab[2],-14,6,'end')}</g>`}
+  return `<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${W.toFixed(0)} ${H.toFixed(0)}" role="img" aria-label="рисунок"><style>.lb{font:700 ${Math.max(20,W/16).toFixed(0)}px Rubik,sans-serif;fill:currentColor}</style>${g}</svg>`;
+}
+
+// ---------- числа ----------
+const FR={.25:'¼',.5:'½',.75:'¾'};
+const F=v=>{const w=Math.floor(v+1e-9),r=Math.round((v-w)*100)/100;if(FR[r])return(w||'')+FR[r];return String(Math.round(v*1000)/1000).replace('.',',')};
+const D=v=>(Math.round(v*1000)/1000).toLocaleString('ru-RU');
+const show=v=>{const a=F(v),b=D(v);return a===b?a:a+' (= '+b+')'};
+function num(s){s=String(s).toLowerCase().replace(/½/g,' 1/2').replace(/¼/g,' 1/4').replace(/¾/g,' 3/4').split(/[a-zа-яё]/)[0].trim().replace(/(\d)\s+(?=\d{3}(\D|$))/g,'$1').replace(/,/g,'.').replace(/\s+/g,' ');let m;
+  if(m=s.match(/^(\d+) (\d+)\/(\d+)$/))return +m[1]+m[2]/m[3];
+  if(m=s.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/))return m[1]/m[2];
+  return /^\d+(\.\d+)?$/.test(s)?+s:NaN}
+const eq=(x,y)=>Math.abs(x-y)<1e-6*Math.max(1,Math.abs(y));
+const frac=()=>S.mode==='frac';
+function dims(k){if(!frac())return Array.from({length:k},()=>2+R(7));
+  const d=Array.from({length:k},()=>pick([.5,1,1.5,2,2.5,3,4,5,6]));if(d.every(v=>v%1===0))d[R(k)]+=.5;return d}
+const DF=v=>R(2)&&v%1?D(v):F(v);// дроби то обыкновенные, то десятичные
+
+// ---------- генераторы задач ----------
+const G={
+ cub(){const[a,b,c]=dims(3),u=pick(['см','дм','м']);return{text:`Найдите объём прямоугольного параллелепипеда: длина ${DF(a)} ${u}, ширина ${DF(b)} ${u}, высота ${DF(c)} ${u}.`,ans:a*b*c,unit:u+'³',hint:`V = a · b · c = ${F(a)} · ${F(b)} · ${F(c)}`,pic:boxes([{a,b,c}],{lab:[F(a),F(b),F(c)]})}},
+ cube(){const a=frac()?pick([.5,1.5,2.5,1.2,0.3]):2+R(8),u=pick(['см','дм','м']);return{text:`Ребро куба ${DF(a)} ${u}. Найдите объём куба.`,ans:a*a*a,unit:u+'³',hint:`V = a · a · a = ${F(a)} · ${F(a)} · ${F(a)}`,pic:boxes([{a:1,b:1,c:1}],{cols:['#e8f7ff','#a9def5','#6fc3e8'],lab:[F(a),F(a),F(a)]})}},
+ miss(){const[a,b,c]=dims(3),V=a*b*c;return{text:`Объём коробки ${D(V)} дм³. Длина ${DF(a)} дм, ширина ${DF(b)} дм. Найдите высоту.`,ans:c,unit:'дм',hint:`Высота = V : (a · b) = ${D(V)} : ${D(a*b)}`,pic:boxes([{a,b,c}],{lab:[F(a),F(b),'?']})}},
+ lit(){const[a,b,c]=dims(3);return{text:`Аквариум: ${DF(a)} дм × ${DF(b)} дм × ${DF(c)} дм. Сколько литров воды он вмещает? (1 дм³ = 1 л)`,ans:a*b*c,unit:'л',hint:`${F(a)} · ${F(b)} · ${F(c)} дм³ = столько же литров`,pic:boxes([{a,b,c}],{glass:1,water:c*.8,lab:[F(a),F(b),F(c)]})}},
+ units(){const q=pick(frac()?[['1 дм³ = ? см³',1000],['1 м³ = ? дм³',1000],['3500 см³ = ? дм³',3.5],['2½ л = ? дм³',2.5],['750 дм³ = ? м³',.75],['1,5 м³ = ? дм³',1500]]:[['1 дм³ = ? см³',1000],['1 м³ = ? дм³',1000],['4 л = ? дм³',4],['5000 см³ = ? дм³',5],['3 м³ = ? дм³',3000],['2 дм³ = ? см³',2000]]);
+   return{text:'Переведите единицы объёма: '+q[0],ans:q[1],unit:'',hint:'1 дм = 10 см, значит 1 дм³ = 10 · 10 · 10 = 1000 см³. 1 л = 1 дм³.',pic:boxes([{a:1,b:1,c:1}],{step:.1,cols:['#e8f7ff','#a9def5','#6fc3e8'],lab:['1 дм','1 дм','1 дм']})}},
+ small(){const n=[2+R(4),1+R(3),1+R(3)];if(frac()){const[a,b,c]=n.map(v=>v/2);return{text:`Контейнер ${DF(a)} м × ${DF(b)} м × ${DF(c)} м. Сколько посылок-кубиков с ребром ½ м в него поместится?`,ans:n[0]*n[1]*n[2],unit:'шт.',hint:`Вдоль рёбер: ${n.join(', ')} посылок. Или раздели объём на ⅛ м³.`,pic:boxes([{a,b,c}],{step:.5,cols:['#c8a26b','#a7804a','#8a6535'],lab:[F(a),F(b),F(c)]})}}
+   const[a,b,c]=n.map(v=>v*2);return{text:`Коробка ${a} см × ${b} см × ${c} см. Сколько кубиков с ребром 2 см в неё поместится?`,ans:n[0]*n[1]*n[2],unit:'шт.',hint:`Вдоль рёбер: ${n.join(', ')} кубиков.`,pic:boxes([{a:n[0],b:n[1],c:n[2]}],{step:1,cols:['#c8a26b','#a7804a','#8a6535'],lab:[a,b,c]})}},
+ cells(){const n=[2+R(5),2+R(3),2+R(4)],st=frac()?.5:1,[a,b,c]=n.map(v=>v*st);return{text:`Сосчитайте клетки вдоль рёбер и найдите объём бруска (в см³).`,note:`1 клетка = ${frac()?'½':'1'} см`,ans:a*b*c,unit:'см³',hint:`Клеток: ${n.join(', ')} → размеры ${F(a)}, ${F(b)}, ${F(c)} см.`,pic:boxes([{a,b,c}],{step:st,cols:['#b8f2e6','#5ed1b8','#2a9d8f']})}},
+ sklad(){const a1=2+R(3),a2=1+R(3),b=2+R(3),c1=3+R(3),c2=1+R(c1-1),st=frac()?.5:1,k=st**3;
+   return{text:frac()?`Склад сложен плотно из ящиков-кубиков с ребром ½ м. Найдите объём склада (в м³).`:`Склад сложен плотно из кубиков с ребром 1 м. Сколько кубиков в складе (это и есть объём в м³)?`,note:frac()?'1 клетка = ½ м':'1 клетка = 1 м',
+   ans:(a1*c1+a2*c2)*b*k,unit:'м³',hint:`Разбейте на две части: ${a1}·${b}·${c1} и ${a2}·${b}·${c2} кубиков${frac()?', каждый кубик ⅛ м³':''}.`,
+   pic:boxes([{a:a1*st,b:b*st,c:c1*st},{x:a1*st,a:a2*st,b:b*st,c:c2*st}],{step:st,cols:['#d8f5a2','#a0d468','#6a9f3a']})}}
+};
+const RL=(a,b,c,cols,lab,o={})=>boxes([{a,b,c}],{cols,lab,...o});
+const REAL=[
+ ()=>{const a=frac()?pick([7.5,8,9.5]):pick([8,9,10]),b=frac()?pick([5.5,6.5]):pick([6,7]),c=3;return{text:`Наш класс: длина ${DF(a)} м, ширина ${DF(b)} м, высота потолка ${c} м. Сколько кубометров воздуха в классе?`,ans:a*b*c,unit:'м³',hint:`V = ${F(a)} · ${F(b)} · ${c}`,pic:RL(a,b,c,['#fff1d6','#e9c89b','#d4a373'],[F(a)+' м',F(b)+' м',c+' м']),note:'Классная комната'}},
+ ()=>{const a=pick([20,30]),b=pick([10,20]),h=frac()?pick([1.5,2.5]):pick([2,3]),V=a*b*h;return{text:`Во дворе делают песочницу ${a} дм × ${b} дм. Песок насыпают слоем ${DF(h)} дм. Сколько вёдер по 10 л песка понадобится? (1 дм³ = 1 л)`,ans:V/10,unit:'вёдер',hint:`V = ${a} · ${b} · ${F(h)} = ${D(V)} л, потом ${D(V)} : 10`,pic:RL(a/10,b/10,h/4,['#ffe29a','#f2c46b','#d9a441'],[a+' дм',b+' дм',F(h)+' дм']),note:'Песочница'}},
+ ()=>{const[a,b,c]=pick(frac()?[[3,2,.5],[2.5,2,1],[4,1.5,.5]]:[[4,2,1],[3,2,1],[5,2,1]]),bod=a*b*c,k=2+R(5),N=bod*k;return{text:`После ремонта школы нужно вывезти ${D(N)} м³ мусора. Кузов грузовика ${DF(a)} м × ${DF(b)} м × ${DF(c)} м. Сколько рейсов сделает грузовик?`,ans:k,unit:'рейсов',hint:`Кузов: ${F(a)} · ${F(b)} · ${F(c)} = ${D(bod)} м³. Потом ${D(N)} : ${D(bod)}`,pic:RL(a,b,c,['#a8dadc','#6c9fb0','#457b9d'],[F(a)+' м',F(b)+' м',F(c)+' м']),note:'Кузов грузовика'}},
+ ()=>{const e=frac()?1.5:2,n=pick([6,8,12]);return{text:`В формочке для льда ${n} ячеек-кубиков с ребром ${DF(e)} см. Сколько см³ воды нужно налить, чтобы заполнить все ячейки?`,ans:n*e**3,unit:'см³',hint:`Одна ячейка: ${F(e)} · ${F(e)} · ${F(e)} = ${D(e**3)} см³, потом умножьте на ${n}`,pic:boxes(Array.from({length:6},(_,i)=>({x:(i%3)*1.4,y:Math.floor(i/3)*1.4,a:1,b:1,c:1})),{cols:['#e8f7ff','#a9def5','#6fc3e8']}),note:'Формочка для льда'}},
+ ()=>{const[a,b,c]=pick(frac()?[[6,4.5,10],[5,4.5,12],[7.5,4,10]]:[[6,4,10],[5,4,12],[7,5,10]]);return{text:`Пакет сока имеет размеры ${DF(a)} см × ${DF(b)} см × ${c} см. Сколько миллилитров сока в полном пакете? (1 см³ = 1 мл)`,ans:a*b*c,unit:'мл',hint:`${F(a)} · ${F(b)} · ${c}`,pic:RL(a,b,c,['#ffe066','#ff9f1c','#2ec4b6'],[F(a)+' см',F(b)+' см',c+' см']),note:'Пакет сока'}},
+ ()=>{const[a,b,c]=pick(frac()?[[1.5,1,1],[2,1,.5],[2.5,1,1]]:[[2,1,1],[2,2,1],[3,1,1]]);return{text:`На крыше дома стоит бак для воды ${DF(a)} м × ${DF(b)} м × ${DF(c)} м. Сколько литров воды в него помещается? (1 м³ = 1000 л)`,ans:a*b*c*1000,unit:'л',hint:`${F(a)} · ${F(b)} · ${F(c)} = ${D(a*b*c)} м³, умножьте на 1000`,pic:RL(a,b,c,['#cfd8dc','#90a4ae','#607d8b'],[F(a)+' м',F(b)+' м',F(c)+' м']),note:'Бак для воды'}},
+ ()=>{const[a,b,c]=pick(frac()?[[25,12,6.5],[25,12,8.5]]:[[20,10,5],[24,12,6]]);return{text:`Кирпич имеет размеры ${a} см × ${b} см × ${DF(c)} см. Какой объём у 10 таких кирпичей (в см³)?`,ans:a*b*c*10,unit:'см³',hint:`Один кирпич: ${a} · ${b} · ${F(c)} = ${D(a*b*c)} см³, потом · 10`,pic:RL(a/5,b/5,c/5,['#e07a5f','#c4553b','#a63d24'],[a+' см',b+' см',F(c)+' см']),note:'Кирпич'}},
+ ()=>{const[a,b,c,v]=pick(frac()?[[5,3,2.5,7.5],[4,2.5,3,6]]:[[6,3,4,8],[5,4,3,10],[6,4,5,12]]),V=a*b*c;return{text:`Аквариум ${DF(a)} дм × ${DF(b)} дм × ${DF(c)} дм наполняют ведром на ${DF(v)} л. Сколько вёдер воды понадобится?`,ans:V/v,unit:'вёдер',hint:`Аквариум: ${D(V)} л. Потом ${D(V)} : ${D(v)}`,pic:boxes([{a,b,c}],{glass:1,water:c*.6,lab:[F(a)+' дм',F(b)+' дм',F(c)+' дм']}),note:'Аквариум'}},
+ ()=>{const[a,b,c]=pick(frac()?[[30,20,12],[35,20,12]]:[[30,20,10],[40,20,10]]);return{text:`Коробка от обуви: ${a} см × ${b} см × ${c} см. Найдите её объём в кубических дециметрах. (1 дм³ = 1000 см³)`,ans:a*b*c/1000,unit:'дм³',hint:`${a} · ${b} · ${c} = ${D(a*b*c)} см³, разделите на 1000`,pic:RL(a/10,b/10,c/10,['#f4f1de','#e0d4b0','#c9b98a'],[a+' см',b+' см',c+' см']),note:'Коробка от обуви'}},
+ ()=>{const[a,b,c]=pick(frac()?[[6,4,1.5],[5,3,1.5]]:[[6,4,2],[5,4,2]]);return{text:`Хауз (пруд) у чайханы: длина ${a} м, ширина ${b} м, глубина ${DF(c)} м. Сколько тонн воды в нём? (1 м³ воды весит 1 т)`,ans:a*b*c,unit:'т',hint:`${a} · ${b} · ${F(c)} м³ = столько же тонн`,pic:boxes([{a,b,c}],{glass:1,water:c,lab:[a+' м',b+' м',F(c)+' м']}),note:'Хауз'}},
+ ()=>{const L=pick([10,20,30]),[w,d]=frac()?[.5,1.5]:[1,2];return{text:`Для водопровода роют траншею длиной ${L} м, шириной ${DF(w)} м и глубиной ${DF(d)} м. Сколько кубометров земли выкопают?`,ans:L*w*d,unit:'м³',hint:`${L} · ${F(w)} · ${F(d)}`,pic:RL(L/5,w,d,['#a98467','#8c6a4f','#6c4f3a'],[L+' м',F(w)+' м',F(d)+' м']),note:'Траншея'}},
+ ()=>{const[a,b,c]=frac()?[4,3,.5]:[4,3,1],V=a*b*c;return{text:`Под сарай заливают фундамент ${a} м × ${b} м × ${DF(c)} м. 1 м³ бетона стоит 500 000 сум. Сколько стоит весь бетон (в сумах)?`,ans:V*500000,unit:'сум',hint:`Объём: ${a} · ${b} · ${F(c)} = ${D(V)} м³, умножьте на 500 000`,pic:RL(a,b,c,['#d6d6d6','#b0b0b0','#8a8a8a'],[a+' м',b+' м',F(c)+' м']),note:'Фундамент'}},
+ ()=>{const p=pick([[[20,6,30],[25,5,25]],[[20,5,30],[25,6,20]],[[18,6,25],[20,5,30]]]),va=p[0].reduce((x,y)=>x*y),vb=p[1].reduce((x,y)=>x*y);return{text:`В магазине две коробки хлопьев. Коробка A: ${p[0].join(' × ')} см, коробка B: ${p[1].join(' × ')} см. В какой коробке больше места для хлопьев?`,opts:['Коробка A','Коробка B','Одинаково'],ans:va>vb?0:va<vb?1:2,unit:'',hint:`A: ${D(va)} см³, B: ${D(vb)} см³`,pic:boxes([{a:p[0][0]/5,b:p[0][1]/5,c:p[0][2]/5},{x:p[0][0]/5+1.5,a:p[1][0]/5,b:p[1][1]/5,c:p[1][2]/5}],{cols:['#ffd166','#ef476f','#118ab2']}),note:'Слева A, справа B'}},
+ ()=>{const[a,b,c]=frac()?[4.5,5,6]:[4,5,6];return{text:`Морозильная камера холодильника: ${DF(a)} дм × ${b} дм × ${c} дм. Какой её объём в литрах?`,ans:a*b*c,unit:'л',hint:`${F(a)} · ${b} · ${c} дм³ = столько же литров`,pic:RL(a,b,c,['#f1faee','#d8e2dc','#a8b5b0'],[F(a)+' дм',b+' дм',c+' дм']),note:'Морозилка'}}
+];
+const MEAS=[['учебник математики','см',150,1500],['свой пенал','см',100,1500],['ластик','см',2,40],['коробку мела, скрепок или спичек','см',10,700],['одну тетрадь — измерьте толщину стопки из 10 тетрадей и разделите на 10','см',30,400],['свой портфель (примерно, как прямоугольный параллелепипед)','см',3000,40000],['ящик учительского стола или полку шкафа','см',2000,80000],['кубик Рубика или любой кубик в классе','см',1,250],['класс — шагами: 1 шаг ≈ ½ м, высоту потолка возьмите 3 м','м',50,450],['дверь класса (толщину измерьте у края)','см',30000,200000]];
+const NORMAL=['cub','cub','cube','miss','lit','units','small','cells'],QUICK=['cube','units','cub'];
+const DUEL=['cub','miss','lit','small','cube','real','real'];
+G.real=()=>{let q;do q=pick(REAL)();while(q.opts);return q};
+
+// ---------- поле ----------
+function pos(i){const r=Math.floor(i/6),c=r%2?5-i%6:i%6;return[c*112+56+8,(4-r)*112+56+8]}
+function drawBoard(){
+  let path='M'+CELLS.map((_,i)=>pos(i).join(' ')).join(' L');
+  let g=`<path d="${path}" fill="none" stroke="#1b1b3a" stroke-opacity=".25" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+  CELLS.forEach((t,i)=>{const[x,y]=pos(i),[nm,col]=T[t],dark=t==='S'||t==='F';
+    g+=`<g transform="translate(${x-50},${y-50})"><rect width="100" height="100" rx="18" fill="${col}" stroke="#1b1b3a" stroke-width="3"/>
+    <text x="10" y="22" font-size="15" font-weight="700" fill="${dark?'#fff':'#1b1b3a'}" opacity=".7">${i}</text>
+    <text x="50" y="${dark?58:48}" text-anchor="middle" font-size="${nm.length>8?14:16}" font-weight="700" fill="${dark?'#ffd23f':'#1b1b3a'}">${nm}</text></g>`});
+  S.teams.forEach((t,k)=>{const[x,y]=pos(t.pos),dx=-33+k*22,dy=27,s=10;
+    const X=x+dx,Y=y+dy;g+=`<g class="pc"><polygon points="${X},${Y-s} ${X+s*C},${Y-s/2} ${X},${Y} ${X-s*C},${Y-s/2}" fill="#fff" stroke="#1b1b3a" stroke-width="2"/>
+    <polygon points="${X+s*C},${Y-s/2} ${X+s*C},${Y+s/2} ${X},${Y+s} ${X},${Y}" fill="${t.col}" stroke="#1b1b3a" stroke-width="2"/>
+    <polygon points="${X-s*C},${Y-s/2} ${X},${Y} ${X},${Y+s} ${X-s*C},${Y+s/2}" fill="${t.col}" stroke="#1b1b3a" stroke-width="2" style="filter:brightness(.8)"/></g>`});
+  $('#board').innerHTML=`<svg viewBox="0 0 688 576" font-family="Rubik,sans-serif">${g}</svg>`;
+}
+function drawPanel(){
+  const t=S.teams[S.cur];$('#tname').textContent=t?t.name:'—';$('#tname').style.color=t?t.col:'';
+  $('#roll').disabled=S.busy||S.over;
+  $('#teams').innerHTML=S.teams.map((t,i)=>`<div class="tm ${i===S.cur?'cur':''}"><i class="sw" style="background:${t.col}"></i><b></b><span>клетка ${t.pos}</span><span>◆ ${t.cr}</span></div>`).join('');
+  $('#teams').querySelectorAll('b').forEach((b,i)=>b.textContent=S.teams[i].name);
+}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const setDie=n=>$('#die').innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('');
+const log=s=>$('#log').textContent=s;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function move(t,n){const d=Math.sign(n);for(let i=0;i<Math.abs(n);i++){const p=t.pos+d;if(p<0||p>29)break;t.pos=p;drawBoard();drawPanel();await wait(260)}}
+
+async function roll(){if(S.busy||S.over)return;S.busy=true;drawPanel();const t=S.teams[S.cur];
+  $('#die').classList.add('spin');for(let i=0;i<9;i++){setDie(1+R(6));await wait(70)}$('#die').classList.remove('spin');
+  const n=1+R(6);setDie(n);log(`${t.name}: выпало ${n}.`);await move(t,n);
+  if(t.pos>=29)return win();land(t)}
+async function land(t){const c=CELLS[t.pos];
+  if(c==='p'){log(`${t.name}: портал! Вперёд на 3.`);await wait(500);await move(t,3);if(t.pos>=29)return win();return endTurn()}
+  if(c==='c'){t.cr++;log(`${t.name}: нашли кристалл! +1 ◆`);return endTurn()}
+  if(c==='z')return quest(t,'z',G[pick(NORMAL)]());
+  if(c==='r')return quest(t,'r',pick(REAL)());
+  if(c==='m')return measure(t);
+  if(c==='t')return quest(t,'t',G[pick(QUICK)]());
+  if(c==='k')return quest(t,'k',G.sklad());
+  if(c==='s')return build(t);
+  if(c==='a')return aqua(t);
+  if(c==='d')return duel(t);
+  endTurn()}
+function endTurn(){S.cur=(S.cur+1)%S.teams.length;S.busy=false;drawBoard();drawPanel();$('#roll').focus()}
+async function result(t,c,ok){
+  const prac='skam'.includes(c);
+  if(ok){t.cr+=prac?2:(c==='t'?0:1);log(`${t.name}: верно! ${c==='t'?'Туман рассеялся.':'+'+(prac?2:1)+' ◆'}`)}
+  else{const b=c==='t'?3:2;log(`${t.name}: ошибка, назад на ${b}.`);await move(t,-b)}
+  endTurn()}
+
+// ---------- карточка задания ----------
+let timer=null;
+function modal(t,c,pic,note,body,mount){
+  const[nm,col,desc]=T[c];clearInterval(timer);
+  $('#mc').innerHTML=`<div class="pic" id="mpic">${pic||''}${note?`<span class="note">${note}</span>`:''}</div><div class="side">
+   <div class="row"><span class="tag" style="background:${col}">${nm}</span><b style="color:${t?t.col:'inherit'}">${t?t.name:'Все команды'}</b></div>
+   <p class="hint">${desc}</p>${S.time?'<div class="timer"><i id="tb" style="width:100%"></i></div><b id="tl"></b>':''}
+   ${body}<p class="fb" id="fb" aria-live="polite"></p><p class="hint" id="ht"></p><div class="row" id="act"></div></div>`;
+  $('#ov').hidden=false;const total=S.time&&Math.max(S.time,mount.time||0);let left=total,done=false;
+  const finish=(ok,msg,hint)=>{if(done)return;done=true;clearInterval(timer);
+    $('#fb').className='fb '+(ok?'ok':'no');$('#fb').textContent=msg;$('#ht').textContent=hint||'';
+    $('#act').innerHTML=`${!ok&&c!=='d'?'<button class="btn ghost" id="ovr">Учитель: засчитать</button>':''}<button class="btn" id="nx">Дальше</button>`;
+    const close=v=>{$('#ov').hidden=true;mount.after?mount.after(v):result(t,c,v)};
+    $('#nx').onclick=()=>close(ok);if($('#ovr'))$('#ovr').onclick=()=>close(true);$('#nx').focus()};
+  if(S.time){const tick=()=>{$('#tb').style.width=left/total*100+'%';$('#tl').textContent=left+' сек';if(left--<=0)mount.timeout?mount.timeout(finish):finish(false,'Время вышло!',mount.reveal?mount.reveal():'')};tick();timer=setInterval(tick,1000)}
+  mount.run(finish)}
+function quest(t,c,q){
+  if(q.opts)return modal(t,c,q.pic,q.note,`<p class="qt">${q.text}</p><div class="row">${q.opts.map((o,i)=>`<button class="btn ghost" data-o="${i}">${o}</button>`).join('')}</div>`,
+   {reveal:()=>`Правильно: ${q.opts[q.ans]}. ${q.hint}`,run(fin){$('#mc').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>+b.dataset.o===q.ans?fin(true,'Верно! '+q.opts[q.ans],q.hint):fin(false,'Неверно. Правильно: '+q.opts[q.ans],q.hint))}});
+  modal(t,c,q.pic,q.note,`<p class="qt">${q.text}</p><form class="row" id="f"><input type="text" id="ans" inputmode="decimal" autocomplete="off" aria-label="ответ" style="width:9em"><button class="btn">Ответить</button></form>`,
+  {reveal:()=>`Правильный ответ: ${show(q.ans)} ${q.unit}. ${q.hint}`,run(fin){$('#ans').focus();
+    $('#f').onsubmit=e=>{e.preventDefault();const v=num($('#ans').value);if(isNaN(v)){$('#fb').className='fb no';$('#fb').textContent='Введите число: 12, 2,5 или 5/2';return}
+      eq(v,q.ans)?fin(true,`Верно! ${show(q.ans)} ${q.unit}`):fin(false,`Неверно. Правильный ответ: ${show(q.ans)} ${q.unit}`,q.hint)}}})}
+const sl=(id,lab,min,max,st,v)=>`<label class="sl"><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><output id="${id}o"></output></label>`;
+function build(t){
+  const st=frac()?.5:1,a=frac()?pick([1.5,2.5,3,4]):2+R(4),b=frac()?pick([1,1.5,2,3]):2+R(4),c=1+R(3),V=a*b*c,u=frac()?'м':'';
+  modal(t,'s','',frac()?'1 клетка = ½ м':'1 клетка = 1 кубик',`<p class="qt">Постройте склад объёмом <b>${show(V)} ${frac()?'м³':'кубиков'}</b> и высотой <b>${c} ${u||'кубика'}</b>.</p>
+   ${sl('ba','Длина',st,6,st,st*2)}${sl('bb','Ширина',st,6,st,st*2)}${sl('bc','Высота',st,6,st,st)}<p class="vol" id="bv"></p><div class="row"><button class="btn" id="chk">Готово!</button></div>`,
+  {run(fin){const g=()=>['ba','bb','bc'].map(k=>+$('#'+k).value),up=()=>{const[x,y,z]=g();['ba','bb','bc'].forEach((k,i)=>$('#'+k+'o').textContent=F([x,y,z][i])+(u?' '+u:''));
+     $('#bv').textContent=`V = ${F(x)} · ${F(y)} · ${F(z)} = ${show(x*y*z)}`;$('#mpic').firstElementChild?.remove();$('#mpic').insertAdjacentHTML('afterbegin',boxes([{a:x,b:y,c:z}],{step:st,lab:[F(x),F(y),F(z)]}))};
+    ['ba','bb','bc'].forEach(k=>$('#'+k).oninput=up);$('#mpic').insertAdjacentHTML('afterbegin','<svg></svg>');up();
+    $('#chk').onclick=()=>{const[x,y,z]=g(),v=x*y*z;eq(v,V)&&z===c?fin(true,'Склад построен!'):fin(false,eq(v,V)?'Объём верный, но высота не та.':`Объём ${show(v)}, а нужен ${show(V)}.`,`Например: ${F(a)} · ${F(b)} · ${c} = ${show(V)}`)}},
+   reveal:()=>`Например: ${F(a)} · ${F(b)} · ${c} = ${show(V)}`})}
+function aqua(t){
+  const a=2+R(4),b=2+R(3),h=frac()?pick([1,1.5,2,2.5,3]):1+R(3),H=Math.ceil(h)+1,L=a*b*h;
+  const pic=w=>boxes([{a,b,c:H}],{glass:1,water:w,lab:[a+' дм',b+' дм',H+' дм']});
+  modal(t,'a',pic(0),'',`<p class="qt">В пустой аквариум ${a} дм × ${b} дм налили <b>${show(L)} л</b>. Поставьте уровень воды на нужную высоту.</p>${sl('h','Уровень',0,H,.5,0)}<p class="vol" id="hv"></p><div class="row"><button class="btn" id="chk">Налить!</button></div>`,
+  {run(fin){const up=()=>{const w=+$('#h').value;$('#ho').textContent=F(w)+' дм';$('#hv').textContent=`${a} · ${b} · ${F(w)} = ${show(a*b*w)} л`;$('#mpic').innerHTML=pic(w)};$('#h').oninput=up;up();
+    $('#chk').onclick=()=>{const w=+$('#h').value;eq(w,h)?fin(true,`Точно! ${show(L)} : ${a*b} = ${F(h)} дм`):fin(false,w>h?'Слишком много воды!':'Воды не хватает!',`Высота = ${show(L)} : (${a} · ${b}) = ${F(h)} дм`)}},
+   reveal:()=>`Высота = ${show(L)} : (${a} · ${b}) = ${F(h)} дм`})}
+function measure(t){const[o,u,lo,hi]=pick(MEAS),pic=boxes([{a:3,b:2,c:1}],{cols:['#c7f9e5','#4fd1a5','#2a9d7f'],lab:['длина','ширина','высота']});
+  const inp=(id,ph)=>`<input type="text" id="${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" aria-label="${ph}" style="width:7.5em">`;
+  modal(t,'m',pic,'Измеряйте с точностью до ½ '+u,`<p class="qt">Возьмите линейку или рулетку и измерьте <b>${o}</b>.</p>
+   <p class="hint"><b>1.</b> Сначала оцените объём на глаз, не измеряя (в ${u}³):</p><div class="row">${inp('mg','на глаз')}</div>
+   <p class="hint"><b>2.</b> Измерьте и запишите размеры (в ${u}):</p><div class="row">${inp('ma','длина')}${inp('mb','ширина')}${inp('mh','высота')}</div>
+   <p class="hint"><b>3.</b> Вычислите объём (в ${u}³):</p><form class="row" id="mf">${inp('mv','объём')}<button class="btn">Проверить</button></form>`,
+  {time:180,reveal:()=>'Учитель может засчитать, если команда успела измерить и посчитать.',run(fin){$('#mg').focus();
+    $('#mf').onsubmit=e=>{e.preventDefault();const[a,b,h,v,g]=['ma','mb','mh','mv','mg'].map(k=>num($('#'+k).value));
+      if([a,b,h,v].some(isNaN)){$('#fb').className='fb no';$('#fb').textContent='Заполните размеры и объём числами.';return}
+      const V=a*b*h;$('#mpic').innerHTML=boxes([{a:3,b:Math.min(6,3*b/a),c:Math.min(6,Math.max(.3,3*h/a))}],{cols:['#c7f9e5','#4fd1a5','#2a9d7f'],lab:[F(a)+' '+u,F(b)+' '+u,F(h)+' '+u]});
+      if(Math.abs(v-V)>V*.005+1e-9)return fin(false,`Ошибка в вычислении: ${F(a)} · ${F(b)} · ${F(h)} = ${show(V)} ${u}³`,'Измерения засчитаны, а умножение — нет.');
+      if(V<lo||V>hi)return fin(false,`Вычислено верно, но такой объём для этого предмета странный (${show(V)} ${u}³). Перемерьте или спросите учителя.`,'Учитель может засчитать, если всё измерено правильно.');
+      let msg=`Отлично! ${F(a)} · ${F(b)} · ${F(h)} = ${show(V)} ${u}³.`;
+      if(!isNaN(g)&&Math.abs(g-V)<=V*.25){t.cr++;msg+=' Оценка на глаз почти точная: бонус +1 ◆'}else if(!isNaN(g))msg+=` Оценка на глаз была ${D(g)} — ${g>V?'больше':'меньше'} настоящего.`;
+      fin(true,msg)}}})}
+function duel(t){const q=G[pick(DUEL)]();
+  modal(null,'d',q.pic,q.note,`<p class="qt">${q.text}</p><p class="hint">Решают все команды на листочках. Капитан поднимает руку — учитель проверяет.</p><div class="row"><button class="btn ghost" id="rv">Показать ответ</button></div>`,
+  {run(fin){$('#rv').onclick=()=>{clearInterval(timer);$('#fb').className='fb ok';$('#fb').textContent=`Ответ: ${show(q.ans)} ${q.unit}`;$('#ht').textContent=q.hint;
+     $('#act').innerHTML='<b style="width:100%">Кто первым ответил верно?</b>'+S.teams.map((x,i)=>`<button class="btn" data-i="${i}" style="background:${x.col};box-shadow:none"></button>`).join('')+'<button class="btn ghost" data-i="-1">Никто</button>';
+     $('#act').querySelectorAll('[data-i]').forEach(b=>{const i=+b.dataset.i;if(i>=0)b.textContent=S.teams[i].name;b.onclick=async()=>{$('#ov').hidden=true;
+       if(i>=0){const w=S.teams[i];w.cr++;log(`Дуэль выиграли «${w.name}»: +2 клетки и +1 ◆`);await move(w,2);if(w.pos>=29)return win()}else log('В дуэли никто не победил.');endTurn()}})}},
+   timeout(){$('#rv').click()}})}
+function win(){S.over=true;S.busy=true;drawPanel();clearInterval(timer);
+  const r=[...S.teams].sort((a,b)=>b.pos-a.pos||b.cr-a.cr);
+  $('#mc').innerHTML=`<div class="wide"><p class="tag" style="background:#ffd23f">Фестиваль Кубов</p><h2 style="font-size:clamp(30px,5vw,50px);margin:12px 0;color:${r[0].col}"></h2>
+   <p class="qt">Первой до Кубограда добралась эта команда! Все размеры в городе восстановлены.</p>
+   <table class="rank">${r.map((x,i)=>`<tr><td>${i+1}</td><td style="color:${x.col};font-weight:700"></td><td>клетка ${x.pos}</td><td>◆ ${x.cr}</td></tr>`).join('')}</table>
+   <p class="hint" style="margin-top:14px">Главное: V = a · b · c (параллелепипед), V = a³ (куб), 1 дм³ = 1 л = 1000 см³.</p>
+   <div class="row" style="margin-top:16px"><button class="btn" id="ag">Новая игра</button></div></div>`;
+  $('#mc h2').textContent='Победа: «'+r[0].name+'»';$('#mc .rank').querySelectorAll('tr').forEach((tr,i)=>tr.children[1].textContent=r[i].name);
+  $('#ov').hidden=false;$('#ag').onclick=setup}
+
+// ---------- настройка ----------
+function setup(){clearInterval(timer);let n=Math.max(2,S.teams.length||3);
+  const names=TN.map((x,i)=>S.teams[i]?.name||x);
+  const draw=()=>{$('#mc').innerHTML=`<div class="wide setup"><h2 style="font-size:clamp(28px,4vw,42px)">Гонка в Кубоград</h2>
+   <p class="qt" style="margin:10px 0 18px">Туман Путаницы стёр все размеры в городе. Чья команда первой доберётся до Фестиваля Кубов, вычисляя объёмы по дороге?</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px">
+   <div><b>Сколько команд</b><div class="row seg" style="margin:8px 0 12px">${[2,3,4].map(k=>`<button data-n="${k}" aria-pressed="${k===n}">${k}</button>`).join('')}</div>
+     ${names.slice(0,n).map((x,i)=>`<label class="tn" style="margin-bottom:8px"><i style="width:28px;height:28px;border-radius:7px;border:2px solid #1b1b3a;background:${TC[i]}"></i><input type="text" data-t="${i}" aria-label="название команды ${i+1}"></label>`).join('')}</div>
+   <div><b>Числа в задачах</b><div class="row seg" style="margin:8px 0 16px"><button data-m="int" aria-pressed="${S.mode==='int'}">Только целые</button><button data-m="frac" aria-pressed="${S.mode==='frac'}">Целые и дроби</button></div>
+     <b>Время на задание</b><div class="row seg" style="margin-top:8px">${[[60,'1 мин'],[90,'1,5 мин'],[120,'2 мин'],[0,'без таймера']].map(([v,l])=>`<button data-tm="${v}" aria-pressed="${S.time===v}">${l}</button>`).join('')}</div></div></div>
+   <div class="row" style="margin-top:22px"><button class="btn" id="go" style="font-size:20px">Начать игру</button></div></div>`;
+   $('#mc').querySelectorAll('[data-t]').forEach(i=>{i.value=names[+i.dataset.t];i.oninput=()=>names[+i.dataset.t]=i.value});
+   $('#mc').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;draw()});
+   $('#mc').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;draw()});
+   $('#mc').querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{S.time=+b.dataset.tm;draw()});
+   $('#go').onclick=()=>{S.teams=names.slice(0,n).map((x,i)=>({name:x.trim()||TN[i],col:TC[i],pos:0,cr:0}));S.cur=0;S.over=false;S.busy=false;$('#ov').hidden=true;setDie(1);log('Бросайте кубик!');drawBoard();drawPanel();$('#roll').focus()}};
+  draw();$('#ov').hidden=false}
+
+$('#legend').innerHTML=Object.entries(T).filter(([k])=>T[k][2]).map(([k,v])=>`<li><i style="background:${v[1]}"></i><span><b>${v[0]}.</b> ${v[2]}</span></li>`).join('');
+$('#roll').onclick=roll;$('#newgame').onclick=setup;
+setDie(1);drawBoard();drawPanel();setup();
+}
+</script>
+</body>
+</html>

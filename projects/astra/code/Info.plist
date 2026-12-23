@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Астра</string>
+<key>CFBundleDisplayName</key><string>Астра</string>
+<key>CFBundleIdentifier</key><string>local.astra.companion</string>
+<key>CFBundleExecutable</key><string>Astra</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleDevelopmentRegion</key><string>ru</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Астра слушает только после нажатия кнопки микрофона.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Чтобы превращать вашу речь в текст.</string>
+<key>NSAppleEventsUsageDescription</key><string>Чтобы управлять музыкой и громкостью.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>

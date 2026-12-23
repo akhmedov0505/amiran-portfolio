@@ -1,0 +1,223 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Викторина про Самарканд</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Philosopher:wght@400;700&display=swap">
+<style>
+/* Одна колонка, плиточная палитра Регистана: лазурит, бирюза, золото */
+:root{--bg:#EEF3F2;--surface:#FFFFFF;--surface-2:#E2EBE9;--fg:#14213D;--muted:#506577;--line:#C5D4D0;--primary:#1F3F8F;--on-primary:#FFFFFF;--turq:#0E7F7D;--good:#17804A;--good-bg:#DCF1E3;--bad:#B3342B;--bad-bg:#F8E0DC;--warn:#946A10;
+--fd:'Philosopher',Georgia,serif;--fb:'Golos Text','Segoe UI',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1430;--surface:#13204A;--surface-2:#1A2B5E;--fg:#E9EFFA;--muted:#A3B3CE;--line:#2A3B72;--primary:#86A3FF;--on-primary:#0B1430;--turq:#45CCC6;--good:#52D08A;--good-bg:#123A2A;--bad:#FF8F84;--bad-bg:#47201F;--warn:#E6B552;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1430;--surface:#13204A;--surface-2:#1A2B5E;--fg:#E9EFFA;--muted:#A3B3CE;--line:#2A3B72;--primary:#86A3FF;--on-primary:#0B1430;--turq:#45CCC6;--good:#52D08A;--good-bg:#123A2A;--bad:#FF8F84;--bad-bg:#47201F;--warn:#E6B552;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.5 var(--fb);padding-inline:16px;padding-block:0 32px}
+.app{max-width:640px;margin-inline:auto}
+.band{display:block;width:100%;height:28px;color:var(--turq);opacity:.55;margin-block:12px 8px}
+.band polygon{fill:none;stroke:currentColor;stroke-width:1.2}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:3rem;font-weight:700}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);margin:0}
+.muted{color:var(--muted)}
+.screen{display:grid;gap:16px;min-width:0}
+.lead{margin:0;max-width:60ch}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.rules b{font-family:var(--fd);font-size:1.6rem;color:var(--primary);margin-right:4px}
+.btn{font:600 1rem var(--fb);min-height:48px;padding:12px 20px;border-radius:12px;border:0;cursor:pointer;background:var(--primary);color:var(--on-primary);width:100%}
+:focus-visible{outline:3px solid var(--turq);outline-offset:2px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.hud-s{text-align:right}
+.hud b{font-family:var(--fd);font-size:1.4rem}
+.timer{position:relative;width:60px;height:60px}
+.timer svg{width:60px;height:60px;display:block}
+.timer circle{fill:none;stroke-width:5}
+.track{stroke:var(--line)}
+.prog{stroke:var(--primary);stroke-linecap:round;transform:rotate(-90deg);transform-origin:30px 30px;transition:stroke-dashoffset .1s linear}
+.timer.warn .prog{stroke:var(--warn)}
+.timer.crit .prog{stroke:var(--bad)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font:700 1.25rem var(--fd);font-variant-numeric:tabular-nums}
+.progress{display:flex;gap:4px}
+.progress i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.progress i.ok{background:var(--good)}.progress i.bad{background:var(--bad)}.progress i.cur{background:var(--primary)}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:8px}
+.qtext{font-size:1.35rem}
+.answers{display:grid;gap:10px}
+.answer{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:54px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font:500 1rem var(--fb);cursor:pointer}
+.answer:disabled{color:var(--fg);cursor:default}
+@media (hover:hover){.answer:hover:not(:disabled){border-color:var(--primary)}}
+.letter{flex:none;width:30px;height:30px;border-radius:50%;background:var(--surface-2);color:var(--primary);display:grid;place-items:center;font:700 .95rem var(--fd)}
+.atext{flex:1;min-width:0}
+.tag{font-size:.75rem;font-weight:600}
+.is-correct{border-color:var(--good);background:var(--good-bg)}
+.is-correct .letter{background:var(--good);color:var(--on-primary)}
+.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
+.is-wrong .letter{background:var(--bad);color:var(--on-primary)}
+.is-dim{opacity:.55}
+.feedback{border-radius:16px;padding:16px;display:grid;gap:8px}
+.feedback.ok{background:var(--good-bg);border:1px solid var(--good)}
+.feedback.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+.feedback h3{font-size:1.3rem}
+.feedback.ok h3{color:var(--good)}.feedback.bad h3{color:var(--bad)}
+.feedback p{margin:0}
+.final{font:700 3rem/1 var(--fd);margin:0}
+.rank{font-size:1.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0}
+.stats div{min-width:0}.stats dt{font-size:.8rem;color:var(--muted)}.stats dd{margin:0;font:700 1.35rem var(--fd)}
+.review{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.review li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--good);color:var(--on-primary)}
+.mk.bad{background:var(--bad)}
+.review p{margin:0}.review .a{margin-top:2px}.review .you{font-size:.875rem;color:var(--muted)}
+@media (min-width:640px){.answers{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+<svg class="band" width="100%" height="28" aria-hidden="true" focusable="false"><defs><pattern id="st" width="28" height="28" patternUnits="userSpaceOnUse"><polygon points="5,5 23,5 23,23 5,23"/><polygon points="14,0.5 27.5,14 14,27.5 0.5,14"/></pattern></defs><rect width="100%" height="28" fill="url(#st)"/></svg>
+
+<section id="s-start" class="screen">
+  <p class="eyebrow">Викторина для 5 класса</p>
+  <h1>Самарканд</h1>
+  <p class="lead">Вопросы для 5 класса про Амира Темура, Улугбека, его обсерваторию и старый Самарканд.</p>
+  <ul class="rules"><li><b>15</b>вопросов</li><li><b>30</b>секунд на ответ</li></ul>
+  <p class="muted" style="margin:0">Чем быстрее верный ответ, тем больше очков: до 1000 за вопрос. Серия верных ответов даёт бонус.</p>
+  <button id="go" class="btn" type="button">Начать игру</button>
+  <p id="best" class="muted" style="margin:0"></p>
+</section>
+
+<section id="s-play" class="screen" hidden>
+  <div class="hud">
+    <div><span class="muted">Вопрос</span> <b id="qn">1</b><span class="muted"> из 15</span></div>
+    <div class="timer" id="timer" role="timer" aria-label="Осталось секунд"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="track" cx="30" cy="30" r="26"/><circle class="prog" id="ring" cx="30" cy="30" r="26"/></svg><span id="tnum">30</span></div>
+    <div class="hud-s"><span class="muted">Очки</span> <b id="score">0</b></div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <article class="qcard"><p class="eyebrow" id="era"></p><h2 class="qtext" id="qtext"></h2></article>
+  <div class="answers" id="answers"></div>
+  <div id="fb" class="feedback" hidden><h3 id="fb-t"></h3><p id="fb-a"></p><p id="fb-w"></p><button id="next" class="btn" type="button">Дальше</button></div>
+</section>
+
+<section id="s-end" class="screen" hidden>
+  <p class="eyebrow">Игра окончена</p>
+  <h2 id="rank" class="rank"></h2>
+  <p class="final"><span id="fscore">0</span> <span class="muted" style="font:400 1rem var(--fb)">очков</span></p>
+  <p id="rec" class="muted" style="margin:0"></p>
+  <dl class="stats"><div><dt>Верных ответов</dt><dd id="st-c"></dd></div><div><dt>Лучшая серия</dt><dd id="st-s"></dd></div><div><dt>Лучший результат</dt><dd id="st-b"></dd></div></dl>
+  <button id="again" class="btn" type="button">Сыграть ещё раз</button>
+  <h3>Вопросы и ответы</h3>
+  <ol id="review" class="review"></ol>
+</section>
+</div>
+
+<script>
+(function(){
+var TOTAL=30,N=15,KEY='samarkand-quiz-best',L=['А','Б','В','Г'],C=2*Math.PI*26;
+// Первый вариант в каждом вопросе верный; порядок перемешивается при старте игры.
+var Q=[
+{e:'Амир Темур',q:'Кто был великим правителем, сделавшим Самарканд столицей своего государства?',o:['Амир Темур','Александр Македонский','Чингисхан','Улугбек'],w:'Амир Темур (его ещё называют Тамерлан) сделал Самарканд столицей в 1370 году.'},
+{e:'Амир Темур',q:'В каком веке жил Амир Темур?',o:['В XIV–XV веках','В V–VI веках','В X–XI веках','В XIX–XX веках'],w:'Амир Темур жил с 1336 по 1405 год. Это больше шестисот лет назад.'},
+{e:'Амир Темур',q:'В каком городе родился Амир Темур?',o:['В Шахрисабзе','В Бухаре','В Ташкенте','В Хиве'],w:'Амир Темур родился в 1336 году в городе Шахрисабзе. Раньше он назывался Кеш.'},
+{e:'Амир Темур',q:'Что означает слово «амир» в имени Амир Темур?',o:['Правитель, предводитель','Торговец','Поэт','Строитель'],w:'Слово «амир» значит «правитель» или «предводитель».'},
+{e:'Амир Темур',q:'Какой девиз Амира Темура известен в Узбекистане?',o:['Сила в справедливости','Деньги правят миром','Побеждает самый хитрый','Всё на свете проходит'],w:'Девиз Амира Темура: «Сила — в справедливости».'},
+{e:'Амир Темур',q:'Как называется мавзолей Амира Темура в Самарканде?',o:['Гур-Эмир','Шахи-Зинда','Регистан','Ак-Сарай'],w:'Гур-Эмир значит «Гробница эмира». Здесь похоронен Амир Темур, а рядом его внук Улугбек.'},
+{e:'Амир Темур',q:'В какой день родился Амир Темур?',o:['9 апреля 1336 года','9 сентября 1336 года','1 января 1336 года','21 марта 1336 года'],w:'Амир Темур родился 9 апреля 1336 года. В Узбекистане этот день отмечают как день рождения великого правителя.'},
+{e:'Улугбек',q:'Кем Улугбек приходился Амиру Темуру?',o:['Внуком','Сыном','Братом','Дедом'],w:'Улугбек был внуком Амира Темура. Он тоже правил Самаркандом.'},
+{e:'Улугбек',q:'Чем прославился Улугбек, кроме того что был правителем?',o:['Был великим учёным-астрономом','Был знаменитым мореплавателем','Изобрёл порох','Строил пирамиды'],w:'Улугбек изучал небо и математику. Его называют одним из самых известных астрономов средневековья.'},
+{e:'Обсерватория',q:'Что построил Улугбек в Самарканде, чтобы наблюдать за звёздами?',o:['Обсерваторию','Маяк','Крепость','Мельницу'],w:'Обсерватория Улугбека была построена в 1420-х годах. Она считалась одной из лучших в мире.'},
+{e:'Обсерватория',q:'Смотрел ли Улугбек на звёзды в телескоп?',o:['Нет, телескопов тогда ещё не было','Да, у него был огромный телескоп','Да, но совсем маленький','Он смотрел только на Солнце'],w:'Телескоп изобрели почти через двести лет после Улугбека. Он наблюдал звёзды невооружённым глазом и точными приборами.'},
+{e:'Обсерватория',q:'Примерно сколько звёзд Улугбек описал в своём звёздном каталоге?',o:['Около 1000','Около 10','Около 100 000','Около 1 000 000'],w:'В каталоге Улугбека около тысячи звёзд. Он назывался «Зидж-и Гураган».'},
+{e:'Обсерватория',q:'Какой огромный прибор был в обсерватории Улугбека?',o:['Гигантский секстант','Большие часы с кукушкой','Паровой двигатель','Подзорная труба'],w:'Секстант Улугбека был огромным: его радиус около 40 метров. Им измеряли положение звёзд и Солнца.'},
+{e:'Регистан',q:'Как называется главная площадь Самарканда с тремя медресе?',o:['Регистан','Красная площадь','Чорсу','Площадь Независимости'],w:'Регистан значит «песчаное место». Три медресе украшены синей и голубой плиткой.'},
+{e:'Регистан',q:'Что такое медресе?',o:['Школа, где учились в старину','Рынок','Мост','Фонтан'],w:'Медресе — это школа в странах Востока. В медресе Улугбека преподавали учёные и учились юноши.'}
+];
+var RANKS=[[0,'Юный путешественник'],[5,'Ученик медресе'],[9,'Знаток Регистана'],[13,'Звездочёт Улугбека'],[15,'Хранитель Самарканда']];
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function best(){try{return Number(localStorage.getItem(KEY))||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem(KEY,String(v))}catch(e){}}
+var S,tick=null;
+function show(id){['s-start','s-play','s-end'].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
+function newGame(){
+  S={i:0,score:0,correct:0,streak:0,top:0,res:[],cur:null,
+    qs:Q.map(function(q){return{e:q.e,q:q.q,w:q.w,o:shuffle(q.o.map(function(t,k){return{t:t,ok:k===0}}))}})};
+  var p=$('progress');p.replaceChildren();for(var i=0;i<N;i++)p.append(el('i'));
+  show('s-play');ask();
+}
+function bar(){
+  var b=$('progress').children;
+  for(var i=0;i<N;i++){var r=S.res[i];b[i].className=r?(r.ok?'ok':'bad'):(i===S.i?'cur':'')}
+  $('score').textContent=S.score;
+}
+function ask(){
+  var q=S.qs[S.i];
+  S.cur={done:false,deadline:performance.now()+TOTAL*1000};
+  $('qn').textContent=S.i+1;$('era').textContent=q.e;$('qtext').textContent=q.q;$('fb').hidden=true;
+  var box=$('answers');box.replaceChildren();
+  q.o.forEach(function(o,k){
+    var b=el('button','answer');b.type='button';
+    b.append(el('span','letter',L[k]),el('span','atext',o.t));
+    b.addEventListener('click',function(){finish(k)});box.append(b);
+  });
+  bar();upd();clearInterval(tick);tick=setInterval(upd,100);
+}
+function upd(){
+  var left=Math.max(0,(S.cur.deadline-performance.now())/1000),t=$('timer');
+  $('ring').style.strokeDasharray=C;$('ring').style.strokeDashoffset=C*(1-left/TOTAL);
+  $('tnum').textContent=Math.ceil(left);
+  t.className='timer'+(left<=5?' crit':left<=10?' warn':'');
+  if(left<=0)finish(-1);
+}
+function finish(idx){
+  var c=S.cur;if(c.done)return;c.done=true;clearInterval(tick);
+  var q=S.qs[S.i],ok=idx>=0&&q.o[idx].ok,gain=0;
+  if(ok){
+    S.streak++;S.top=Math.max(S.top,S.streak);S.correct++;
+    var left=Math.max(0,(c.deadline-performance.now())/1000);
+    gain=500+Math.round(500*Math.min(1,left/TOTAL)/10)*10+Math.min(S.streak-1,5)*50;
+    S.score+=gain;
+  }else S.streak=0;
+  S.res.push({ok:ok,idx:idx});
+  [].forEach.call($('answers').children,function(b,k){
+    b.disabled=true;
+    if(q.o[k].ok){b.classList.add('is-correct');b.append(el('span','tag','верно'))}
+    else if(k===idx){b.classList.add('is-wrong');b.append(el('span','tag','ваш ответ'))}
+    else b.classList.add('is-dim');
+  });
+  var fb=$('fb');fb.className='feedback '+(ok?'ok':'bad');fb.hidden=false;
+  $('fb-t').textContent=ok?'Верно! +'+gain+' очков':(idx<0?'Время вышло':'Неверно');
+  $('fb-a').textContent=ok?'':'Правильный ответ: '+q.o.filter(function(o){return o.ok})[0].t;
+  $('fb-a').hidden=ok;
+  $('fb-w').textContent=q.w;
+  $('next').textContent=S.i===N-1?'Показать итоги':'Дальше';
+  bar();
+  fb.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  $('next').focus({preventScroll:true});
+}
+function end(){
+  var prev=best(),rank=RANKS[0][1];
+  RANKS.forEach(function(r){if(S.correct>=r[0])rank=r[1]});
+  if(S.score>prev)setBest(S.score);
+  $('rank').textContent=rank;$('fscore').textContent=S.score;
+  $('rec').textContent=S.score>prev?'Новый рекорд!':'';
+  $('st-c').textContent=S.correct+' из '+N;$('st-s').textContent=S.top;$('st-b').textContent=Math.max(prev,S.score);
+  var ol=$('review');ol.replaceChildren();
+  S.qs.forEach(function(q,i){
+    var r=S.res[i],li=el('li'),d=el('div');
+    li.append(el('span','mk'+(r.ok?'':' bad'),r.ok?'✓':'✗'));
+    d.append(el('p','',(i+1)+'. '+q.q));
+    var a=el('p','a');a.append('Ответ: ');a.append(el('b','',q.o.filter(function(o){return o.ok})[0].t));d.append(a);
+    if(!r.ok)d.append(el('p','you',r.idx<0?'Время вышло':'Вы ответили: '+q.o[r.idx].t));
+    li.append(d);ol.append(li);
+  });
+  show('s-end');
+}
+$('go').addEventListener('click',newGame);
+$('again').addEventListener('click',newGame);
+$('next').addEventListener('click',function(){S.i++;if(S.i>=N)end();else ask()});
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey||!S||$('s-play').hidden||S.cur.done)return;
+  var n=Number(e.key);if(n>=1&&n<=4)finish(n-1);
+});
+var b0=best();if(b0)$('best').textContent='Лучший результат: '+b0+' очков';
+})();
+</script>
+
+</body></html>
