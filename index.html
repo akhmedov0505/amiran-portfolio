@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Амиран Ахмедов — игры, приложения и сайты</title>
+<meta name="description" content="Портфолио Амирана Ахмедова: игры, приложения и школьные проекты.">
+<meta name="theme-color" content="#07071a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400..800&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/os.css">
+<script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-motion')</script>
+</head>
+<body>
+
+<main class="space" aria-label="Мир Амирана">
+  <canvas id="scene" aria-label="3D-планета: на ней стол с компьютером. Нажмите на компьютер, чтобы войти в систему"></canvas>
+  <div class="cssplanet" aria-hidden="true"></div>
+  <div id="hint" aria-hidden="true"><span>Нажми на компьютер</span></div>
+
+  <header class="top">
+    <a class="logo" href="index.html"><i></i><span data-name>Амиран Ахмедов</span></a>
+    <nav aria-label="Разделы">
+      <a href="works.html">Работы</a>
+      <a href="services.html">Что делаю</a>
+      <a href="about.html">Обо мне</a>
+      <a href="contact.html">Контакты</a>
+    </nav>
+    <div class="tr">
+      <button class="tsnd" type="button" data-snd aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Звук</span></button>
+      <a class="tgb" data-tg href="https://t.me/" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </header>
+
+  <section class="intro">
+    <p class="k">Мои проекты</p>
+    <h1><span>Амиран</span><span class="o">Ахмедов</span></h1>
+    <p>Делаю игры, приложения и школьные проекты. Посмотрите <b>14 работ</b> в каталоге или исследуйте мою интерактивную систему AmirOS.</p>
+    <div class="acts">
+      <a class="go catalog-go" href="works.html">Смотреть работы <span aria-hidden="true">↗</span></a>
+      <button class="go experience" id="enter" type="button"><span class="pw" aria-hidden="true"></span>Включить компьютер</button>
+      <button class="mus" type="button" data-snd aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b data-track>Музыка</b><small class="s-off">нажми, чтобы включить звук</small><small class="s-on">играет · нажми, чтобы выключить</small></span></button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <span>Игры · Приложения · Сайты</span>
+    <span>Крути планету мышкой</span>
+  </aside>
+</main>
+
+<div id="flash" aria-hidden="true"></div>
+
+<div class="os" id="os" hidden>
+  <div class="wall" aria-hidden="true"><div class="wall-planet"></div><div class="wall-mark">AmirOS</div></div>
+  <header class="mbar">
+    <button class="mlogo" type="button" data-open="welcome"><i aria-hidden="true"></i>AmirOS</button>
+    <nav class="mnav" aria-label="Разделы">
+      <button type="button" data-open="projects">Проекты</button>
+      <button type="button" data-open="services">Что делаю</button>
+      <button type="button" data-open="about">Обо мне</button>
+      <button type="button" data-open="brief">Контакты</button>
+    </nav>
+    <div class="mr">
+      <button class="msnd" type="button" data-snd aria-pressed="false"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="lbl">Звук</span></button>
+      <span id="clock">00:00</span>
+    </div>
+  </header>
+  <div class="desk" id="desk">
+    <h1 class="sr">AmirOS — рабочий стол Амирана Ахмедова</h1>
+    <nav class="icons" id="icons" aria-label="Рабочий стол"></nav>
+    <aside class="widgets" id="widgets"></aside>
+  </div>
+  <div class="taskbar">
+    <button class="start" id="space" type="button" title="Вернуться в космос"><i aria-hidden="true"></i><span>В космос</span></button>
+    <div class="tabs" id="tabs" aria-label="Открытые окна"></div>
+    <div class="tray"><a data-tg data-tg-name href="https://t.me/" target="_blank" rel="noopener">@</a></div>
+  </div>
+  <div class="boot" aria-hidden="true"><b>Amir<em>OS</em></b><span><i></i></span><small>загрузка рабочего стола…</small></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/sound.js"></script>
+<script src="assets/os.js"></script>
+<script src="assets/world.js"></script>
+</body>
+</html>
