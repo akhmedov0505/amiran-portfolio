@@ -80,18 +80,38 @@ dt,dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}dt{color:var(--mu
  dl{gap:0 18px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv,.step{transition:none;transform:none!important}.rv{opacity:1}}
+.q{font-size:26px;margin:34px 0 14px}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.seg button{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;transition:background .2s,color .2s}.chips button:hover,.seg button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bud{display:flex;align-items:baseline;justify-content:space-between;margin-top:30px}.bud label{font:700 26px Tektur}.bud .price{font-size:clamp(40px,4.4vw,68px)}
+.part{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}.part:last-child{border-bottom:1px solid var(--line)}
+.part label{font-weight:600}.part .un{border:0;background:none;color:var(--blue);padding:0;min-height:28px;cursor:pointer;font-size:15px;justify-self:start;grid-column:1/-1}.part .un[hidden]{display:none}.part select{grid-column:1/-1}
+.part select{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;width:100%;min-width:0;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 38px 0 14px;text-overflow:ellipsis;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230d1626' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}.part.mine select{border:2px solid var(--blue)}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;padding:0 12px;font-size:15px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.panel>.tip{margin:22px 0;padding:16px 18px;background:#d5e1fb;color:var(--ink);border-radius:8px}.panel>.tip:empty{display:none}
+.panel .leds{margin:0 0 14px}.sum{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:26px 0 20px}.sum span{color:var(--mute)}.sum .price{display:block}.sum p{text-align:right;max-width:15em}.sum p.over{color:#b3121f;font-weight:600}
+.lead2{color:var(--mute);margin:18px 0 44px}.ready{display:grid;grid-template-columns:repeat(5,1fr);gap:0}.ready div{padding:0 20px;border-left:1px solid var(--line)}.ready b{font:800 clamp(28px,2.7vw,44px)/1 Tektur;display:block;margin-bottom:18px}.ready p{font-size:16px;margin-bottom:6px}
+@media(max-width:1100px){.ready{grid-template-columns:1fr 1fr;row-gap:36px}}
+@media(max-width:860px){.seg{grid-column:1/-1}.seg button{flex:1;padding:0 6px}.ready{grid-template-columns:1fr}.panel{min-height:100svh}}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;resize:vertical}label.q{margin-bottom:12px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:var(--card)}
+.sum{position:sticky;bottom:0;background:var(--bg);padding:14px 0;border-top:1px solid var(--ink);z-index:2}.sum .price{font-size:clamp(40px,4.4vw,68px)}
+.how{background:var(--bg)}.how ol{counter-reset:s;list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}.how li{counter-increment:s;border-top:4px solid var(--blue);padding-top:18px}.how li::before{content:counter(s);font:800 56px/1 Tektur;color:var(--blue);display:block;margin-bottom:16px}.how p{color:var(--mute);margin-top:10px}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{font:600 21px/1.35 Onest;padding:20px 40px 20px 0;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:6px;top:15px;font:500 30px/1 Tektur;color:var(--blue);transition:transform .25s}details[open] summary::after{transform:rotate(45deg)}details p{padding:0 40px 22px 0;color:var(--mute)}
+.grab{cursor:grab}.grabbing{cursor:grabbing;user-select:none}
+@media(max-width:860px){.how ol{grid-template-columns:1fr}.panel .sum{background:var(--card)}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <header id="hd"><a class="logo" href="#top">GAME<i>POINT</i></a>
-<nav><a href="#asm">Как собираем</a><a href="#builds">Сборки</a><a href="#service">Услуги</a><a href="#contact">Контакты</a></nav>
+<nav><a href="#asm">Как собираем</a><a href="#builds">Собрать свой</a><a href="#service">Услуги</a><a href="#contact">Контакты</a></nav>
 <a class="btn sm" href="tel:+998336009900">Позвонить</a></header>
 <main id="top">
 <section class="hero"><div>
 <h1>Соберём компьютер под твой бюджет</h1>
 <p>Для игр, стримов, монтажа и 3D. Назови сумму, а специалисты GamePoint в Ташкенте подберут детали и всё соберут.</p>
-<div class="row"><a class="btn" href="#builds">Подобрать сборку</a><a class="btn alt" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Написать в Telegram</a></div>
+<div class="row"><a class="btn" href="#builds">Собрать свой ПК</a><a class="btn alt" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Написать в Telegram</a></div>
 </div></section>
 <section class="asm" id="asm" aria-label="Как собирается компьютер"><div class="stick">
 <div class="steps" id="steps">
@@ -103,27 +123,42 @@ dt,dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}dt{color:var(--mu
 <div class="step"><h2>Вентиляторы</h2><p>Гонят свежий воздух снизу вверх, чтобы детали не перегревались.</p></div>
 <div class="step"><h2>Стекло и запуск</h2><p>Закрываем корпус, включаем и проверяем.</p></div>
 </div><div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
-<section class="builds" id="builds"><div class="panel">
-<h2>Сколько готов потратить?</h2><p>Это настоящие сборки, которые магазин показывал в своём Telegram.</p>
-<div class="price" id="price" aria-live="polite">$820</div>
-<input type="range" id="rng" min="0" max="4" step="1" value="1" aria-label="Бюджет сборки">
-<div class="ticks"><span>$700</span><span>$820</span><span>$1610</span><span>$1640</span><span>$4200</span></div>
-<dl id="spec"></dl>
+<section class="builds" id="builds"><div class="panel" id="panel">
+<h2>Собери свой компьютер</h2><p>Скажи, на чём сделать упор, а на чём сэкономить. Любую деталь можно выбрать самому, остальное сайт подберёт под бюджет.</p>
+<h3 class="q">Для чего компьютер?</h3><div class="chips" id="uses" role="group" aria-label="Для чего компьютер"></div>
+<h3 class="q">Какой монитор?</h3><div class="chips" id="mon" role="group" aria-label="Какой монитор"><button aria-pressed="true">Full HD</button><button aria-pressed="false">2K</button><button aria-pressed="false">4K</button></div>
+<div class="bud"><label for="rng">Бюджет</label><output class="price" id="bud" for="rng">$1200</output></div>
+<input type="range" id="rng" min="600" max="4500" step="50" value="1200">
+<h3 class="q">Что важнее?</h3><div id="parts"></div>
+<p class="tip" id="tip" role="status"></p>
+<div class="leds" id="cases" role="group" aria-label="Цвет корпуса"><span>Корпус</span></div>
 <div class="leds" id="leds" role="group" aria-label="Цвет подсветки"><span>Подсветка</span></div>
-<a class="btn" id="ask" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Спросить про эту сборку</a>
-<p class="note">Цены из постов магазина за 2024 год. Сегодняшнюю цену уточняй в магазине.</p>
+<h3 class="q">Что ещё нужно?</h3><div class="chips" id="more" role="group" aria-label="Что ещё нужно"></div>
+<h3 class="q">Пожелания</h3><div class="chips" id="wish" role="group" aria-label="Пожелания"></div>
+<label class="q" for="own" style="display:block;font:700 26px Tektur">Напиши своё</label><textarea id="own" rows="2" maxlength="300" placeholder="Например: играю в CS2, старый монитор оставлю"></textarea>
+<div class="sum"><div><span>Примерно</span><b class="price" id="price">$0</b></div><p id="rest" aria-live="polite"></p></div>
+<div class="row"><a class="btn" id="ask" target="_blank" rel="noopener">Отправить в Telegram</a><button class="btn alt" id="copy">Скопировать список</button><button class="btn ghost" id="reset">Начать заново</button></div>
+<p class="note">Цены деталей примерные, это не прайс магазина. Наличие и точную цену скажет GamePoint.</p>
 </div></section>
+<section class="solidsec" id="ready"><h2 class="rv">Или возьми готовую</h2><p class="lead2 rv">Эти сборки магазин показывал в Telegram в 2024 году. Сегодня цена может быть другой.</p><div class="ready" id="rd"></div></section>
 <section class="solidsec" id="service"><div class="serv"><h2 class="rv">Не только сборка</h2><ul>
 <li class="rv"><h3>Периферия</h3><p>Клавиатуры, мыши, наушники, мониторы и кресла.</p></li>
 <li class="rv"><h3>Чистка и апгрейд</h3><p>Уберут пыль, найдут причину тормозов и заменят слабые детали.</p></li>
 <li class="rv"><h3>Гарантия</h3><p>До 3 лет, срок зависит от товара.</p></li>
 <li class="rv"><h3>Доставка</h3><p>По Ташкенту и другим городам Узбекистана.</p></li>
 </ul></div></section>
+<section class="solidsec how"><h2 class="rv">Как это проходит</h2><ol><li class="rv"><h3>Собираешь список</h3><p>В конструкторе или просто называешь бюджет.</p></li><li class="rv" style="--d:.1s"><h3>Магазин отвечает</h3><p>Специалист проверяет детали, наличие и говорит цену.</p></li><li class="rv" style="--d:.2s"><h3>Компьютер собирают</h3><p>Ставят детали, подключают и проверяют.</p></li><li class="rv" style="--d:.3s"><h3>Забираешь</h3><p>В магазине у Самарканд Дарвоза или с доставкой.</p></li></ol></section>
 <section class="solidsec league"><h2 class="rv">GamePoint League</h2><p class="lead rv">В начале 2025 года магазин объявил свою лигу по Counter-Strike 2: онлайн-отбор на Faceit, а четыре лучшие команды встречаются вживую в Game Point Cyber Club. Призовой фонд первого сезона 10 000 000 сум.</p>
 <div class="podium"><div class="rv"><span>1 место</span><b>6 000 000</b></div><div class="rv" style="--d:.12s"><span>2 место</span><b>3 000 000</b></div><div class="rv" style="--d:.24s"><span>3 место</span><b>1 000 000</b></div></div></section>
+<section class="solidsec faq"><div class="serv"><h2 class="rv">Частые вопросы</h2><div class="rv">
+<details><summary>Можно мощную плату и простую видеокарту?</summary><p>Да. В конструкторе поставь плате «Максимум», а видеокарте «Экономим». Для игр важнее видеокарта, но с хорошей платой потом легче обновлять компьютер.</p></details>
+<details><summary>Как понять, что детали подойдут друг к другу?</summary><p>Конструктор следит за сокетом, типом памяти, мощностью блока питания и охлаждением. Перед сборкой список проверит специалист магазина.</p></details>
+<details><summary>Почему цена с пометкой «примерно»?</summary><p>Цены на детали меняются. Точную сумму на сегодня называет магазин.</p></details>
+<details><summary>Компьютер тормозит. Нужен новый?</summary><p>Не всегда. Иногда хватает чистки или замены одной детали. Магазин делает и то, и другое.</p></details>
+<details><summary>Есть ли гарантия?</summary><p>Да, до 3 лет. Точный срок для каждой детали уточняй при покупке.</p></details></div></div></section>
 <section class="solidsec contact" id="contact"><h2 class="rv">Приходи или пиши</h2><div class="cgrid"><div class="rv">
 <a class="big" href="tel:+998336009900">+998 33 600 99 00</a><a class="big" href="tel:+998996009900">+998 99 600 99 00</a>
-<div class="row"><a class="btn" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Telegram</a><a class="btn alt" href="https://www.instagram.com/gamepoint.uz/" target="_blank" rel="noopener">Instagram</a><a class="btn alt" href="https://www.youtube.com/channel/UC7tE2qrJ2PP4eT4pv-rGSVg" target="_blank" rel="noopener">YouTube</a></div></div>
+<div class="row"><a class="btn" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Telegram</a><a class="btn alt" href="https://www.instagram.com/gamepoint.uz/" target="_blank" rel="noopener">Instagram</a><a class="btn alt" href="https://www.youtube.com/channel/UC7tE2qrJ2PP4eT4pv-rGSVg" target="_blank" rel="noopener">YouTube</a><a class="btn alt" href="https://www.google.com/maps/search/?api=1&query=GamePoint+%D0%A1%D0%B0%D0%BC%D0%B0%D1%80%D0%BA%D0%B0%D0%BD%D0%B4+%D0%94%D0%B0%D1%80%D0%B2%D0%BE%D0%B7%D0%B0+%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82" target="_blank" rel="noopener">Найти на карте</a></div></div>
 <address class="rv"><p>Ташкент, Шайхантахурский район, массив Караташ, 5В. Ориентир: Самарканд Дарвоза.</p><p>Каждый день с 10:00 до 21:00</p></address></div>
 <p class="foot">Концепт сайта, автор Амиран Ахмедов. Это не официальный сайт GamePoint: данные взяты из открытых страниц магазина.</p></section>
 </main>
@@ -137,19 +172,64 @@ const B=[
  {p:1640,s:{'Процессор':'Intel Core i5-13600K','Видеокарта':'GeForce RTX 4070 SUPER','Память':'32 ГБ, 6000 МГц','Диск':'1 ТБ + 256 ГБ NVMe','Охлаждение':'DeepCool LE520','Питание':'650 Вт'}},
  {p:4200,s:{'Процессор':'Intel Core i9-14900K','Видеокарта':'GeForce RTX 4090, 24 ГБ','Память':'64 ГБ, 6000 МГц','Диск':'2 ТБ + 512 ГБ NVMe','Охлаждение':'ASUS ROG Ryujin III 360','Питание':'1200 Вт'}}];
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let shown=820,raf;
-function pick(i){const b=B[i];$('#rng').style.setProperty('--f',i*25+'%');$('#rng').setAttribute('aria-valuetext','$'+b.p);
- $('#spec').innerHTML=Object.entries(b.s).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
- const from=shown,t0=performance.now();cancelAnimationFrame(raf);(function f(n){const k=RM?1:Math.min(1,Math.max(0,(n-t0)/450)),e=1-(1-k)**3;shown=Math.round(from+(b.p-from)*e);$('#price').textContent='$'+shown;if(k<1)raf=requestAnimationFrame(f)})(t0);
- window.kick&&window.kick()}
-$('#rng').oninput=e=>pick(+e.target.value);pick(1);
+$('#rd').innerHTML=B.map(b=>`<div class="rv"><b>$${b.p}</b>${Object.values(b.s).map(v=>`<p>${v}</p>`).join('')}</div>`).join('');
+/* n имя, p примерная цена, v ценность 0..1, остальное для совместимости */
+const C={
+gpu:{t:'Видеокарта',w:1.6,o:[{n:'GeForce RTX 3050',p:170,v:.2,w:500},{n:'GeForce RTX 4060',p:300,v:.42,w:550},{n:'GeForce RTX 4060 Ti',p:390,v:.55,w:600},{n:'GeForce RTX 4070 SUPER',p:600,v:.78,w:650},{n:'GeForce RTX 4090',p:1900,v:1,w:1000}]},
+cpu:{t:'Процессор',w:1.2,o:[{n:'Intel Core i5-12400F',p:110,v:.3,s:1,w:0,c:1,b:0},{n:'Intel Core i5-13400F',p:160,v:.42,s:1,w:0,c:1,b:0},{n:'Intel Core i5-13600K',p:240,v:.62,s:1,w:50,c:2,b:1},{n:'Intel Core i7-14700K',p:360,v:.85,s:1,w:100,c:2,b:1},{n:'AMD Ryzen 7 7800X3D',p:390,v:.92,s:2,w:50,c:2,b:0},{n:'Intel Core i9-14900K',p:460,v:1,s:1,w:100,c:3,b:2}]},
+mb:{t:'Материнская плата',w:.65,o:[{n:'H610, DDR4',p:75,v:.15,s:1,d:4,r:0},{n:'B760, DDR4',p:110,v:.35,s:1,d:4,r:1},{n:'B650, DDR5 (для AMD)',p:150,v:.5,s:2,d:5,r:1},{n:'ASUS ROG STRIX B760-F, DDR5',p:200,v:.65,s:1,d:5,r:2},{n:'Gigabyte Z790 AORUS, DDR5',p:250,v:.8,s:1,d:5,r:3},{n:'ASUS Prime X670, DDR5 (для AMD)',p:260,v:.85,s:2,d:5,r:3},{n:'ASUS ROG STRIX Z790-F, DDR5',p:380,v:1,s:1,d:5,r:4}]},
+ram:{t:'Память',w:.7,o:[{n:'16 ГБ DDR4',p:40,v:.25,d:4},{n:'32 ГБ DDR4',p:70,v:.6,d:4},{n:'32 ГБ DDR5',p:110,v:.75,d:5},{n:'64 ГБ DDR5',p:210,v:1,d:5}]},
+ssd:{t:'Диск',w:.35,o:[{n:'512 ГБ NVMe',p:40,v:.3},{n:'1 ТБ NVMe',p:70,v:.7},{n:'2 ТБ NVMe',p:130,v:1}]},
+cool:{t:'Охлаждение',w:.35,o:[{n:'Воздух, DeepCool AG400',p:30,v:.25,l:1},{n:'Вода, DeepCool LE520',p:75,v:.6,l:2},{n:'Вода, Lian Li Galahad II 360',p:160,v:.85,l:3},{n:'Вода, ASUS ROG Ryujin III 360',p:330,v:1,l:3}]},
+psu:{t:'Блок питания',w:.25,o:[{n:'600 Вт',p:45,v:.3,w:600},{n:'750 Вт',p:85,v:.6,w:750},{n:'850 Вт, 80+ Gold',p:120,v:.85,w:850},{n:'1200 Вт, 80+ Platinum',p:260,v:1,w:1200}]},
+box:{t:'Корпус',w:.25,o:[{n:'AVT Aero',p:50,v:.4},{n:'Cougar «Аквариум»',p:130,v:1}]}};
+const K=Object.keys(C),LV=['Экономим','Обычно','Максимум'],PW=[-.3,1,5];
+const USE={'Игры':{gpu:2,cpu:1,mb:1,ram:1,ssd:1,cool:1,psu:1,box:1},'Стримы':{gpu:1,cpu:2,mb:1,ram:2,ssd:1,cool:1,psu:1,box:1},'Монтаж и 3D':{gpu:1,cpu:2,mb:1,ram:2,ssd:2,cool:1,psu:1,box:0},'Учёба и работа':{gpu:0,cpu:1,mb:1,ram:1,ssd:1,cool:0,psu:0,box:0}};
+let pri={...USE['Игры']},lock={},budget=1200,cur={},shown=0,raf;
+/* перебор всех совместимых сборок: лучшая по приоритетам в пределах бюджета */
+function solve(max){const L=k=>lock[k]!=null?[C[k].o[lock[k]]]:C[k].o,s=(k,o)=>C[k].w*PW[pri[k]]*o.v-o.p/1e5;let best=null,bs=-1e9;
+ const free=(k,f)=>L(k).filter(f);
+ for(const cpu of L('cpu'))for(const mb of L('mb')){if(mb.s!=cpu.s||mb.r<cpu.b)continue;const p1=cpu.p+mb.p,s1=s('cpu',cpu)+s('mb',mb);
+ for(const gpu of L('gpu')){const p2=p1+gpu.p;if(p2>max)continue;const s2=s1+s('gpu',gpu);
+ for(const psu of free('psu',o=>o.w>=gpu.w+cpu.w))for(const cool of free('cool',o=>o.l>=cpu.c))for(const ram of free('ram',o=>o.d==mb.d)){const p3=p2+psu.p+cool.p+ram.p;if(p3>max)continue;const s3=s2+s('psu',psu)+s('cool',cool)+s('ram',ram);
+ for(const ssd of L('ssd'))for(const box of L('box')){const p=p3+ssd.p+box.p;if(p>max)continue;const q=max===1e9?-p:s3+s('ssd',ssd)+s('box',box);if(q>bs){bs=q;best={gpu,cpu,mb,ram,ssd,cool,psu,box,p}}}}}}
+ return best}
+$('#parts').innerHTML=K.map(k=>`<div class="part" data-k="${k}"><label for="s-${k}">${C[k].t}</label><div class="seg" role="group" aria-label="${C[k].t}: приоритет">${LV.map((l,i)=>`<button data-l="${i}">${l}</button>`).join('')}</div><select id="s-${k}">${C[k].o.map((o,i)=>`<option value="${i}">${o.n}, ~$${o.p}</option>`).join('')}</select><button class="un" hidden>Вернуть автоподбор</button></div>`).join('');
+$('#uses').innerHTML=Object.keys(USE).map((u,i)=>`<button aria-pressed="${!i}">${u}</button>`).join('');
+let said='',mon=0;const more=new Set(),wish=new Set();
+[['#more',more,['Монитор','Клавиатура','Мышь','Наушники','Коврик','Кресло','Веб-камера','Windows']],['#wish',wish,['Тихая работа','Wi-Fi и Bluetooth','Запас под апгрейд','Доставка','Перенести файлы со старого ПК']]].forEach(([q,s,a])=>{$(q).innerHTML=a.map(x=>`<button aria-pressed="false">${x}</button>`).join('');$(q).onclick=e=>{const x=e.target;if(x.tagName!='BUTTON')return;const v=x.textContent;s.has(v)?s.delete(v):s.add(v);x.setAttribute('aria-pressed',s.has(v));if(v=='Запас под апгрейд'&&s.has(v)){delete lock.mb;pri.mb=2;pri.psu=2}render()}});
+$('#mon').onclick=e=>{if(e.target.tagName!='BUTTON')return;mon=[...$('#mon').children].indexOf(e.target);render()};
+$('#own').oninput=()=>render();$('#reset').onclick=()=>{try{localStorage.removeItem('gp')}catch{}pri={...USE['Игры']};lock={};more.clear();wish.clear();mon=0;$('#own').value='';$('#rng').value=1200;$$u('Игры');setB();render();$('#builds').scrollIntoView()};
+function render(k){let b=solve(budget),over=false;if(!b){b=solve(1e9);over=true}
+ const old=cur;cur=b;K.forEach(x=>{const e=$(`.part[data-k=${x}]`);e.classList.toggle('mine',lock[x]!=null);e.querySelector('.un').hidden=lock[x]==null;e.querySelector('select').value=C[x].o.indexOf(b[x]);e.querySelectorAll('.seg button').forEach((q,i)=>q.setAttribute('aria-pressed',lock[x]==null&&i==pri[x]))});
+ const d=budget-b.p;$('#rest').className=over?'over':'';$('#rest').textContent=over?`На $${-d} больше бюджета. Дешевле с такими деталями не выйдет.`:d?`Из бюджета останется $${d}`:'Ровно в бюджет';
+ const g=b.gpu.v,m=b.mb.v,c=b.cpu.v;let tip=said;said='';
+ const need=[.42,.78,1][mon],game=pri.gpu>0;[...$('#mon').children].forEach((x,i)=>x.setAttribute('aria-pressed',i==mon));['more','wish'].forEach(q=>[...$('#'+q).children].forEach(x=>x.setAttribute('aria-pressed',(q=='more'?more:wish).has(x.textContent))));
+ if(!tip&&game&&g<need)tip=`Для игр в ${['Full HD','2K','4K'][mon]} лучше взять ${['RTX 4060','RTX 4070 SUPER','RTX 4090'][mon]} или сильнее. Подними приоритет видеокарты или бюджет.`;
+ if(!tip)tip=m>=.8&&g<=.42?'Плата сильная, а видеокарта простая. FPS в играх это не поднимет, зато позже можно поставить мощную карту и не менять плату.':g>=.78&&c<=.42?'Видеокарта намного сильнее процессора. В некоторых играх она будет работать не на полную.':c>=.85&&g<=.2?'Хорошо для программ и монтажа. Для тяжёлых игр видеокарта слабая.':b.ram.v<=.25?'16 ГБ хватит для большинства игр. Для стримов и монтажа лучше 32 ГБ.':'';
+ $('#tip').textContent=tip;
+ const txt='Здравствуйте! Хочу собрать компьютер, бюджет $'+budget+'.\n'+K.map(x=>`${C[x].t}: ${b[x].n}${lock[x]!=null?' (важно именно это)':pri[x]==2?' (главное)':''}`).join('\n')+`\nЦвет корпуса: ${window.CASE=='black'?'чёрный':'белый'}. Монитор: ${['Full HD','2K','4K'][mon]}.${more.size?'\nЕщё нужно: '+[...more].join(', ')+'.':''}${wish.size?'\nПожелания: '+[...wish].join(', ')+'.':''}${$('#own').value.trim()?'\n'+$('#own').value.trim():''}\nСколько это стоит сейчас?`;
+ $('#ask').href='https://t.me/GamePointuzz?text='+encodeURIComponent(txt);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#copy').textContent='Скопировано'}catch{$('#copy').textContent='Не получилось скопировать'}setTimeout(()=>$('#copy').textContent='Скопировать список',2000)};
+ try{localStorage.setItem('gp',JSON.stringify({pri,lock,budget,mon,more:[...more],wish:[...wish],own:$('#own').value}))}catch{}
+ const from=shown,t0=performance.now();cancelAnimationFrame(raf);(function f(n){const q=RM?1:Math.min(1,Math.max(0,(n-t0)/400)),e=1-(1-q)**3;shown=Math.round(from+(b.p-from)*e);$('#price').textContent='$'+shown;if(q<1)raf=requestAnimationFrame(f)})(t0);
+ window.PC={gpu:C.gpu.o.indexOf(b.gpu),mb:b.mb.r,ram:C.ram.o.indexOf(b.ram),air:b.cool.l==1};
+ const ch=K.filter(x=>old[x]&&old[x]!=b[x]);window.focusPart&&window.focusPart(k?[k]:ch)}
+$('#parts').onclick=e=>{const k=e.target.closest('.part')?.dataset.k;if(!k)return;if(e.target.dataset.l){pri[k]=+e.target.dataset.l;delete lock[k];$$u(null);render(k)}else if(e.target.classList.contains('un')){delete lock[k];render(k)}};
+$('#parts').onchange=e=>{const k=e.target.closest('.part').dataset.k;lock[k]=+e.target.value;const gone=[];for(const x of Object.keys(lock)){if(solve(1e9))break;if(x!=k){delete lock[x];gone.push(C[x].t.toLowerCase())}}if(gone.length)said='Эти детали не подходят друг к другу, поэтому сайт подобрал заново: '+gone.join(', ')+'.';render(k)};
+const $$u=u=>document.querySelectorAll('#uses button').forEach(b=>b.setAttribute('aria-pressed',b.textContent==u));
+$('#uses').onclick=e=>{const u=e.target.textContent;if(!USE[u]||e.target==e.currentTarget)return;pri={...USE[u]};lock={};$$u(u);render()};
+const setB=()=>{budget=+$('#rng').value;$('#bud').textContent='$'+budget;$('#rng').style.setProperty('--f',(budget-600)/39+'%')};$('#rng').oninput=()=>{setB();render()};
+try{const s=JSON.parse(localStorage.getItem('gp'));if(s&&K.every(k=>s.pri[k]>=0&&s.pri[k]<3)&&K.every(k=>s.lock[k]==null||C[k].o[s.lock[k]])){pri=s.pri;lock=s.lock;mon=s.mon||0;s.more.forEach(x=>more.add(x));s.wish.forEach(x=>wish.add(x));$('#own').value=s.own;$('#rng').value=s.budget;$$u(Object.keys(USE).find(u=>K.every(k=>USE[u][k]==pri[k])))}}catch{}
+setB();
+window.CASE='white';[['Белый','#ffffff','white'],['Чёрный','#171b23','black']].forEach(([n,c,v],i)=>{const b=document.createElement('button');b.style.setProperty('--c',c);b.ariaLabel=n;b.title=n;b.setAttribute('aria-pressed',!i);b.onclick=()=>{window.CASE=v;document.querySelectorAll('#cases button').forEach(x=>x.setAttribute('aria-pressed',x==b));render()};$('#cases').append(b)});
+render();
 window.LED={hue:null,color:'#1a7bff'};
-[['Радуга','conic-gradient(red,#fc0,#0d6,#0cf,#24f,#f0c,red)',null],['Синий','#1a7bff','#1a7bff'],['Белый','#ffffff','#e8f2ff'],['Красный','#ff2a3a','#ff2a3a'],['Зелёный','#12d873','#12d873']].forEach(([n,bg,c],i)=>{const b=document.createElement('button');b.style.setProperty('--c',bg);if(i==0)b.style.background=bg;b.ariaLabel=n;b.title=n;b.setAttribute('aria-pressed',i==1);b.onclick=()=>{window.LED.color=c;document.querySelectorAll('#leds button').forEach(x=>x.setAttribute('aria-pressed',x==b))};$('#leds').append(b)});
+[['Радуга','conic-gradient(red,#fc0,#0d6,#0cf,#24f,#f0c,red)',null],['Синий','#1a7bff','#1a7bff'],['Белый','#ffffff','#e8f2ff'],['Красный','#ff2a3a','#ff2a3a'],['Зелёный','#12d873','#12d873'],['Без подсветки','linear-gradient(135deg,#8b95a5 46%,#fff 46% 54%,#8b95a5 54%)','off']].forEach(([n,bg,c],i)=>{const b=document.createElement('button');b.style.setProperty('--c',bg);if(bg.includes('gradient'))b.style.background=bg;b.ariaLabel=n;b.title=n;b.setAttribute('aria-pressed',i==1);b.onclick=()=>{window.LED.off=c=='off';if(c!='off')window.LED.color=c;document.querySelectorAll('#leds button').forEach(x=>x.setAttribute('aria-pressed',x==b))};$('#leds').append(b)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 const steps=[...document.querySelectorAll('.step')],bars=[...document.querySelectorAll('#bar i')];
 window.S={hero:0,asm:0,build:0,vis:true};
 function onScroll(){const y=scrollY,h=innerHeight,a=$('#asm'),b=$('#builds');
- const r=(y-a.offsetTop)/(a.offsetHeight-h);S.asm=Math.min(1,Math.max(0,r));S.build=Math.min(1,Math.max(0,(y-(b.offsetTop-h*.8))/(h*.7)));S.vis=y<$('#service').offsetTop;
+ const r=(y-a.offsetTop)/(a.offsetHeight-h);S.asm=Math.min(1,Math.max(0,r));S.build=Math.min(1,Math.max(0,(y-(b.offsetTop-h*.8))/(h*.7)));S.vis=y<$('#ready').offsetTop;{const e=$('#panel'),q=innerWidth<861?Math.max(0,h*.43-e.getBoundingClientRect().top):0;e.style.clipPath=q?`inset(${q}px 0 0 0)`:''}
  const q=(S.asm-.1)/.9*7,k=Math.min(6,Math.floor(q));steps.forEach((s,i)=>{const on=r>.02&&i===Math.max(0,k);s.classList.toggle('on',on);s.classList.toggle('past',i<k)});bars.forEach((s,i)=>s.style.setProperty('--p',Math.min(1,Math.max(0,q-i))));
  $('#hd').classList.toggle('solid',y>$('#builds').offsetTop-40||(innerWidth<861&&y>40))}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
@@ -185,27 +265,28 @@ box(shell,.12,H,.12,white,-W/2+.06,0,D/2-.06);for(let i=0;i<16;i++)box(shell,.12
 [[-1.8,-1],[1.8,-1],[-1.8,1],[1.8,1]].forEach(([x,z])=>box(shell,.5,.13,.3,rubber,x,-H/2-.13,z*.95));
 for(let i=0;i<34;i++)box(shell,.05,.02,1.7,dark,-1.75+i*.106,H/2+.055,0,.008);
 cyl(shell,.09,.03,steel,W/2-.25,H/2+.07,D/2-.25,0);
-const parts=[];const part=(o,step)=>{const g=new T.Group();pc.add(g);parts.push({g,o:new T.Vector3(...o),step});return g};
+const hi=[],sticks=[];const parts=[];const part=(o,step)=>{const g=new T.Group();pc.add(g);parts.push({g,o:new T.Vector3(...o),step});return g};
 /* 0 плата */
 const mb=part([-.3,.2,2.4],0),z0=-1.02;box(mb,2.45,3.05,.06,pcb,-.75,.35,z0);
-box(mb,.42,1.15,.3,white,-1.72,1.15,z0+.16);box(mb,1.05,.3,.24,white,-.75,1.66,z0+.14);box(mb,.72,.72,.1,steel,-.75,.98,z0+.07);box(mb,.56,.56,.03,dark,-.75,.98,z0+.13);
-box(mb,.85,.7,.14,white,.0,-.75,z0+.09);box(mb,1.5,.2,.12,white,-1.05,.2,z0+.08);box(mb,1.6,.09,.1,dark,-1,-.02,z0+.08);box(mb,1.6,.09,.1,steel,-1,-.45,z0+.08);
+hi.push([1,box(mb,.42,1.15,.3,white,-1.72,1.15,z0+.16)],[2,box(mb,1.05,.3,.24,white,-.75,1.66,z0+.14)]);box(mb,.72,.72,.1,steel,-.75,.98,z0+.07);box(mb,.56,.56,.03,dark,-.75,.98,z0+.13);
+hi.push([2,box(mb,.85,.7,.14,white,.0,-.75,z0+.09)],[1,box(mb,1.5,.2,.12,white,-1.05,.2,z0+.08)],[3,box(mb,1.5,.2,.12,white,-1.05,-.24,z0+.08)],[3,box(mb,1.1,.3,.13,white,-1.2,-.85,z0+.09)],[4,box(mb,.04,1,.02,led(.6),-1.5,1.15,z0+.32)]);box(mb,1.6,.09,.1,dark,-1,-.02,z0+.08);box(mb,1.6,.09,.1,steel,-1,-.45,z0+.08);
 for(let i=0;i<4;i++)box(mb,.05,1.1,.07,dark,-.12+i*.13,.98,z0+.06);box(mb,.13,.6,.16,dark,.4,.85,z0+.08);box(mb,.36,.03,.02,led(.3),0,-.55,z0+.17);
 for(let i=0;i<26;i++)cyl(mb,.028,.08,steel,-1.35+(i%13)*.045,.55+(i>12?.09:0)-.12,z0+.07,Math.PI/2,12);
 /* 1 процессор */
 const cpu=part([-1.5,.5,4.2],1);box(cpu,.52,.52,.04,M(0x26604a,.6),-.75,.98,z0+.16);box(cpu,.44,.44,.05,steel,-.75,.98,z0+.2,.02);for(let i=0;i<8;i++)box(cpu,.03,.012,.01,gold,-.95+i*.057,.735,z0+.185,.002);
 /* 2 память */
-const ram=part([1.1,.9,3.7],2);for(let i=0;i<4;i++){box(ram,.06,1.05,.4,white,-.12+i*.13,.98,z0+.3,.015);box(ram,.062,1.05,.07,led(.1+i*.08),-.12+i*.13,.98,z0+.53,.02)}
+const ram=part([1.1,.9,3.7],2);for(let i=0;i<4;i++){const g=new T.Group();ram.add(g);sticks.push(g);box(g,.06,1.05,.4,white,-.12+i*.13,.98,z0+.3,.015);box(g,.062,1.05,.07,led(.1+i*.08),-.12+i*.13,.98,z0+.53,.02)}
 /* 3 охлаждение */
-const aio=part([-.2,1.9,2.2],3);cyl(aio,.4,.34,white,-.75,.98,z0+.42);cyl(aio,.33,.02,dark,-.75,.98,z0+.6);const pr=new T.Mesh(new T.TorusGeometry(.355,.022,10,60),led(.5));pr.position.set(-.75,.98,z0+.6);aio.add(pr);
+const aioP=part([-.2,1.9,2.2],3),aio=new T.Group(),air=new T.Group();aioP.add(aio,air);cyl(aio,.4,.34,white,-.75,.98,z0+.42);cyl(aio,.33,.02,dark,-.75,.98,z0+.6);const pr=new T.Mesh(new T.TorusGeometry(.355,.022,10,60),led(.5));pr.position.set(-.75,.98,z0+.6);aio.add(pr);
 {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#070b14';x.fillRect(0,0,256,256);x.fillStyle='#fff';x.textAlign='center';x.font='700 92px Tektur,sans-serif';x.fillText('GP',128,150);x.font='500 30px Tektur,sans-serif';x.fillText('38°',128,196);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.CircleGeometry(.32,48),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.position.set(-.75,.98,z0+.612);aio.add(m)}
 box(aio,3.7,.26,1.15,white,0,1.98,.1);for(let i=0;i<40;i++)box(aio,.03,.2,1.16,dark,-1.7+i*.087,1.98,.1,.004);
 for(let i=0;i<3;i++){const f=fan(.15*i);f.scale.setScalar(1.13);f.rotation.x=Math.PI/2;f.position.set(-1.18+i*1.17,1.73,.1);aio.add(f)}
 [.06,-.1].forEach((o,i)=>{const c=new T.CatmullRomCurve3([[-.42,.98+o,z0+.42],[.1,.92+o,z0+.85-i*.12],[.85,1.15+o,z0+.8-i*.12],[1.5+o,1.55,z0+.75],[1.66-i*.18,1.9,-.1]].map(p=>new T.Vector3(...p)));const t=new T.Mesh(new T.TubeGeometry(c,50,.065,14),rubber);t.castShadow=true;aio.add(t)});
+for(let i=0;i<15;i++)box(air,1.0,1.1,.022,steel,-.75,.98,z0+.38+i*.052,.004);box(air,1.02,1.12,.03,white,-.75,.98,z0+1.17);for(let i=0;i<4;i++)cyl(air,.03,1.0,gold,-1.0+i*.17,.98,z0+.7);{const f=fan(.4);f.scale.setScalar(1.05);f.position.set(-.75,.98,z0+1.28);air.add(f)}air.visible=false;
 /* 4 видеокарта вертикально */
-const gpu=part([.1,-.7,3.6],4);box(gpu,3.1,1.2,.34,white,-.35,-.95,.28,.09);box(gpu,3.0,1.1,.05,dark,-.35,-.95,.08);box(gpu,.05,1.35,.5,steel,-1.94,-.95,.2,.01);
-for(let i=0;i<3;i++){const x=-1.36+i*1.01;cyl(gpu,.475,.03,dark,x,-.95,.45);const f=fan(.35+i*.12,false);f.scale.setScalar(1.0);f.position.set(x,-.95,.44);gpu.add(f)}
-box(gpu,2.9,.035,.05,led(.8),-.35,-.32,.4,.015);box(gpu,.12,.7,.12,dark,-.4,-1.7,.1);
+const gpu=part([.1,-.7,3.6],4),gb=new T.Group(),gf=[];gpu.add(gb);box(gb,3.1,1.2,.34,white,-.35,-.95,.28,.09);box(gb,3.0,1.1,.05,dark,-.35,-.95,.08);box(gb,2.9,.035,.05,led(.8),-.35,-.32,.4,.015);box(gpu,.05,1.35,.5,steel,-1.94,-.95,.2,.01);
+for(let i=0;i<3;i++){const x=-1.36+i*1.01,g=new T.Group();gpu.add(g);gf.push(g);cyl(g,.475,.03,dark,x,-.95,.45);const f=fan(.35+i*.12,false);f.position.set(x,-.95,.44);g.add(f)}
+box(gpu,.12,.7,.12,dark,-.9,-1.7,.1);
 /* 5 вентиляторы */
 const fans=part([2.6,-.3,1.7],5);for(let i=0;i<3;i++){const f=fan(.6+i*.1);f.scale.setScalar(1.17);f.position.set(1.4,1.1-i*1.2,-.98);fans.add(f)}
 const low=part([0,-1.5,2.6],5);for(let i=0;i<3;i++){const f=fan(.2+i*.14);f.scale.setScalar(1.12);f.rotation.x=-Math.PI/2;f.position.set(-1.18+i*1.17,-2.04,.25);low.add(f)}
@@ -217,19 +298,25 @@ const sh=new T.Mesh(new T.PlaneGeometry(9,6),new T.MeshBasicMaterial({map:(()=>{
 let mob=false,w,h;function size(){w=innerWidth;h=innerHeight;mob=w<861;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 let mx=0,my=0,sx=0,sy=0;addEventListener('pointermove',e=>{mx=e.clientX/w-.5;my=e.clientY/h-.5});
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,col=new T.Color(),off=new T.Color(0x6d7787);
-let p=0,b=0,on=1,kick=0,ang=0,last=0;window.kick=()=>{kick=1};
+let T0=performance.now()/1000,rot=0,vr=0,drag=null;const free=e=>S.vis&&w>860&&!e.target.closest('a,button,input,select,textarea,label,.panel,header')&&e.clientX>w*.5;
+addEventListener('pointerdown',e=>{if(free(e)){drag=e.clientX;document.body.classList.add('grabbing')}});addEventListener('pointerup',()=>{drag=null;document.body.classList.remove('grabbing')});addEventListener('pointermove',e=>{if(drag!=null){vr=(e.clientX-drag)*.006;rot+=vr;drag=e.clientX}document.body.classList.toggle('grab',!!e.target.closest&&free(e))});
+let p=0,b=0,on=0,kick=0,ang=0,last=0;window.kick=()=>{kick=1};
+const cW=new T.Color(0xf1f4f7),cB=new T.Color(0x20252f),ST={mb:0,ssd:0,cpu:1,ram:2,cool:3,gpu:4,psu:4,box:5};let gs=1,gy=1;
+window.focusPart=a=>{kick=1;a.forEach(k=>parts.forEach(o=>{if(o.step===ST[k])o.f=1}))};
+function variant(k){const c=window.PC;if(!c)return;white.color.lerp(CASE=='black'?cB:cW,k);const b=S.build>.01;hi.forEach(([l,m])=>m.visible=!b||c.mb>=l);sticks.forEach((g,i)=>g.visible=!b||c.ram==3||i%2==1);air.visible=b&&c.air;aio.visible=!air.visible;
+ const s=b&&c.gpu<2?.675:1,y=b&&c.gpu==4?1.14:1;gs+=(s-gs)*k;gy+=(y-gy)*k;gb.scale.set(gs,gy,1);gb.position.set(-1.9*(1-gs),-.95*(1-gy),0);gf[2].visible=gs>.96}
 function loop(n){requestAnimationFrame(loop);if(!S.vis)return;const t=n/1000,dt=Math.min(.05,t-last);last=t;const k=RM?1:1-Math.exp(-dt*7);
  p+=(S.asm-p)*k;b+=(S.build-b)*k;sx+=(mx-sx)*k*.5;sy+=(my-sy)*k*.5;kick*=Math.exp(-dt*3);
  const ex=ease(cl(p/.1)),q=(p-.1)/.9*7;let mxo=0;
- parts.forEach(o=>{const home=ease(cl((q-o.step)/.72)),e=ex*(1-home);mxo=Math.max(mxo,e);o.g.position.copy(o.o).multiplyScalar(e);if(!RM)o.g.position.y+=Math.sin(t*1.2+o.step)*.06*e;o.g.rotation.set(e*.25*Math.sin(o.step*2),e*.5*Math.cos(o.step),0)});
+ parts.forEach(o=>{const home=ease(cl((q-o.step)/.72)),e=Math.max(ex*(1-home),RM?0:1-ease(cl((t-T0-.15-o.step*.2)/1.15)));mxo=Math.max(mxo,e);o.f=(o.f||0)*Math.exp(-dt*1.5);o.g.position.copy(o.o).multiplyScalar(e+(RM?0:Math.sin(Math.min(1,o.f)*Math.PI)*.2));if(!RM)o.g.position.y+=Math.sin(t*1.2+o.step)*.06*e;o.g.rotation.set(e*.25*Math.sin(o.step*2),e*.5*Math.cos(o.step),0)});
  glass.opacity=.13*(1-.6*parts.at(-1).g.position.length()/5);
- const want=p<.02||p>.985?1:p<.1?1-ex:0;on+=(want-on)*k;
+ variant(k);const want=LED.off?0:p<.02||p>.985?1:p<.1?1-ex:0;on+=(want-on)*k;
  leds.forEach(({m,u,h:hh})=>{const c=LED.color;if(c)col.set(c).multiplyScalar(.82+.18*Math.sin(t*2-u*9));else col.setHSL((t*.09+u)%1,.95,.56);if(hh){m.color.copy(col);m.opacity=on*(.38+kick*.4)}else m.color.copy(off).lerp(col,on)});
  col.set(LED.color||'#fff');if(!LED.color)col.setHSL((t*.09+.3)%1,.9,.6);l1.color.copy(col);l2.color.copy(col);l1.intensity=l2.intensity=on*(6+kick*12);
  if(!RM)spin.forEach((f,i)=>f.rotation.z-=dt*(on*9+kick*16)*(i%2?1:1.1));
  ang=RM?0:Math.sin(t*.3)*.12;const yaw=-.52+ang+sx*.35+ex*(1-cl((q-6)))*.12+b*.16;
- pc.rotation.y=yaw;pc.position.y=RM?0:Math.sin(t*.9)*.04;
- const far=(mob?25:14.2)+mxo*(mob?9:5.5)+b*.4;cam.position.set(0,1.5+sy*-1.2+mxo*.8,far);cam.lookAt(0,mxo*.1,0);
+ if(drag==null){rot+=vr;vr*=Math.exp(-dt*4);rot*=Math.exp(-dt*.35)}pc.rotation.y=yaw+rot;pc.position.y=RM?0:Math.sin(t*.9)*.04;
+ const far=(mob?25:14.2*Math.max(1,1.66/cam.aspect))+mxo*(mob?9:5.5)+b*.4;cam.position.set(0,1.5+sy*-1.2+mxo*.8,far);cam.lookAt(0,mxo*.1,0);
  const dx=mob?0:-w*.235,dy=mob?h*(.235-.045*Math.min(1,p*8)):0;cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
 document.fonts.ready.then(()=>requestAnimationFrame(loop));
 </script>

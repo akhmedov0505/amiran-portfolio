@@ -58,6 +58,18 @@ address{font-style:normal;font-size:20px}address p{margin-bottom:12px}.foot{marg
 .sec{min-height:0;padding:54svh 0 0;display:block}.sec>div{width:auto;background:var(--bg);padding:34px 20px 60px}.sec.y{padding-top:66svh}.sec.y>div{background:none;padding-bottom:90px}.years{font-size:130px}
 .cuts button span{font-size:15px;max-width:11em}.tones{gap:16px}.from,.fit,.end .g{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.word span{animation:none;opacity:1;transform:none}}
+.sec>#panel{width:min(44vw,600px)}#panel h2{font-size:clamp(40px,4.6vw,76px)}#panel p.t{margin:18px 0 10px}
+.grp{padding:16px 0;border-top:1px solid #7a3242}.grp h3{font-size:25px;margin-bottom:11px}.ch{display:flex;flex-wrap:wrap;gap:8px}.grp .tones{margin:0;gap:10px 22px}
+.ch button{min-height:44px;padding:0 17px;border-radius:22px;border:1px solid #a25c69;background:none;cursor:pointer;font-size:16px;transition:background .25s,color .25s}.ch button:hover{border-color:var(--silk)}.ch button[aria-pressed=true]{background:var(--silk);color:var(--ink);border-color:var(--silk)}
+.say{font:400 25px/1.3 Forum;margin:22px 0 24px!important;min-height:2.6em}
+textarea{font:inherit;color:inherit;border:1px solid #a87a80;border-radius:6px;background:#fffaf7;padding:12px 16px;width:100%;resize:vertical}
+.mine{margin-top:44px;border-top:2px solid var(--ink);padding-top:20px;max-width:30em}.mine p{margin:12px 0;color:#6b3f48}.mine a{text-underline-offset:5px}
+.plan{padding-top:0}.plan .lead{margin:20px 0 50px;font-size:20px;color:#6b3f48}.plan ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}
+.plan li{border-top:2px solid var(--ink);padding:22px 18px 0 0;position:relative}.plan li::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--silk);border:2px solid var(--ink)}.plan li.past{opacity:.6}.plan li.past::before,.plan li.now::before{background:var(--bg)}
+.plan b{font:400 27px/1.1 Forum;display:block;margin-bottom:10px}.plan li p{color:#6b3f48;font-size:16px}.nt{margin-top:40px!important;color:#6b3f48;font-size:15px}
+.take{padding-top:0}#take{list-style:none;margin:0;padding:0}#take li{border-top:1px solid #cfaeac}#take li:last-child{border-bottom:1px solid #cfaeac}#take label{display:flex;gap:16px;align-items:center;padding:16px 0;font-weight:400;cursor:pointer}#take input{width:24px;height:24px;flex:none;accent-color:var(--bg)}#take label:has(:checked){text-decoration:line-through;color:#6b3f48}
+.grab{cursor:grab}.grabbing{cursor:grabbing;user-select:none}
+@media(max-width:860px){.sec>#panel{width:auto;padding-top:26px}.plan ol{grid-template-columns:1fr}.plan li{border-top:0;border-left:2px solid var(--ink);padding:0 0 30px 24px}.plan li::before{left:-8px;top:4px}}
 </style>
 </head>
 <body>
@@ -66,17 +78,28 @@ address{font-style:normal;font-size:20px}address p{margin-bottom:12px}.foot{marg
 <header id="hd"><a class="logo" href="#top">Je t’aime</a><nav><a href="#cut">Фасоны</a><a href="#from">Платья</a><a href="#fit">Примерка</a><a href="#contact">Контакты</a></nav><a class="btn sm" href="tel:+998906601019">Позвонить</a></header>
 <main id="top">
 <section class="hero"><div><p>Свадебный салон в Нукусе. Платья из Турции и Ташкента.</p><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Je t’aime, свадебный салон в Нукусе</h1><div class="row"><a class="btn" href="#fit">Записаться на примерку</a><a class="btn line" href="#cut">Смотреть фасоны</a></div></div></section>
-<section class="sec" id="cut"><div><h2>Платье любого фасона</h2><p class="t">Нажми на название, и платье перекроится.</p>
-<div class="cuts" id="cuts" role="group" aria-label="Фасон платья">
-<button data-k="a" aria-pressed="true"><b>А-силуэт</b><span>плавно от талии к полу</span></button>
-<button data-k="ball" aria-pressed="false"><b>Пышное</b><span>широкая юбка, как на балу</span></button>
-<button data-k="mer" aria-pressed="false"><b>Русалка</b><span>по фигуру, расходится у колен</span></button>
-<button data-k="str" aria-pressed="false"><b>Прямое</b><span>простая линия, легко танцевать</span></button></div>
-<div class="tones" id="tones" role="group" aria-label="Оттенок"><button data-c="#ffffff" aria-pressed="true"><i style="--c:#fff"></i>Белый</button><button data-c="#f7e6c9" aria-pressed="false"><i style="--c:#f3e3c8"></i>Айвори</button><button data-c="#f3bfb8" aria-pressed="false"><i style="--c:#eec4bd"></i>Пудровый</button></div></div></section>
+<section class="sec" id="cut"><div id="panel"><h2>Платье, какое хочешь ты</h2><p class="t">Начни с главного, потом меняй любую деталь. Платье сразу перешьётся.</p>
+<div class="grp"><h3 id="h-w">Что важнее всего?</h3><div class="ch" id="wants" role="group" aria-labelledby="h-w"><button>Быть принцессой</button><button>Танцевать весь вечер</button><button>Подчеркнуть фигуру</button><button>Просто и строго</button><button>Много блеска</button></div></div>
+<div class="grp" data-g="cut"><h3 id="h-cut">Фасон</h3><div class="ch" role="group" aria-labelledby="h-cut"><button data-v="a">А-силуэт</button><button data-v="ball">Пышное</button><button data-v="mer">Русалка</button><button data-v="str">Прямое</button></div></div>
+<div class="grp" data-g="neck"><h3 id="h-neck">Вырез</h3><div class="ch" role="group" aria-labelledby="h-neck"><button data-v="heart">Сердечком</button><button data-v="v">Глубокий V</button><button data-v="line">Ровный</button></div></div>
+<div class="grp" data-g="arm"><h3 id="h-arm">Плечи</h3><div class="ch" role="group" aria-labelledby="h-arm"><button data-v="no">Открытые</button><button data-v="strap">Тонкие бретели</button><button data-v="off">Спущенные рукава</button></div></div>
+<div class="grp" data-g="train"><h3 id="h-train">Шлейф</h3><div class="ch" role="group" aria-labelledby="h-train"><button data-v="0">Без шлейфа</button><button data-v="1">Короткий</button><button data-v="2">Длинный</button></div></div>
+<div class="grp" data-g="lace"><h3 id="h-lace">Кружево</h3><div class="ch" role="group" aria-labelledby="h-lace"><button data-v="0">Гладкое</button><button data-v="1">Немного</button><button data-v="2">Много</button></div></div>
+<div class="grp" data-g="belt"><h3 id="h-belt">Пояс</h3><div class="ch" role="group" aria-labelledby="h-belt"><button data-v="0">Без пояса</button><button data-v="1">Атласный</button><button data-v="2">С жемчугом</button></div></div>
+<div class="grp" data-g="veil"><h3 id="h-veil">Фата</h3><div class="ch" role="group" aria-labelledby="h-veil"><button data-v="0">Без фаты</button><button data-v="1">До локтя</button><button data-v="2">До пола</button></div></div>
+<div class="grp"><h3 id="h-tone">Оттенок</h3><div class="tones" id="tones" role="group" aria-labelledby="h-tone"><button data-c="#ffffff"><i style="--c:#fff"></i>Белый</button><button data-c="#f7e6c9"><i style="--c:#f3e3c8"></i>Айвори</button><button data-c="#f3bfb8"><i style="--c:#eec4bd"></i>Пудровый</button><button data-c="#d9c3a5"><i style="--c:#cdb08c"></i>Шампань</button></div></div>
+<p class="say" id="say" role="status"></p>
+<div class="row"><a class="btn" href="#fit">Записаться на примерку</a><button class="btn line" id="reset">Начать заново</button></div></div></section>
 <section class="sec r y"><div class="rv"><span class="years">17</span><h2>лет нам доверяют</h2></div></section>
 <section class="solidsec" id="from"><h2 class="rv">Откуда платья</h2><div class="from"><article class="rv"><h3>Турция</h3><p>Готовые модели привозят в салон. Их можно посмотреть и примерить в Нукусе, никуда не уезжая.</p></article><article class="rv" style="--d:.12s"><h3>Ташкент</h3><p>Платья из столицы. Что есть сейчас, видно в Instagram салона: туда выкладывают новые модели и фото невест.</p></article></div></section>
-<section class="solidsec" id="fit" style="padding-top:0"><div class="fit"><div class="rv"><h2>Примерка</h2><p class="t">Укажи день свадьбы. Сайт составит сообщение, его останется отправить салону.</p></div>
-<form class="rv" id="form"><label>День свадьбы<input type="date" id="date" required></label><label>Фасон<select id="fs"><option value="a">А-силуэт</option><option value="ball">Пышное</option><option value="mer">Русалка</option><option value="str">Прямое</option></select></label><p id="left" aria-live="polite"></p><div class="row"><button class="btn">Скопировать сообщение</button><a class="btn line" href="https://t.me/GulnurSabina" target="_blank" rel="noopener">Открыть Telegram</a></div><p id="ok" role="status"></p></form></div></section>
+<section class="solidsec" id="fit" style="padding-top:0"><div class="fit"><div class="rv"><h2>Примерка</h2><p class="t">Заполни, и сайт составит сообщение. Останется отправить его салону.</p><div class="mine"><h3>Твоё платье</h3><p id="mine"></p><a href="#cut">Изменить платье</a></div></div>
+<form class="rv" id="form"><label>Как тебя зовут<input id="name" maxlength="40" autocomplete="given-name"></label><label>День свадьбы<input type="date" id="date" required></label><p id="left" aria-live="polite"></p>
+<label>Когда удобно прийти<select id="when"><option>в любое время</option><option>утром, до 13:00</option><option>днём, после 14:00</option><option>в выходные</option></select></label>
+<label>Размер, если знаешь<input id="size" maxlength="20" placeholder="Например: 44"></label>
+<label>Что ещё важно<textarea id="own" rows="3" maxlength="300" placeholder="Бюджет, рост, каблук, закрытая спина или рукава"></textarea></label>
+<div class="row"><button class="btn">Отправить в Telegram</button><button type="button" class="btn line" id="copy">Скопировать</button></div><p id="ok" role="status"></p></form></div></section>
+<section class="solidsec plan"><h2 class="rv">План до свадьбы</h2><p class="lead rv" id="planlead">Выбери день свадьбы выше, и здесь появятся твои даты.</p><ol id="plan"></ol><p class="nt rv">Это общий совет по срокам. Сроки пошива и подгонки назовёт салон.</p></section>
+<section class="solidsec take"><div class="fit"><h2 class="rv">Что взять на примерку</h2><ul class="rv" id="take"><li><label><input type="checkbox">Туфли на том каблуке, в котором будешь</label></li><li><label><input type="checkbox">Гладкое бельё светлого цвета</label></li><li><label><input type="checkbox">Резинку, чтобы собрать волосы</label></li><li><label><input type="checkbox">Фото платьев, которые нравятся</label></li><li><label><input type="checkbox">Одного или двух близких, чьё мнение важно</label></li></ul></div></section>
 <section class="end" id="contact"><h2 class="rv">Ждём в салоне</h2><div class="g"><div class="rv"><a class="tel" href="tel:+998906601019">+998 90 660 10 19</a><div class="row" style="margin-top:30px"><a class="btn" href="https://www.instagram.com/jetaime.nukus/" target="_blank" rel="noopener">Instagram</a><a class="btn line" href="https://www.google.com/maps?q=42.4637841,59.6084360" target="_blank" rel="noopener">Показать на карте</a></div></div>
 <address class="rv"><p>Нукус, улица Т. Каипбергенова</p><p>Каждый день 09:00–19:00, перерыв 13:00–14:00</p></address></div>
 <p class="foot">Концепт сайта, автор Амиран Ахмедов. Это не официальный сайт салона: данные взяты из его Instagram и OpenStreetMap, часы работы лучше уточнить по телефону.</p></section>
@@ -84,19 +107,29 @@ address{font-style:normal;font-size:20px}address p{margin-bottom:12px}.foot{marg
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-window.D={cut:'a',tone:'#ffffff'};
-function setCut(k){D.cut=k;$$('#cuts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));$('#fs').value=k;left()}
-$$('#cuts button').forEach(b=>b.onclick=()=>setCut(b.dataset.k));$('#fs').onchange=e=>setCut(e.target.value);
-$$('#tones button').forEach(b=>b.onclick=()=>{D.tone=b.dataset.c;$$('#tones button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+const D0={cut:'a',neck:'heart',arm:'no',train:'1',lace:'1',belt:'0',veil:'0',tone:'#ffffff'};window.D={...D0};
+const NM={cut:{a:'А-силуэт',ball:'пышное',mer:'русалка',str:'прямое'},neck:{heart:'вырез сердечком',v:'глубокий V-вырез',line:'ровный вырез'},arm:{no:'открытые плечи',strap:'тонкие бретели',off:'спущенные рукава'},train:['без шлейфа','короткий шлейф','длинный шлейф'],lace:['гладкое, без кружева','немного кружева','много кружева'],belt:['','атласный пояс','пояс с жемчугом'],veil:['','фата до локтя','фата до пола'],tone:{'#ffffff':'белый цвет','#f7e6c9':'цвет айвори','#f3bfb8':'пудровый цвет','#d9c3a5':'цвет шампань'}};
+const WANT={'Быть принцессой':{cut:'ball',neck:'heart',arm:'off',train:'2',lace:'2',belt:'0',veil:'2'},'Танцевать весь вечер':{cut:'a',neck:'line',arm:'strap',train:'0',lace:'1',belt:'1',veil:'0'},'Подчеркнуть фигуру':{cut:'mer',neck:'v',arm:'strap',train:'1',lace:'2',belt:'0',veil:'0'},'Просто и строго':{cut:'str',neck:'line',arm:'no',train:'0',lace:'0',belt:'0',veil:'1'},'Много блеска':{cut:'a',neck:'heart',arm:'strap',train:'1',lace:'2',belt:'2',veil:'1'}};
+const words=()=>['cut','neck','arm','train','lace','belt','veil','tone'].map(k=>NM[k][D[k]]).filter(Boolean).join(', ');
+function hint(){const {cut,train,arm,veil,belt,lace}=D;return train=='2'&&cut!='ball'?'Длинный шлейф красив в загсе и на фото. Для танцев спроси, можно ли его подколоть.':cut=='ball'?'Пышная юбка занимает много места. На примерке попробуй в ней сесть и пройти в дверь.':cut=='mer'?'В русалке шаг короче. На примерке пройдись, сядь и потанцуй.':arm=='off'?'Спущенные рукава мешают поднять руки. Проверь это на примерке.':veil=='2'&&lace=='2'?'Если на платье много кружева, фату лучше взять гладкую.':cut=='str'?'В прямом платье легко двигаться весь вечер.':'А-силуэт удобен и для танцев, и для фото.'}
+function show(){$$('.grp[data-g]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',D[g.dataset.g]==b.dataset.v)));$$('#tones button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==D.tone));$$('#wants button').forEach(b=>b.setAttribute('aria-pressed',Object.entries(WANT[b.textContent]).every(([k,v])=>D[k]==v)));$('#say').textContent=hint();const w=words();$('#mine').textContent=w[0].toUpperCase()+w.slice(1)+'.';try{localStorage.setItem('jt',JSON.stringify(D))}catch{}}
+$$('.grp[data-g]').forEach(g=>g.onclick=e=>{if(e.target.dataset.v){D[g.dataset.g]=e.target.dataset.v;show()}});
+$('#wants').onclick=e=>{const w=WANT[e.target.textContent];if(w&&e.target.tagName=='BUTTON'){Object.assign(D,w);show()}};
+$$('#tones button').forEach(b=>b.onclick=()=>{D.tone=b.dataset.c;show()});$('#reset').onclick=()=>{Object.assign(D,D0);show()};
+try{const s=JSON.parse(localStorage.getItem('jt'));if(s)for(const k in D0)if(NM[k][s[k]]!=null)D[k]=s[k]}catch{}show();
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('#date').min=iso(new Date());
 const pl=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
 function left(){const v=$('#date').value;if(!v){$('#left').textContent='';return}const n=Math.round((new Date(v+'T00:00')-new Date(iso(new Date())+'T00:00'))/864e5);$('#left').textContent=n<0?'Эта дата уже прошла':n==0?'Свадьба сегодня!':`До свадьбы ${n} ${pl(n,'день','дня','дней')}`}
-$('#date').oninput=left;
-$('#form').onsubmit=async e=>{e.preventDefault();const d=new Date($('#date').value+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),m=`Здравствуйте! Хочу записаться на примерку. Свадьба ${d}, фасон: ${$('#fs').selectedOptions[0].text.toLowerCase()}. Когда можно прийти?`;
- try{await navigator.clipboard.writeText(m);$('#ok').textContent='Скопировано. Вставь сообщение в чат салона.'}catch{$('#ok').textContent=m}};
+const PLAN=[[6,'Выбираешь платье','Первая примерка, фасон и заказ.'],[3,'Туфли и фата','Их нужно знать до подгонки по длине.'],[1.5,'Подгонка','Платье подшивают точно по тебе.'],[.5,'Последняя примерка','Проверь всё вместе: туфли, украшения, фату.'],[.1,'Забираешь платье','Повесь его в чехле, вдали от солнца.']];
+function plan(){const v=$('#date').value,now=new Date(iso(new Date())+'T00:00');let f=false;$('#plan').innerHTML=PLAN.map(([m,a,b])=>{let h=m>=1?`За ${m==6?'полгода':m==3?'3 месяца':'полтора месяца'}`:m==.5?'За 2 недели':'За 3 дня',c='';if(v){const d=new Date(v+'T00:00');if(m>=1)d.setMonth(d.getMonth()-Math.floor(m)),d.setDate(d.getDate()-(m%1)*30);else d.setDate(d.getDate()-(m==.5?14:3));h=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});if(d<now)c='past';else if(!f){f=true;c='now'}}return`<li class="${c}"><b>${h}</b><h3 style="font-size:23px;margin-bottom:8px">${a}</h3><p>${b}</p></li>`}).join('');
+ $('#planlead').textContent=!v?'Выбери день свадьбы выше, и здесь появятся твои даты.':new Date(v+'T00:00')<new Date(now.getTime()+182*864e5)?'Часть сроков уже прошла, поэтому напиши салону поскорее.':'Времени достаточно, можно выбирать спокойно.'}
+$('#date').oninput=()=>{left();plan()};plan();
+const msg=()=>{const v=$('#date').value,n=$('#name').value.trim(),s=$('#size').value.trim(),o=$('#own').value.trim();return`Здравствуйте!${n?` Меня зовут ${n}.`:''} Хочу записаться на примерку.${v?`\nСвадьба: ${new Date(v+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}).replace(/\s*г\.$/,' года')}.`:''}\nХочу платье: ${words()}.${s?`\nРазмер: ${s}.`:''}\nУдобно прийти: ${$('#when').value}.${o?`\n${o}`:''}\nКогда можно прийти?`};
+$('#form').onsubmit=e=>{e.preventDefault();window.open('https://t.me/GulnurSabina?text='+encodeURIComponent(msg()),'_blank','noopener');$('#ok').textContent='Telegram открыт. Проверь сообщение и нажми «Отправить».'};
+$('#copy').onclick=async()=>{const m=msg();try{await navigator.clipboard.writeText(m);$('#ok').textContent='Скопировано.'}catch{$('#ok').textContent=m}};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv').forEach(e=>io.observe(e));
 window.S={a:0,b:0,vis:true};
-function sc(){const h=innerHeight,y=scrollY,c=$('#cut').offsetTop,n=$('.sec.r').offsetTop,f=$('#from').offsetTop,q=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));S.a=q(y,0,c*.9);S.b=q(y,c+h*.35,n+h*.1);S.vis=y<f;$('#word').style.transform=`translateY(${-y*.35}px)`;$('#word').style.opacity=1-q(y,h*.1,h*.7);$('#hd').classList.toggle('solid',y>f-70||(innerWidth<861&&y>h*.5))}
+function sc(){const h=innerHeight,y=scrollY,c=$('#cut').offsetTop,n=$('.sec.r').offsetTop,f=$('#from').offsetTop,q=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));S.a=q(y,0,c*.9);S.b=q(y,c+h*.35,n+h*.1);S.vis=y<f;{const e=$('#panel'),q=innerWidth<861?Math.max(0,h*.5-e.getBoundingClientRect().top):0;e.style.clipPath=q?`inset(${q}px 0 0 0)`:''}$('#word').style.transform=`translateY(${-y*.35}px)`;$('#word').style.opacity=1-q(y,h*.1,h*.7);$('#hd').classList.toggle('solid',y>c-60||(innerWidth<861&&y>h*.5))}
 addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);sc();
 </script>
 <script type="module">
@@ -111,12 +144,12 @@ const g=new T.Group();scene.add(g);
 /* профиль: высоты и полуширина платья по фасонам */
 const Y=[0,.2,.4,.6,.84,.94,1.03,1.12,1.24,1.36];const top_=[.150,.122,.137,.166,.160];
 const CUT={a:{r:[.56,.49,.415,.335,.235],f:.05,tr:.18},ball:{r:[.80,.79,.735,.62,.40],f:.062,tr:.12},mer:{r:[.60,.36,.205,.19,.192],f:.06,tr:.42},str:{r:[.275,.25,.225,.208,.190],f:.016,tr:.10}};
-const cur={r:[...CUT.a.r],f:.05,tr:.18};
+const cur={r:[...CUT.a.r],f:.05,tr:.18,sw:1,vn:0,la:.6,ve:0,vl:0,st:0,of:0,be:0},TR=[.03,.2,.62];
 function prof(y){const v=[...cur.r,...top_];let i=0;while(i<Y.length-2&&y>Y[i+1])i++;const h=Y[i+1]-Y[i],t=(y-Y[i])/h,sl=j=>j<=0?(v[1]-v[0])/(Y[1]-Y[0]):j>=Y.length-1?(v[j]-v[j-1])/(Y[j]-Y[j-1]):(v[j+1]-v[j-1])/(Y[j+1]-Y[j-1]);const m0=sl(i)*h,m1=sl(i+1)*h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*v[i]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*v[i+1]+(t3-t2)*m1}
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* th=0 перед (+z). Точка поверхности платья */
 function surf(th,v,t,off,o){const c=Math.cos(th),s=Math.sin(th),front=Math.max(0,c);
- const sweet=.028*Math.exp(-((Math.abs(th)-.42)**2)/.045)-.035*Math.exp(-(th*th)/.02),yT=1.30+sweet-.075*sm(.3,1,-c),y=v*yT;
+ const sweet=cur.sw*(.028*Math.exp(-((Math.abs(th)-.42)**2)/.045)-.035*Math.exp(-(th*th)/.02))+cur.vn*(.03*Math.exp(-((Math.abs(th)-.62)**2)/.07)-.105*Math.exp(-(th*th)/.05)),yT=1.30+sweet-.075*sm(.3,1,-c),y=v*yT;
  let r=prof(y);const k=1-sm(.25,1.0,y),am=cur.f*k*Math.sqrt(r/.5);
  r+=am*(.6*Math.sin(th*11+Math.sin(th*3)*1.2+y*1.3)+.34*Math.sin(th*19+1.7-y*2)+.2*Math.sin(th*31+y*3));
  r+=k*k*.012*Math.sin(th*5+t*1.1-y*4);
@@ -147,21 +180,34 @@ const linen=new T.MeshStandardMaterial({color:0xb99a86,roughness:.9}),brass=new 
  const cap=new T.Mesh(new T.LatheGeometry([[0,0],[.052,0],[.054,.012],[.03,.024],[.012,.034],[.012,.05],[.021,.066],[.014,.084],[0,.09]].map(a=>new T.Vector2(...a)),40),brass);cap.position.set(0,1.54,-.012);cap.castShadow=true;g.add(cap);
  [-1,1].forEach(s=>{const d=new T.Mesh(new T.SphereGeometry(.047,28,20),brass);d.scale.set(.22,1.05,.8);d.position.set(s*.178,1.335,-.006);d.rotation.z=s*.22;g.add(d)})}
 const flo=new T.Mesh(new T.CircleGeometry(3,64),new T.ShadowMaterial({opacity:.38,color:0x1a0206}));flo.rotation.x=-Math.PI/2;flo.position.y=-.005;flo.receiveShadow=true;g.add(flo);
+/* бретели, рукава, пояс, фата */
+const tube=(pts,rad,m,cl,sy=1)=>{const x=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),cl),90,rad,12,cl),m);x.castShadow=true;return x};
+const straps=new T.Group(),offs=new T.Group(),belt=new T.Group(),beads=new T.Group();g.add(straps,offs,belt,beads);
+[-1,1].forEach(s=>{straps.add(tube([[s*.088,1.28,.128],[s*.1,1.345,.108],[s*.107,1.405,.066],[s*.106,1.432,.0],[s*.103,1.39,-.076],[s*.09,1.3,-.118],[s*.082,1.2,-.118]],.0055,satin,false));
+ for(let i=0;i<4;i++){const y=1.262+i*.017,k=1+Math.sin(i*1.1)*.05;offs.add(tube([[s*.115,y-.01,.118],[s*.185,y+.012,.078],[s*.232*k,y+.004,.0],[s*.19,y-.004,-.078],[s*.112,y-.03,-.112]],.0135,satin,false))}});
+{const P=[],n=48;for(let i=0;i<n;i++){surf((i/n*2-1)*Math.PI,1.03/1.3,0,.006,o);P.push([o[0],1.03,o[2]])}for(let i=-2;i<3;i++)belt.add(tube(P.map(p=>[p[0]*(1+.004*(2-Math.abs(i))),p[1]+i*.0085,p[2]*(1+.004*(2-Math.abs(i)))]),.0062,satin,true));
+ const bg=new T.SphereGeometry(.0068,14,10);for(let i=0;i<120;i++){const q=i%60/60*n,a=P[q|0],b=P[((q|0)+1)%n],f=q%1,m=new T.Mesh(bg,pearl.material);m.position.set((a[0]+(b[0]-a[0])*f)*1.035,1.03+(i<60?.0075:-.0075),(a[2]+(b[2]-a[2])*f)*1.035);beads.add(m)}}
+const VU=90,VV=60,vg=new T.PlaneGeometry(1,1,VU,VV),veilM=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false,roughness:.8,envMapIntensity:.9}),veil=new T.Mesh(vg,veilM),edge=new T.Mesh(new T.BufferGeometry(),new T.MeshStandardMaterial({color:0xffffff,roughness:.6,side:T.DoubleSide}));veil.frustumCulled=edge.frustumCulled=false;veil.renderOrder=4;g.add(veil,edge);
+{const e=new Float32Array((2*VV+VU+1)*2*3),ix=[];for(let i=0;i<2*VV+VU;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}edge.geometry.setAttribute('position',new T.BufferAttribute(e,3));edge.geometry.setIndex(ix)}
+function fillVeil(t){const p=vg.attributes.position.array,bot=1.0-.97*cur.vl;let q=0;const at=(j,i)=>(j*(VU+1)+i)*3;for(let j=0;j<=VV;j++){const v=j/VV,y=1.6-(1.6-bot)*v**1.1;const out=.055+.2*sm(1.6,1.36,y)+.02,tg=Math.max(prof(Math.max(0,y))+.075,.235),rr=out+Math.max(0,tg-out)*sm(1.32,.82,y);for(let i=0;i<=VU;i++){const u=i/VU*2-1,a=u*(1.35+.12*(1-v)),f=1+(.03+.05*v)*Math.sin(u*34+Math.sin(u*9))+.012*Math.sin(t*1.2+u*5+v*4)*v;let x=Math.sin(a)*rr*f,z=-Math.cos(a)*rr*f*(y>1.1?.86:.97)-.012;z-=Math.max(0,Math.cos(a))**1.5*(cur.tr+.06)*(1-sm(0,.62,y))**1.6;p[q++]=x;p[q++]=y;p[q++]=z}}
+ vg.attributes.position.needsUpdate=true;vg.computeVertexNormals();const E=edge.geometry.attributes.position.array;let k=0;const put=(a,b)=>{for(const s of[0,.045]){E[k++]=p[a]+(p[b]-p[a])*s*4;E[k++]=p[a+1]+(p[b+1]-p[a+1])*s*4;E[k++]=p[a+2]+(p[b+2]-p[a+2])*s*4}};for(let j=0;j<VV;j++)put(at(j,0),at(j,1));for(let i=0;i<=VU;i++)put(at(VV,i),at(VV-1,i));for(let j=VV-1;j>=0;j--)put(at(j,VU),at(j,VU-1));edge.geometry.attributes.position.needsUpdate=true}
+const pop=(m,v)=>{m.visible=v>.02;m.scale.setScalar(.9+.1*v)};
 /* лепестки */
 const ns=RM?0:22,pg=new T.PlaneGeometry(.045,.06,4,4);{const p=pg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setX(i,p.getX(i)*(1-.75*Math.abs(y/.03)**2.2));p.setZ(i,(p.getX(i)**2)*9+y*y*4)}pg.computeVertexNormals()}
 const pet=new T.InstancedMesh(pg,new T.MeshStandardMaterial({color:0xf5d3cc,emissive:0x8a4a4a,roughness:.7,side:T.DoubleSide}),Math.max(1,ns));pet.count=ns;pet.frustumCulled=false;scene.add(pet);const e=new T.Object3D();
 let w,h,mob;function size(){w=innerWidth;h=innerHeight;mob=w<861;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
-let mx=0,sx=0,A=0,Bv=0,last=0,spin=0,pc_='a';addEventListener('pointermove',v=>{mx=v.clientX/w-.5});
+let rot=0,vr=0,drag=null;const free=e=>S.vis&&w>860&&e.target.closest&&!e.target.closest('a,button,#panel,header,p')&&Math.abs(S.a)>=0;addEventListener('pointerdown',e=>{if(free(e)){drag=e.clientX;document.body.classList.add('grabbing')}});addEventListener('pointerup',()=>{drag=null;document.body.classList.remove('grabbing')});addEventListener('pointermove',e=>{if(drag!=null){vr=(e.clientX-drag)*.007;rot+=vr;drag=e.clientX}document.body.classList.toggle('grab',!!free(e))});
+let mx=0,sx=0,A=0,Bv=0,last=0,spin=0,pc_=D.cut;addEventListener('pointermove',v=>{mx=v.clientX/w-.5});
 const tone=new T.Color();
 function loop(n){requestAnimationFrame(loop);if(!S.vis)return;const t=RM?0:n/1000,dt=Math.min(.05,n/1000-last);last=n/1000;const k=RM?1:1-Math.exp(-dt*5);
- A+=(S.a-A)*k;Bv+=(S.b-Bv)*k;sx+=(mx-sx)*k*.6;const c=CUT[D.cut],m=RM?1:1-Math.exp(-dt*3.6);cur.r=cur.r.map((v,i)=>v+(c.r[i]-v)*m);cur.f+=(c.f-cur.f)*m;cur.tr+=(c.tr-cur.tr)*m;
+ A+=(S.a-A)*k;Bv+=(S.b-Bv)*k;sx+=(mx-sx)*k*.6;const c=CUT[D.cut],m=RM?1:1-Math.exp(-dt*3.6);cur.r=cur.r.map((v,i)=>v+(c.r[i]-v)*m);cur.f+=(c.f-cur.f)*m;cur.tr+=(TR[D.train]*(D.cut=='str'?.75:1)-cur.tr)*m;const to=(k_,v)=>cur[k_]+=(v-cur[k_])*m;to('sw',D.neck=='heart'?1:0);to('vn',D.neck=='v'?1:0);to('la',[0,.55,1][D.lace]);to('ve',D.veil=='0'?0:1);if(D.veil!='0')to('vl',D.veil=='2'?1:0);to('st',D.arm=='strap'?1:0);to('of',D.arm=='off'?1:0);to('be',D.belt=='0'?0:1);tulle.opacity=cur.la;over.visible=cur.la>.02;pearl.count=Math.round(150+370*cur.la);
  if(D.cut!=pc_){pc_=D.cut;if(!RM)spin+=Math.PI*2}const ds=spin*(1-Math.exp(-dt*2.6));spin-=ds;
- fill(G1,0,t);fill(G2,.006,t);tone.set(D.tone);satin.color.lerp(tone,k);tulle.color.lerp(tone,k);
+ fill(G1,0,t);fill(G2,.006,t);tone.set(D.tone);satin.color.lerp(tone,k);tulle.color.lerp(tone,k);straps.visible=cur.st>.5;offs.visible=cur.of>.5;pop(belt,1);belt.visible=cur.be>.5;beads.visible=belt.visible&&D.belt=='2';veil.visible=edge.visible=cur.ve>.02;if(veil.visible){fillVeil(t);veilM.opacity=.3*cur.ve;edge.material.transparent=true;edge.material.opacity=.75*cur.ve}
  ps.forEach((p,i)=>{surf(p.th,p.v,t,.008,o);mt.makeTranslation(o[0],o[1],o[2]);pearl.setMatrixAt(i,mt)});pearl.instanceMatrix.needsUpdate=true;
- g.rotation.y=.38+Math.sin(t*.25)*.22+sx*.5-spin+Bv*2.5;
- for(let i=0;i<ns;i++){const a=i*1.7,sp=.05+(i%7)*.012;e.position.set(Math.sin(a*3.1)*1.9+Math.sin(t*.5+a)*.14,1.9-((t*sp+i*.137)%1)*2.1,Math.cos(a*2.3)*1.1);e.rotation.set(t*.6+a,t*.4+a*2,a);e.updateMatrix();pet.setMatrixAt(i,e.matrix)}pet.instanceMatrix.needsUpdate=true;
- const z=mob?7.5:4.05+A*.25-Bv*.55;cam.position.set(0,.98+Bv*.25,z);cam.lookAt(0,.78+Bv*.14,0);
- const dx=mob?0:w*(.165-.375*A+.43*Bv),dy=mob?h*(.15+.035*A):h*.02;cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
+ g.rotation.y=.38+Math.sin(t*.25)*.22+sx*.5-spin+Bv*2.5+rot;if(drag==null){rot+=vr;vr*=Math.exp(-dt*4);rot*=Math.exp(-dt*.3)}
+ for(let i=0;i<ns;i++){const a=i*1.7,sp=.05+(i%7)*.012;e.position.set(Math.sin(a*3.1)*(mob?1.9:1.9-1.25*Math.min(1,A*1.2))+Math.sin(t*.5+a)*.14,1.9-((t*sp+i*.137)%1)*2.1,Math.cos(a*2.3)*1.1);e.rotation.set(t*.6+a,t*.4+a*2,a);e.updateMatrix();pet.setMatrixAt(i,e.matrix)}pet.instanceMatrix.needsUpdate=true;
+ const z=mob?7.5:(4.05+A*.5-Bv*.7)*Math.max(1,1.6/cam.aspect);cam.position.set(0,.98+Bv*.25,z);cam.lookAt(0,.78+Bv*.14,0);
+ const dx=mob?0:w*(.165-.375*A+.43*Bv),dy=mob?h*(.15+.035*A):h*(.02-.05*A+.03*Bv);cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
 requestAnimationFrame(loop);
 </script>
 </body></html>
