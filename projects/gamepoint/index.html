@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GamePoint: сборка игровых компьютеров в Ташкенте</title>
+<meta name="description" content="Игровые и рабочие компьютеры под бюджет, периферия и обслуживание. Ташкент, Самарканд Дарвоза.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@500..800&family=Onest:wght@400..700&display=swap">
+<style>
+:root{--bg:#e6ebf1;--ink:#0d1626;--mute:#4c596e;--blue:#1a56f0;--line:#c3ccd8;--card:#f7f9fb;--led:#1a7bff;--pad:clamp(20px,5vw,80px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Tektur,sans-serif;font-weight:700;line-height:1.04;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(40px,5.5vw,92px)}h2{font-size:clamp(34px,4.6vw,72px)}h3{font-size:clamp(24px,2.2vw,34px)}
+p{margin:0;text-wrap:pretty}a{color:inherit}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:32px;padding:16px var(--pad);transition:background .3s}
+header.solid{background:var(--bg)}
+.logo{font:800 24px Tektur;text-decoration:none;margin-right:auto}
+.logo i{font-style:normal;color:var(--blue)}
+nav{display:flex;gap:26px}nav a{text-decoration:none;font-size:16px;white-space:nowrap}nav a:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:8px;border:0;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .2s,background .2s}
+.btn:hover{background:#0d42c9}.btn:active{transform:scale(.97)}
+.btn.alt{background:var(--ink)}.btn.sm{min-height:44px;padding:0 18px;font-size:16px}
+main{position:relative;z-index:1}
+.hero{min-height:100svh;display:flex;align-items:center;padding:100px var(--pad) 60px}
+.hero>div{max-width:min(50vw,760px)}.hero p{font-size:clamp(18px,1.5vw,23px);color:var(--mute);margin:26px 0 34px;max-width:32em}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.asm{height:760vh;position:relative}
+.stick{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:0 var(--pad)}
+.steps{position:relative;width:min(38vw,480px);height:300px}
+.step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(28px);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.step.on{opacity:1;transform:none}.step.past{transform:translateY(-28px)}
+.step p{margin-top:16px;color:var(--mute);font-size:20px}
+.bar{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.bar i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.bar i::after{content:"";display:block;height:100%;background:var(--blue);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.builds{min-height:130svh;padding:120px var(--pad);display:flex;align-items:center}
+.panel{width:min(50vw,680px)}
+.panel>p{color:var(--mute);margin:18px 0 30px}
+.price{font:800 clamp(60px,8vw,124px)/1 Tektur;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:12px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--blue) var(--f,0%),var(--line) var(--f,0%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:8px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:8px;background:var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+dl{margin:28px 0;display:grid;grid-template-columns:max-content 1fr;gap:0 26px}
+dt,dd{margin:0;padding:11px 0;border-top:1px solid var(--line)}dt{color:var(--mute)}dd{font-weight:600}
+.leds{display:flex;align-items:center;gap:10px;margin:0 0 28px;flex-wrap:wrap}.leds span{margin-right:8px;color:var(--mute)}
+.leds button{width:44px;height:44px;border-radius:8px;border:3px solid transparent;background:var(--c);background-clip:padding-box;cursor:pointer}.leds button[aria-pressed=true]{border-color:var(--ink)}
+.note{font-size:15px;color:var(--mute);margin-top:16px}
+.solidsec{background:var(--card);padding:clamp(80px,10vw,150px) var(--pad)}
+.serv{display:grid;grid-template-columns:1fr 1.5fr;gap:clamp(32px,6vw,110px)}
+.serv ul{list-style:none;margin:0;padding:0}.serv li{padding:26px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.25fr;gap:24px}.serv li:last-child{border-bottom:1px solid var(--line)}
+.serv li p{color:var(--mute)}
+.league{background:var(--blue);color:#fff}
+.league p.lead{max-width:36em;margin:24px 0 60px;font-size:20px}
+.podium{display:grid;grid-template-columns:2.4fr 1.8fr 1.5fr;gap:14px;align-items:end}
+.podium div{background:#fff;color:var(--ink);border-radius:10px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;transform-origin:50% 100%}
+.podium div:nth-child(1){height:330px}.podium div:nth-child(2){height:235px}.podium div:nth-child(3){height:170px}
+.podium b{font:800 clamp(24px,3vw,50px)/1 Tektur;white-space:nowrap;font-variant-numeric:tabular-nums}
+.contact{background:var(--ink);color:#fff;padding-bottom:40px}
+.cgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:60px;margin-top:48px}
+.contact .big{font:700 clamp(30px,4.2vw,64px)/1.1 Tektur;text-decoration:none;display:block;margin-bottom:12px;white-space:nowrap}.contact .big:hover{color:#8fb1ff}
+.contact address{font-style:normal;font-size:20px}.contact address p{margin-bottom:14px}
+.contact .row{margin-top:28px}.contact .btn.alt{background:#24314a}
+.foot{margin-top:90px;padding-top:24px;border-top:1px solid #2b3850;color:#a7b2c6;font-size:15px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+.podium .rv{transform:scaleY(.1)}.podium .rv.in{transform:none}
+@media(max-width:860px){
+ body{font-size:17px}nav{display:none}header{padding:12px 20px}
+ .hero{align-items:flex-end;padding-bottom:44px}.hero>div{max-width:none}.hero p{margin:16px 0 22px}
+ .stick{align-items:flex-end;padding-bottom:70px}.steps{width:100%;height:190px}.step{justify-content:flex-end}.step p{font-size:17px;margin-top:10px}
+ .builds{padding:56svh 0 0;display:block}.panel{width:auto;background:var(--card);padding:36px 20px 56px;border-radius:18px 18px 0 0}
+ .serv,.cgrid{grid-template-columns:1fr}.serv li{grid-template-columns:1fr;gap:8px}
+ .podium{grid-template-columns:1fr}.podium div,.podium div:nth-child(n){height:auto;flex-direction:row;align-items:center}.podium div:nth-child(2){width:86%}.podium div:nth-child(3){width:72%}
+ dl{gap:0 18px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv,.step{transition:none;transform:none!important}.rv{opacity:1}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header id="hd"><a class="logo" href="#top">GAME<i>POINT</i></a>
+<nav><a href="#asm">Как собираем</a><a href="#builds">Сборки</a><a href="#service">Услуги</a><a href="#contact">Контакты</a></nav>
+<a class="btn sm" href="tel:+998336009900">Позвонить</a></header>
+<main id="top">
+<section class="hero"><div>
+<h1>Соберём компьютер под твой бюджет</h1>
+<p>Для игр, стримов, монтажа и 3D. Назови сумму, а специалисты GamePoint в Ташкенте подберут детали и всё соберут.</p>
+<div class="row"><a class="btn" href="#builds">Подобрать сборку</a><a class="btn alt" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Написать в Telegram</a></div>
+</div></section>
+<section class="asm" id="asm" aria-label="Как собирается компьютер"><div class="stick">
+<div class="steps" id="steps">
+<div class="step"><h2>Материнская плата</h2><p>Встаёт в корпус первой. К ней подключается всё остальное.</p></div>
+<div class="step"><h2>Процессор</h2><p>Считает физику, ботов и всё, что открыто в фоне.</p></div>
+<div class="step"><h2>Память</h2><p>32 ГБ хватает, чтобы игра, стрим и браузер не мешали друг другу.</p></div>
+<div class="step"><h2>Охлаждение</h2><p>Вода забирает тепло у процессора и отдаёт его радиатору наверху.</p></div>
+<div class="step"><h2>Видеокарта</h2><p>Рисует каждый кадр. От неё сильнее всего зависят FPS.</p></div>
+<div class="step"><h2>Вентиляторы</h2><p>Гонят свежий воздух снизу вверх, чтобы детали не перегревались.</p></div>
+<div class="step"><h2>Стекло и запуск</h2><p>Закрываем корпус, включаем и проверяем.</p></div>
+</div><div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
+<section class="builds" id="builds"><div class="panel">
+<h2>Сколько готов потратить?</h2><p>Это настоящие сборки, которые магазин показывал в своём Telegram.</p>
+<div class="price" id="price" aria-live="polite">$820</div>
+<input type="range" id="rng" min="0" max="4" step="1" value="1" aria-label="Бюджет сборки">
+<div class="ticks"><span>$700</span><span>$820</span><span>$1610</span><span>$1640</span><span>$4200</span></div>
+<dl id="spec"></dl>
+<div class="leds" id="leds" role="group" aria-label="Цвет подсветки"><span>Подсветка</span></div>
+<a class="btn" id="ask" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Спросить про эту сборку</a>
+<p class="note">Цены из постов магазина за 2024 год. Сегодняшнюю цену уточняй в магазине.</p>
+</div></section>
+<section class="solidsec" id="service"><div class="serv"><h2 class="rv">Не только сборка</h2><ul>
+<li class="rv"><h3>Периферия</h3><p>Клавиатуры, мыши, наушники, мониторы и кресла.</p></li>
+<li class="rv"><h3>Чистка и апгрейд</h3><p>Уберут пыль, найдут причину тормозов и заменят слабые детали.</p></li>
+<li class="rv"><h3>Гарантия</h3><p>До 3 лет, срок зависит от товара.</p></li>
+<li class="rv"><h3>Доставка</h3><p>По Ташкенту и другим городам Узбекистана.</p></li>
+</ul></div></section>
+<section class="solidsec league"><h2 class="rv">GamePoint League</h2><p class="lead rv">В начале 2025 года магазин объявил свою лигу по Counter-Strike 2: онлайн-отбор на Faceit, а четыре лучшие команды встречаются вживую в Game Point Cyber Club. Призовой фонд первого сезона 10 000 000 сум.</p>
+<div class="podium"><div class="rv"><span>1 место</span><b>6 000 000</b></div><div class="rv" style="--d:.12s"><span>2 место</span><b>3 000 000</b></div><div class="rv" style="--d:.24s"><span>3 место</span><b>1 000 000</b></div></div></section>
+<section class="solidsec contact" id="contact"><h2 class="rv">Приходи или пиши</h2><div class="cgrid"><div class="rv">
+<a class="big" href="tel:+998336009900">+998 33 600 99 00</a><a class="big" href="tel:+998996009900">+998 99 600 99 00</a>
+<div class="row"><a class="btn" href="https://t.me/GamePointuzz" target="_blank" rel="noopener">Telegram</a><a class="btn alt" href="https://www.instagram.com/gamepoint.uz/" target="_blank" rel="noopener">Instagram</a><a class="btn alt" href="https://www.youtube.com/channel/UC7tE2qrJ2PP4eT4pv-rGSVg" target="_blank" rel="noopener">YouTube</a></div></div>
+<address class="rv"><p>Ташкент, Шайхантахурский район, массив Караташ, 5В. Ориентир: Самарканд Дарвоза.</p><p>Каждый день с 10:00 до 21:00</p></address></div>
+<p class="foot">Концепт сайта, автор Амиран Ахмедов. Это не официальный сайт GamePoint: данные взяты из открытых страниц магазина.</p></section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+const $=s=>document.querySelector(s);
+const B=[
+ {p:700,s:{'Процессор':'Intel Core i5-12400F','Видеокарта':'GeForce RTX 4060','Память':'16 ГБ, 3200 МГц','Диск':'512 ГБ NVMe','Плата':'H610','Питание':'600 Вт'}},
+ {p:820,s:{'Процессор':'Intel Core i5-13400F','Видеокарта':'GeForce RTX 4060','Память':'32 ГБ, 3200 МГц','Диск':'1 ТБ NVMe','Плата':'B760','Питание':'600 Вт'}},
+ {p:1610,s:{'Процессор':'Intel Core i7-14700K','Видеокарта':'GeForce RTX 4060 Ti','Память':'32 ГБ, 5600 МГц','Охлаждение':'DeepCool LE520','Плата':'Gigabyte Z790 AORUS'}},
+ {p:1640,s:{'Процессор':'Intel Core i5-13600K','Видеокарта':'GeForce RTX 4070 SUPER','Память':'32 ГБ, 6000 МГц','Диск':'1 ТБ + 256 ГБ NVMe','Охлаждение':'DeepCool LE520','Питание':'650 Вт'}},
+ {p:4200,s:{'Процессор':'Intel Core i9-14900K','Видеокарта':'GeForce RTX 4090, 24 ГБ','Память':'64 ГБ, 6000 МГц','Диск':'2 ТБ + 512 ГБ NVMe','Охлаждение':'ASUS ROG Ryujin III 360','Питание':'1200 Вт'}}];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let shown=820,raf;
+function pick(i){const b=B[i];$('#rng').style.setProperty('--f',i*25+'%');$('#rng').setAttribute('aria-valuetext','$'+b.p);
+ $('#spec').innerHTML=Object.entries(b.s).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+ const from=shown,t0=performance.now();cancelAnimationFrame(raf);(function f(n){const k=RM?1:Math.min(1,Math.max(0,(n-t0)/450)),e=1-(1-k)**3;shown=Math.round(from+(b.p-from)*e);$('#price').textContent='$'+shown;if(k<1)raf=requestAnimationFrame(f)})(t0);
+ window.kick&&window.kick()}
+$('#rng').oninput=e=>pick(+e.target.value);pick(1);
+window.LED={hue:null,color:'#1a7bff'};
+[['Радуга','conic-gradient(red,#fc0,#0d6,#0cf,#24f,#f0c,red)',null],['Синий','#1a7bff','#1a7bff'],['Белый','#ffffff','#e8f2ff'],['Красный','#ff2a3a','#ff2a3a'],['Зелёный','#12d873','#12d873']].forEach(([n,bg,c],i)=>{const b=document.createElement('button');b.style.setProperty('--c',bg);if(i==0)b.style.background=bg;b.ariaLabel=n;b.title=n;b.setAttribute('aria-pressed',i==1);b.onclick=()=>{window.LED.color=c;document.querySelectorAll('#leds button').forEach(x=>x.setAttribute('aria-pressed',x==b))};$('#leds').append(b)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const steps=[...document.querySelectorAll('.step')],bars=[...document.querySelectorAll('#bar i')];
+window.S={hero:0,asm:0,build:0,vis:true};
+function onScroll(){const y=scrollY,h=innerHeight,a=$('#asm'),b=$('#builds');
+ const r=(y-a.offsetTop)/(a.offsetHeight-h);S.asm=Math.min(1,Math.max(0,r));S.build=Math.min(1,Math.max(0,(y-(b.offsetTop-h*.8))/(h*.7)));S.vis=y<$('#service').offsetTop;
+ const q=(S.asm-.1)/.9*7,k=Math.min(6,Math.floor(q));steps.forEach((s,i)=>{const on=r>.02&&i===Math.max(0,k);s.classList.toggle('on',on);s.classList.toggle('past',i<k)});bars.forEach((s,i)=>s.style.setProperty('--p',Math.min(1,Math.max(0,q-i))));
+ $('#hd').classList.toggle('solid',y>$('#builds').offsetTop-40||(innerWidth<861&&y>40))}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,80);
+scene.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+const key=new T.DirectionalLight(0xffffff,1.6);key.position.set(5,8,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6});key.shadow.bias=-.0006;key.shadow.normalBias=.02;scene.add(key);
+const M=(c,r=.5,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMapIntensity:.75,...o});
+const white=M(0xf1f4f7,.38),tray=M(0x556074,.6),pcb=M(0x1a2231,.6,.1),dark=M(0x10151f,.45,.3),steel=M(0xc9d1db,.28,.9),blade=M(0xdfe6ee,.35,0,{transparent:true,opacity:.82,side:T.DoubleSide}),gold=M(0xd2a748,.35,.9),rubber=M(0x1b202a,.7);
+const pc=new T.Group();scene.add(pc);
+const box=(g,w,h,d,m,x=0,y=0,z=0,r=.03)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
+const cyl=(g,r,h,m,x,y,z,rx=Math.PI/2,s=40)=>{const b=new T.Mesh(new T.CylinderGeometry(r,r,h,s),m);b.position.set(x,y,z);b.rotation.x=rx;b.castShadow=true;g.add(b);return b};
+const leds=[],spin=[];const led=u=>{const m=new T.MeshBasicMaterial({toneMapped:false});leds.push({m,u});return m};
+const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+const bs=new T.Shape();bs.moveTo(.1,-.05);bs.bezierCurveTo(.25,-.16,.42,-.14,.47,-.02);bs.bezierCurveTo(.48,.08,.45,.16,.4,.2);bs.bezierCurveTo(.32,.08,.2,.04,.1,.07);const bladeG=new T.ExtrudeGeometry(bs,{depth:.012,bevelEnabled:false,curveSegments:8});
+/* вентилятор смотрит вдоль +z, размер 1 */
+function fan(u,frame=true){const g=new T.Group();
+ if(frame){const s=new T.Shape(),a=.49;s.moveTo(-a,-a);s.lineTo(a,-a);s.lineTo(a,a);s.lineTo(-a,a);const h=new T.Path();h.absarc(0,0,.455,0,Math.PI*2,true);s.holes.push(h);const f=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.18,bevelEnabled:true,bevelSize:.01,bevelThickness:.01,bevelSegments:2,curveSegments:40}),white);f.position.z=-.1;f.castShadow=true;g.add(f)}
+ const ring=new T.Mesh(new T.TorusGeometry(.452,.017,10,64),led(u));ring.position.z=.09;g.add(ring);
+ const ro=new T.Group();for(let i=0;i<9;i++){const p=new T.Group(),b=new T.Mesh(bladeG,blade);b.rotation.x=.5;p.add(b);p.rotation.z=i/9*Math.PI*2;ro.add(p)}
+ cyl(ro,.125,.1,white,0,0,.02);cyl(ro,.07,.012,led(u+.1),0,0,.076);g.add(ro);spin.push(ro);
+ const sp=new T.Mesh(new T.PlaneGeometry(1.25,1.25),new T.MeshBasicMaterial({map:halo,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));sp.position.z=.1;leds.push({m:sp.material,u,h:1});g.add(sp);return g}
+/* корпус */
+const W=4.3,H=4.5,D=2.5,shell=new T.Group();pc.add(shell);
+box(shell,W,.16,D,white,0,-H/2,0,.06);box(shell,W,.12,D,white,0,H/2,0,.05);box(shell,.1,H,D,white,-W/2+.05,0,0);box(shell,W,H,.1,white,0,0,-D/2+.02);box(shell,W-.2,H-.2,.04,tray,0,0,-D/2+.1);
+box(shell,.12,H,.12,white,-W/2+.06,0,D/2-.06);for(let i=0;i<16;i++)box(shell,.12,.012,1.2,dark,W*-.5+.03,-1.7+i*.1,-.2,.004);
+[[-1.8,-1],[1.8,-1],[-1.8,1],[1.8,1]].forEach(([x,z])=>box(shell,.5,.13,.3,rubber,x,-H/2-.13,z*.95));
+for(let i=0;i<34;i++)box(shell,.05,.02,1.7,dark,-1.75+i*.106,H/2+.055,0,.008);
+cyl(shell,.09,.03,steel,W/2-.25,H/2+.07,D/2-.25,0);
+const parts=[];const part=(o,step)=>{const g=new T.Group();pc.add(g);parts.push({g,o:new T.Vector3(...o),step});return g};
+/* 0 плата */
+const mb=part([-.3,.2,2.4],0),z0=-1.02;box(mb,2.45,3.05,.06,pcb,-.75,.35,z0);
+box(mb,.42,1.15,.3,white,-1.72,1.15,z0+.16);box(mb,1.05,.3,.24,white,-.75,1.66,z0+.14);box(mb,.72,.72,.1,steel,-.75,.98,z0+.07);box(mb,.56,.56,.03,dark,-.75,.98,z0+.13);
+box(mb,.85,.7,.14,white,.0,-.75,z0+.09);box(mb,1.5,.2,.12,white,-1.05,.2,z0+.08);box(mb,1.6,.09,.1,dark,-1,-.02,z0+.08);box(mb,1.6,.09,.1,steel,-1,-.45,z0+.08);
+for(let i=0;i<4;i++)box(mb,.05,1.1,.07,dark,-.12+i*.13,.98,z0+.06);box(mb,.13,.6,.16,dark,.4,.85,z0+.08);box(mb,.36,.03,.02,led(.3),0,-.55,z0+.17);
+for(let i=0;i<26;i++)cyl(mb,.028,.08,steel,-1.35+(i%13)*.045,.55+(i>12?.09:0)-.12,z0+.07,Math.PI/2,12);
+/* 1 процессор */
+const cpu=part([-1.5,.5,4.2],1);box(cpu,.52,.52,.04,M(0x26604a,.6),-.75,.98,z0+.16);box(cpu,.44,.44,.05,steel,-.75,.98,z0+.2,.02);for(let i=0;i<8;i++)box(cpu,.03,.012,.01,gold,-.95+i*.057,.735,z0+.185,.002);
+/* 2 память */
+const ram=part([1.1,.9,3.7],2);for(let i=0;i<4;i++){box(ram,.06,1.05,.4,white,-.12+i*.13,.98,z0+.3,.015);box(ram,.062,1.05,.07,led(.1+i*.08),-.12+i*.13,.98,z0+.53,.02)}
+/* 3 охлаждение */
+const aio=part([-.2,1.9,2.2],3);cyl(aio,.4,.34,white,-.75,.98,z0+.42);cyl(aio,.33,.02,dark,-.75,.98,z0+.6);const pr=new T.Mesh(new T.TorusGeometry(.355,.022,10,60),led(.5));pr.position.set(-.75,.98,z0+.6);aio.add(pr);
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#070b14';x.fillRect(0,0,256,256);x.fillStyle='#fff';x.textAlign='center';x.font='700 92px Tektur,sans-serif';x.fillText('GP',128,150);x.font='500 30px Tektur,sans-serif';x.fillText('38°',128,196);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.CircleGeometry(.32,48),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.position.set(-.75,.98,z0+.612);aio.add(m)}
+box(aio,3.7,.26,1.15,white,0,1.98,.1);for(let i=0;i<40;i++)box(aio,.03,.2,1.16,dark,-1.7+i*.087,1.98,.1,.004);
+for(let i=0;i<3;i++){const f=fan(.15*i);f.scale.setScalar(1.13);f.rotation.x=Math.PI/2;f.position.set(-1.18+i*1.17,1.73,.1);aio.add(f)}
+[.06,-.1].forEach((o,i)=>{const c=new T.CatmullRomCurve3([[-.42,.98+o,z0+.42],[.1,.92+o,z0+.85-i*.12],[.85,1.15+o,z0+.8-i*.12],[1.5+o,1.55,z0+.75],[1.66-i*.18,1.9,-.1]].map(p=>new T.Vector3(...p)));const t=new T.Mesh(new T.TubeGeometry(c,50,.065,14),rubber);t.castShadow=true;aio.add(t)});
+/* 4 видеокарта вертикально */
+const gpu=part([.1,-.7,3.6],4);box(gpu,3.1,1.2,.34,white,-.35,-.95,.28,.09);box(gpu,3.0,1.1,.05,dark,-.35,-.95,.08);box(gpu,.05,1.35,.5,steel,-1.94,-.95,.2,.01);
+for(let i=0;i<3;i++){const x=-1.36+i*1.01;cyl(gpu,.475,.03,dark,x,-.95,.45);const f=fan(.35+i*.12,false);f.scale.setScalar(1.0);f.position.set(x,-.95,.44);gpu.add(f)}
+box(gpu,2.9,.035,.05,led(.8),-.35,-.32,.4,.015);box(gpu,.12,.7,.12,dark,-.4,-1.7,.1);
+/* 5 вентиляторы */
+const fans=part([2.6,-.3,1.7],5);for(let i=0;i<3;i++){const f=fan(.6+i*.1);f.scale.setScalar(1.17);f.position.set(1.4,1.1-i*1.2,-.98);fans.add(f)}
+const low=part([0,-1.5,2.6],5);for(let i=0;i<3;i++){const f=fan(.2+i*.14);f.scale.setScalar(1.12);f.rotation.x=-Math.PI/2;f.position.set(-1.18+i*1.17,-2.04,.25);low.add(f)}
+/* 6 стекло */
+const gl=part([.6,0,4.5],6),glass=new T.MeshPhysicalMaterial({color:0xdfeaf5,roughness:.03,metalness:0,transparent:true,opacity:.13,envMapIntensity:1.6,clearcoat:1,side:T.DoubleSide,depthWrite:false});
+{const a=new T.Mesh(new T.BoxGeometry(W-.1,H-.12,.04),glass),b=new T.Mesh(new T.BoxGeometry(.04,H-.12,D-.08),glass);a.position.z=D/2;b.position.x=W/2;gl.add(a,b)}
+const l1=new T.PointLight(0xffffff,0,7,1.6),l2=l1.clone();l1.position.set(.6,.9,.6);l2.position.set(-.5,-1.6,.8);pc.add(l1,l2);
+const sh=new T.Mesh(new T.PlaneGeometry(9,6),new T.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,126);g.addColorStop(0,'rgba(20,32,55,.55)');g.addColorStop(1,'rgba(20,32,55,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new T.CanvasTexture(c)})(),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-H/2-.21;pc.add(sh);
+let mob=false,w,h;function size(){w=innerWidth;h=innerHeight;mob=w<861;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let mx=0,my=0,sx=0,sy=0;addEventListener('pointermove',e=>{mx=e.clientX/w-.5;my=e.clientY/h-.5});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,col=new T.Color(),off=new T.Color(0x6d7787);
+let p=0,b=0,on=1,kick=0,ang=0,last=0;window.kick=()=>{kick=1};
+function loop(n){requestAnimationFrame(loop);if(!S.vis)return;const t=n/1000,dt=Math.min(.05,t-last);last=t;const k=RM?1:1-Math.exp(-dt*7);
+ p+=(S.asm-p)*k;b+=(S.build-b)*k;sx+=(mx-sx)*k*.5;sy+=(my-sy)*k*.5;kick*=Math.exp(-dt*3);
+ const ex=ease(cl(p/.1)),q=(p-.1)/.9*7;let mxo=0;
+ parts.forEach(o=>{const home=ease(cl((q-o.step)/.72)),e=ex*(1-home);mxo=Math.max(mxo,e);o.g.position.copy(o.o).multiplyScalar(e);if(!RM)o.g.position.y+=Math.sin(t*1.2+o.step)*.06*e;o.g.rotation.set(e*.25*Math.sin(o.step*2),e*.5*Math.cos(o.step),0)});
+ glass.opacity=.13*(1-.6*parts.at(-1).g.position.length()/5);
+ const want=p<.02||p>.985?1:p<.1?1-ex:0;on+=(want-on)*k;
+ leds.forEach(({m,u,h:hh})=>{const c=LED.color;if(c)col.set(c).multiplyScalar(.82+.18*Math.sin(t*2-u*9));else col.setHSL((t*.09+u)%1,.95,.56);if(hh){m.color.copy(col);m.opacity=on*(.38+kick*.4)}else m.color.copy(off).lerp(col,on)});
+ col.set(LED.color||'#fff');if(!LED.color)col.setHSL((t*.09+.3)%1,.9,.6);l1.color.copy(col);l2.color.copy(col);l1.intensity=l2.intensity=on*(6+kick*12);
+ if(!RM)spin.forEach((f,i)=>f.rotation.z-=dt*(on*9+kick*16)*(i%2?1:1.1));
+ ang=RM?0:Math.sin(t*.3)*.12;const yaw=-.52+ang+sx*.35+ex*(1-cl((q-6)))*.12+b*.16;
+ pc.rotation.y=yaw;pc.position.y=RM?0:Math.sin(t*.9)*.04;
+ const far=(mob?25:14.2)+mxo*(mob?9:5.5)+b*.4;cam.position.set(0,1.5+sy*-1.2+mxo*.8,far);cam.lookAt(0,mxo*.1,0);
+ const dx=mob?0:-w*.235,dy=mob?h*(.235-.045*Math.min(1,p*8)):0;cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
+document.fonts.ready.then(()=>requestAnimationFrame(loop));
+</script>
+</body></html>

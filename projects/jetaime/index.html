@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Je t’aime: свадебный салон в Нукусе</title>
+<meta name="description" content="Свадебные платья из Турции и Ташкента. Любой фасон. Нукус, улица Т. Каипбергенова.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&family=Commissioner:wght@400..600&display=swap">
+<style>
+:root{--bg:#4a0f1d;--deep:#33080f;--silk:#f6ece6;--soft:#dcbdb8;--ink:#2a0a11;--pad:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--silk);font:400 18px/1.6 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Forum,serif;font-weight:400;margin:0;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(42px,5.6vw,92px)}h3{font-size:clamp(28px,2.6vw,42px)}p{margin:0;text-wrap:pretty}a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--silk);outline-offset:4px}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.stage{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 55% at 50% 42%,#8a2a3c 0,#5f1626 45%,var(--bg) 100%)}
+.word{position:fixed;inset:0;z-index:0;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);font:400 20.5vw/1 Forum,serif;color:#f3d9d2;white-space:nowrap;padding-bottom:9vh;pointer-events:none;letter-spacing:-.03em}
+.word span{display:inline-block;transform:translateY(40%);opacity:0;animation:up 1.4s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes up{to{transform:none;opacity:1}}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:30px;padding:18px var(--pad)}
+.logo{font:400 30px Forum;text-decoration:none;margin-right:auto}nav{display:flex;gap:28px}nav a{text-decoration:none;font-size:16px;white-space:nowrap}nav a:hover{text-decoration:underline;text-underline-offset:6px}
+header.solid{background:var(--deep)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border-radius:27px;border:1px solid var(--silk);background:var(--silk);color:var(--ink);font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .25s,color .25s,transform .2s}
+.btn:hover{background:transparent;color:var(--silk)}.btn:active{transform:scale(.97)}
+.btn.line{background:transparent;color:var(--silk)}.btn.line:hover{background:var(--silk);color:var(--ink)}.btn.sm{min-height:44px;padding:0 20px;font-size:16px}
+main{position:relative;z-index:2}
+.hero{height:100svh;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 var(--pad) 48px}
+.hero p{max-width:18em;margin-bottom:24px;font-size:clamp(18px,1.5vw,22px)}.row{display:flex;flex-wrap:wrap;gap:12px}
+.sec{min-height:130svh;display:flex;align-items:center;padding:100px var(--pad)}
+.sec>div{width:min(42vw,560px)}.sec.r{justify-content:flex-end}
+.sec p.t{margin:22px 0 34px;color:var(--soft);font-size:20px}
+.cuts{display:grid;border-top:1px solid #8d4352}
+.cuts button{display:flex;align-items:baseline;justify-content:space-between;gap:20px;text-align:left;border:0;border-bottom:1px solid #8d4352;background:none;padding:17px 0;cursor:pointer;color:var(--soft);transition:padding .35s cubic-bezier(.2,.8,.2,1),color .25s}
+.cuts b{font:400 clamp(27px,2.5vw,40px)/1.1 Forum}.cuts button span{font-size:16px;text-align:right}
+.cuts button:hover{color:var(--silk)}.cuts button[aria-pressed=true]{color:var(--silk);padding-left:22px}
+.tones{display:flex;gap:26px;margin-top:30px;flex-wrap:wrap}.tones button{border:0;background:none;padding:6px 0;display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.tones i{width:36px;height:36px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:4px}.tones button[aria-pressed=true] i{outline-color:var(--silk)}
+.years{font:400 clamp(150px,23vw,380px)/.8 Forum;display:block;margin-left:-.04em}
+.solidsec{position:relative;background:var(--silk);color:var(--ink);padding:clamp(80px,10vw,150px) var(--pad)}
+.from{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,90px);margin-top:60px}
+.from article{border-top:2px solid var(--ink);padding-top:22px}.from p{margin-top:14px;color:#6b3f48;max-width:30em}
+.fit{display:grid;grid-template-columns:1fr 1fr;gap:clamp(36px,7vw,120px);align-items:start}
+.fit p.t{margin-top:22px;color:#6b3f48;max-width:28em}
+form{display:grid;gap:22px}label{display:grid;gap:8px;font-weight:500}
+input,select{height:56px;border:1px solid #a87a80;border-radius:6px;background:#fffaf7;padding:0 16px;width:100%}
+#left{font:400 clamp(28px,2.6vw,42px)/1.2 Forum;min-height:1.2em}
+.solidsec .btn{background:var(--bg);border-color:var(--bg);color:var(--silk)}.solidsec .btn:hover{background:transparent;color:var(--bg)}.solidsec .btn.line{background:transparent;color:var(--bg)}.solidsec .btn.line:hover{background:var(--bg);color:var(--silk)}
+#ok{min-height:1.6em;color:#6b3f48}
+.end{position:relative;background:var(--deep);padding:clamp(80px,10vw,150px) var(--pad) 36px}
+.end .g{display:grid;grid-template-columns:1.4fr 1fr;gap:50px;margin-top:44px}.tel{font:400 clamp(38px,5.4vw,88px)/1.05 Forum;text-decoration:none;white-space:nowrap}.tel:hover{color:var(--soft)}
+address{font-style:normal;font-size:20px}address p{margin-bottom:12px}.foot{margin-top:90px;padding-top:22px;border-top:1px solid #6b2532;color:var(--soft);font-size:15px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s,transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+@media(max-width:860px){body{font-size:17px}nav{display:none}header{padding:12px 20px}.word{font-size:15.5vw;padding:0 20px 42svh}
+.hero{justify-content:flex-start;padding-bottom:32px}
+.sec{min-height:0;padding:54svh 0 0;display:block}.sec>div{width:auto;background:var(--bg);padding:34px 20px 60px}.sec.y{padding-top:66svh}.sec.y>div{background:none;padding-bottom:90px}.years{font-size:130px}
+.cuts button span{font-size:15px;max-width:11em}.tones{gap:16px}.from,.fit,.end .g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.word span{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true"></div><div class="word" id="word" aria-hidden="true"><span>Je</span><span style="animation-delay:.18s">t’aime</span></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<header id="hd"><a class="logo" href="#top">Je t’aime</a><nav><a href="#cut">Фасоны</a><a href="#from">Платья</a><a href="#fit">Примерка</a><a href="#contact">Контакты</a></nav><a class="btn sm" href="tel:+998906601019">Позвонить</a></header>
+<main id="top">
+<section class="hero"><div><p>Свадебный салон в Нукусе. Платья из Турции и Ташкента.</p><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Je t’aime, свадебный салон в Нукусе</h1><div class="row"><a class="btn" href="#fit">Записаться на примерку</a><a class="btn line" href="#cut">Смотреть фасоны</a></div></div></section>
+<section class="sec" id="cut"><div><h2>Платье любого фасона</h2><p class="t">Нажми на название, и платье перекроится.</p>
+<div class="cuts" id="cuts" role="group" aria-label="Фасон платья">
+<button data-k="a" aria-pressed="true"><b>А-силуэт</b><span>плавно от талии к полу</span></button>
+<button data-k="ball" aria-pressed="false"><b>Пышное</b><span>широкая юбка, как на балу</span></button>
+<button data-k="mer" aria-pressed="false"><b>Русалка</b><span>по фигуру, расходится у колен</span></button>
+<button data-k="str" aria-pressed="false"><b>Прямое</b><span>простая линия, легко танцевать</span></button></div>
+<div class="tones" id="tones" role="group" aria-label="Оттенок"><button data-c="#ffffff" aria-pressed="true"><i style="--c:#fff"></i>Белый</button><button data-c="#f7e6c9" aria-pressed="false"><i style="--c:#f3e3c8"></i>Айвори</button><button data-c="#f3bfb8" aria-pressed="false"><i style="--c:#eec4bd"></i>Пудровый</button></div></div></section>
+<section class="sec r y"><div class="rv"><span class="years">17</span><h2>лет нам доверяют</h2></div></section>
+<section class="solidsec" id="from"><h2 class="rv">Откуда платья</h2><div class="from"><article class="rv"><h3>Турция</h3><p>Готовые модели привозят в салон. Их можно посмотреть и примерить в Нукусе, никуда не уезжая.</p></article><article class="rv" style="--d:.12s"><h3>Ташкент</h3><p>Платья из столицы. Что есть сейчас, видно в Instagram салона: туда выкладывают новые модели и фото невест.</p></article></div></section>
+<section class="solidsec" id="fit" style="padding-top:0"><div class="fit"><div class="rv"><h2>Примерка</h2><p class="t">Укажи день свадьбы. Сайт составит сообщение, его останется отправить салону.</p></div>
+<form class="rv" id="form"><label>День свадьбы<input type="date" id="date" required></label><label>Фасон<select id="fs"><option value="a">А-силуэт</option><option value="ball">Пышное</option><option value="mer">Русалка</option><option value="str">Прямое</option></select></label><p id="left" aria-live="polite"></p><div class="row"><button class="btn">Скопировать сообщение</button><a class="btn line" href="https://t.me/GulnurSabina" target="_blank" rel="noopener">Открыть Telegram</a></div><p id="ok" role="status"></p></form></div></section>
+<section class="end" id="contact"><h2 class="rv">Ждём в салоне</h2><div class="g"><div class="rv"><a class="tel" href="tel:+998906601019">+998 90 660 10 19</a><div class="row" style="margin-top:30px"><a class="btn" href="https://www.instagram.com/jetaime.nukus/" target="_blank" rel="noopener">Instagram</a><a class="btn line" href="https://www.google.com/maps?q=42.4637841,59.6084360" target="_blank" rel="noopener">Показать на карте</a></div></div>
+<address class="rv"><p>Нукус, улица Т. Каипбергенова</p><p>Каждый день 09:00–19:00, перерыв 13:00–14:00</p></address></div>
+<p class="foot">Концепт сайта, автор Амиран Ахмедов. Это не официальный сайт салона: данные взяты из его Instagram и OpenStreetMap, часы работы лучше уточнить по телефону.</p></section>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+window.D={cut:'a',tone:'#ffffff'};
+function setCut(k){D.cut=k;$$('#cuts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));$('#fs').value=k;left()}
+$$('#cuts button').forEach(b=>b.onclick=()=>setCut(b.dataset.k));$('#fs').onchange=e=>setCut(e.target.value);
+$$('#tones button').forEach(b=>b.onclick=()=>{D.tone=b.dataset.c;$$('#tones button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('#date').min=iso(new Date());
+const pl=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c;
+function left(){const v=$('#date').value;if(!v){$('#left').textContent='';return}const n=Math.round((new Date(v+'T00:00')-new Date(iso(new Date())+'T00:00'))/864e5);$('#left').textContent=n<0?'Эта дата уже прошла':n==0?'Свадьба сегодня!':`До свадьбы ${n} ${pl(n,'день','дня','дней')}`}
+$('#date').oninput=left;
+$('#form').onsubmit=async e=>{e.preventDefault();const d=new Date($('#date').value+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),m=`Здравствуйте! Хочу записаться на примерку. Свадьба ${d}, фасон: ${$('#fs').selectedOptions[0].text.toLowerCase()}. Когда можно прийти?`;
+ try{await navigator.clipboard.writeText(m);$('#ok').textContent='Скопировано. Вставь сообщение в чат салона.'}catch{$('#ok').textContent=m}};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv').forEach(e=>io.observe(e));
+window.S={a:0,b:0,vis:true};
+function sc(){const h=innerHeight,y=scrollY,c=$('#cut').offsetTop,n=$('.sec.r').offsetTop,f=$('#from').offsetTop,q=(v,a,b)=>Math.min(1,Math.max(0,(v-a)/(b-a)));S.a=q(y,0,c*.9);S.b=q(y,c+h*.35,n+h*.1);S.vis=y<f;$('#word').style.transform=`translateY(${-y*.35}px)`;$('#word').style.opacity=1-q(y,h*.1,h*.7);$('#hd').classList.toggle('solid',y>f-70||(innerWidth<861&&y>h*.5))}
+addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);sc();
+</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(26,1,.1,40);scene.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.06).texture;
+const key=new T.DirectionalLight(0xfff1e4,2.6);key.position.set(-3.2,3.6,2.6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1.6,right:1.6,top:1.8,bottom:-1.2,near:.5,far:10});key.shadow.bias=-.0008;key.shadow.normalBias=.012;scene.add(key);
+const rim=new T.DirectionalLight(0xff9d9d,1.8);rim.position.set(3,2.2,-3);scene.add(rim);
+const g=new T.Group();scene.add(g);
+/* профиль: высоты и полуширина платья по фасонам */
+const Y=[0,.2,.4,.6,.84,.94,1.03,1.12,1.24,1.36];const top_=[.150,.122,.137,.166,.160];
+const CUT={a:{r:[.56,.49,.415,.335,.235],f:.05,tr:.18},ball:{r:[.80,.79,.735,.62,.40],f:.062,tr:.12},mer:{r:[.60,.36,.205,.19,.192],f:.06,tr:.42},str:{r:[.275,.25,.225,.208,.190],f:.016,tr:.10}};
+const cur={r:[...CUT.a.r],f:.05,tr:.18};
+function prof(y){const v=[...cur.r,...top_];let i=0;while(i<Y.length-2&&y>Y[i+1])i++;const h=Y[i+1]-Y[i],t=(y-Y[i])/h,sl=j=>j<=0?(v[1]-v[0])/(Y[1]-Y[0]):j>=Y.length-1?(v[j]-v[j-1])/(Y[j]-Y[j-1]):(v[j+1]-v[j-1])/(Y[j+1]-Y[j-1]);const m0=sl(i)*h,m1=sl(i+1)*h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*v[i]+(t3-2*t2+t)*m0+(-2*t3+3*t2)*v[i+1]+(t3-t2)*m1}
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* th=0 перед (+z). Точка поверхности платья */
+function surf(th,v,t,off,o){const c=Math.cos(th),s=Math.sin(th),front=Math.max(0,c);
+ const sweet=.028*Math.exp(-((Math.abs(th)-.42)**2)/.045)-.035*Math.exp(-(th*th)/.02),yT=1.30+sweet-.075*sm(.3,1,-c),y=v*yT;
+ let r=prof(y);const k=1-sm(.25,1.0,y),am=cur.f*k*Math.sqrt(r/.5);
+ r+=am*(.6*Math.sin(th*11+Math.sin(th*3)*1.2+y*1.3)+.34*Math.sin(th*19+1.7-y*2)+.2*Math.sin(th*31+y*3));
+ r+=k*k*.012*Math.sin(th*5+t*1.1-y*4);
+ const zf=y>1?.80:.80+.17*(1-sm(.6,1,y));let x=s*(r+off),z=c*(r+off)*zf;
+ const bust=Math.exp(-((y-1.215)**2)/.0032);z+=front*bust*(.036*Math.exp(-((Math.abs(th)-.5)**2)/.09)+.006);
+ z-=Math.max(0,-c)**1.5*cur.tr*(1-sm(0,.62,y))**1.6;
+ o[0]=x;o[1]=y+ .012*k*Math.sin(th*11)*(y<.02?1:0);o[2]=z;return o}
+const NU=300,NV=110,mk=()=>{const b=new T.BufferGeometry(),n=(NU+1)*(NV+1);b.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));b.setAttribute('normal',new T.BufferAttribute(new Float32Array(n*3),3));const uv=new Float32Array(n*2),ix=[];for(let j=0,q=0;j<=NV;j++)for(let i=0;i<=NU;i++){uv[q++]=i/NU;uv[q++]=j/NV}for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=j*(NU+1)+i,b_=a+NU+1;ix.push(a,a+1,b_,a+1,b_+1,b_)}b.setAttribute('uv',new T.BufferAttribute(uv,2));b.setIndex(ix);return b};
+const G1=mk(),G2=mk(),o=[0,0,0];
+function fill(G,off,t){const p=G.attributes.position.array,n=G.attributes.normal.array;let q=0;for(let j=0;j<=NV;j++){const v=j/NV;for(let i=0;i<=NU;i++){surf((i/NU*2-1)*Math.PI,v,t,off,o);p[q++]=o[0];p[q++]=o[1];p[q++]=o[2]}}
+ const W=NU+1;for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const a=(j*W+(i==0?NU-1:i-1))*3,b=(j*W+(i==NU?1:i+1))*3,c=(Math.max(0,j-1)*W+i)*3,d=(Math.min(NV,j+1)*W+i)*3;const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[d]-p[c],vy=p[d+1]-p[c+1],vz=p[d+2]-p[c+2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1,k=(j*W+i)*3;n[k]=x/l;n[k+1]=y/l;n[k+2]=z/l}
+ G.attributes.position.needsUpdate=G.attributes.normal.needsUpdate=true}
+const satin=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.42,sheen:1,sheenRoughness:.35,sheenColor:new T.Color(0xffe9e0),side:T.DoubleSide,envMapIntensity:.5});
+const dress=new T.Mesh(G1,satin);dress.castShadow=dress.receiveShadow=true;dress.frustumCulled=false;g.add(dress);
+/* кружево: рисуем цветы на канве */
+const lace=(()=>{const W=4096,H=2048,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const fl=(X,Y,r,sq,al)=>{x.save();x.translate(X,Y);x.scale(sq,1);x.rotate(rn()*6);x.globalAlpha=al;x.strokeStyle=x.fillStyle='#fff';const n=5+(rn()*3|0);for(let i=0;i<n;i++){x.rotate(Math.PI*2/n);x.globalAlpha=al*.55;x.beginPath();x.ellipse(0,-r*.58,r*.27,r*.44,0,0,7);x.fill();x.globalAlpha=al;x.lineWidth=Math.max(2,r*.07);x.stroke();x.beginPath();x.moveTo(0,-r*.2);x.lineTo(0,-r*.8);x.stroke()}x.beginPath();x.arc(0,0,r*.17,0,7);x.fill();x.restore()};
+ for(let i=0;i<2300;i++){const v=rn(),y=H*(1-v);let den=v>.78?1:v>.5?.5*(v-.42)/.36:v<.14?.85*(1-v/.16):.05;if(rn()>den)continue;const circ=v>.75?.85:.85+(.75-v)*3.4,sq=W/circ/(H/1.3);const m=v>.78?20+rn()*30:22+rn()*46;for(const dx of[-W,0,W]){const X=rn.x=dx==-W?rn()*W:rn.x;fl(X+(dx==-W?0:dx),y,m,Math.min(3,sq),.95)}}
+ x.globalAlpha=.09;x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<W;i+=22){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}for(let i=0;i<H;i+=14){x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke()}
+ const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.anisotropy=8;return t})();
+const tulle=new T.MeshStandardMaterial({color:0xffffff,roughness:.65,alphaMap:lace,transparent:true,side:T.FrontSide,depthWrite:false,bumpMap:lace,bumpScale:1.5,envMapIntensity:.8});
+const over=new T.Mesh(G2,tulle);over.frustumCulled=false;over.renderOrder=2;g.add(over);
+/* жемчуг на корсете */
+const PN=520,pearl=new T.InstancedMesh(new T.SphereGeometry(.0034,8,6),new T.MeshPhysicalMaterial({color:0xfff8f0,roughness:.12,metalness:.15,clearcoat:1,envMapIntensity:1.6}),PN),ps=[...Array(PN)].map((_,i)=>({th:(i*2.39996)%(Math.PI*2)-Math.PI,v:i<150?.985:.76+.22*((i*.618)%1)**.8})),mt=new T.Matrix4();ps.forEach((p,i)=>{if(i<150)p.th=(i/150*2-1)*Math.PI});pearl.frustumCulled=false;g.add(pearl);
+/* портновский манекен */
+const linen=new T.MeshStandardMaterial({color:0xb99a86,roughness:.9}),brass=new T.MeshStandardMaterial({color:0xc39a56,roughness:.3,metalness:.95});
+{const pts=[[.118,1.0],[.13,1.1],[.150,1.2],[.148,1.28],[.150,1.35],[.138,1.395],[.095,1.425],[.058,1.45],[.049,1.49],[.05,1.54],[.0,1.541]].map(a=>new T.Vector2(...a));const c=new T.SplineCurve(pts.slice(0,10)).getPoints(70);c.push(new T.Vector2(.0,1.541));const m=new T.Mesh(new T.LatheGeometry(c,64),linen),p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),w=sm(1.26,1.37,y)*(1-sm(1.39,1.455,y));p.setX(i,p.getX(i)*(1+w*.24));p.setZ(i,p.getZ(i)*(y>1.44?1:.74-.06*w)-.012*sm(1.3,1.5,y))}m.geometry.computeVertexNormals();m.castShadow=m.receiveShadow=true;g.add(m);
+ const cap=new T.Mesh(new T.LatheGeometry([[0,0],[.052,0],[.054,.012],[.03,.024],[.012,.034],[.012,.05],[.021,.066],[.014,.084],[0,.09]].map(a=>new T.Vector2(...a)),40),brass);cap.position.set(0,1.54,-.012);cap.castShadow=true;g.add(cap);
+ [-1,1].forEach(s=>{const d=new T.Mesh(new T.SphereGeometry(.047,28,20),brass);d.scale.set(.22,1.05,.8);d.position.set(s*.178,1.335,-.006);d.rotation.z=s*.22;g.add(d)})}
+const flo=new T.Mesh(new T.CircleGeometry(3,64),new T.ShadowMaterial({opacity:.38,color:0x1a0206}));flo.rotation.x=-Math.PI/2;flo.position.y=-.005;flo.receiveShadow=true;g.add(flo);
+/* лепестки */
+const ns=RM?0:22,pg=new T.PlaneGeometry(.045,.06,4,4);{const p=pg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setX(i,p.getX(i)*(1-.75*Math.abs(y/.03)**2.2));p.setZ(i,(p.getX(i)**2)*9+y*y*4)}pg.computeVertexNormals()}
+const pet=new T.InstancedMesh(pg,new T.MeshStandardMaterial({color:0xf5d3cc,emissive:0x8a4a4a,roughness:.7,side:T.DoubleSide}),Math.max(1,ns));pet.count=ns;pet.frustumCulled=false;scene.add(pet);const e=new T.Object3D();
+let w,h,mob;function size(){w=innerWidth;h=innerHeight;mob=w<861;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let mx=0,sx=0,A=0,Bv=0,last=0,spin=0,pc_='a';addEventListener('pointermove',v=>{mx=v.clientX/w-.5});
+const tone=new T.Color();
+function loop(n){requestAnimationFrame(loop);if(!S.vis)return;const t=RM?0:n/1000,dt=Math.min(.05,n/1000-last);last=n/1000;const k=RM?1:1-Math.exp(-dt*5);
+ A+=(S.a-A)*k;Bv+=(S.b-Bv)*k;sx+=(mx-sx)*k*.6;const c=CUT[D.cut],m=RM?1:1-Math.exp(-dt*3.6);cur.r=cur.r.map((v,i)=>v+(c.r[i]-v)*m);cur.f+=(c.f-cur.f)*m;cur.tr+=(c.tr-cur.tr)*m;
+ if(D.cut!=pc_){pc_=D.cut;if(!RM)spin+=Math.PI*2}const ds=spin*(1-Math.exp(-dt*2.6));spin-=ds;
+ fill(G1,0,t);fill(G2,.006,t);tone.set(D.tone);satin.color.lerp(tone,k);tulle.color.lerp(tone,k);
+ ps.forEach((p,i)=>{surf(p.th,p.v,t,.008,o);mt.makeTranslation(o[0],o[1],o[2]);pearl.setMatrixAt(i,mt)});pearl.instanceMatrix.needsUpdate=true;
+ g.rotation.y=.38+Math.sin(t*.25)*.22+sx*.5-spin+Bv*2.5;
+ for(let i=0;i<ns;i++){const a=i*1.7,sp=.05+(i%7)*.012;e.position.set(Math.sin(a*3.1)*1.9+Math.sin(t*.5+a)*.14,1.9-((t*sp+i*.137)%1)*2.1,Math.cos(a*2.3)*1.1);e.rotation.set(t*.6+a,t*.4+a*2,a);e.updateMatrix();pet.setMatrixAt(i,e.matrix)}pet.instanceMatrix.needsUpdate=true;
+ const z=mob?7.5:4.05+A*.25-Bv*.55;cam.position.set(0,.98+Bv*.25,z);cam.lookAt(0,.78+Bv*.14,0);
+ const dx=mob?0:w*(.165-.375*A+.43*Bv),dy=mob?h*(.15+.035*A):h*.02;cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
+requestAnimationFrame(loop);
+</script>
+</body></html>
