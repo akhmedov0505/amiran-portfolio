@@ -100,6 +100,15 @@ textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px
 details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}summary{font:600 21px/1.35 Onest;padding:20px 40px 20px 0;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:6px;top:15px;font:500 30px/1 Tektur;color:var(--blue);transition:transform .25s}details[open] summary::after{transform:rotate(45deg)}details p{padding:0 40px 22px 0;color:var(--mute)}
 .grab{cursor:grab}.grabbing{cursor:grabbing;user-select:none}
 @media(max-width:860px){.how ol{grid-template-columns:1fr}.panel .sum{background:var(--card)}}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mode button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 18px;text-align:left;cursor:pointer;color:var(--ink)}.mode b{font:700 26px/1.1 Tektur;display:block}.mode span{color:var(--mute);font-size:15px}.mode button:hover{border-color:var(--ink)}.mode button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.mode button[aria-pressed=true] span{color:#fff}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-top:26px;overflow-x:auto;scrollbar-width:none}.tabs button{border:0;background:none;color:var(--mute);min-height:50px;padding:0;font:700 20px Tektur;cursor:pointer;border-bottom:4px solid transparent;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--blue)}.tabs button:focus-visible{outline-offset:-3px}
+#cbody{padding:8px 0 16px}#cbody>.chips{margin:14px 0 8px}#cbody>p{color:var(--mute);font-size:16px;margin:12px 0}
+.sl{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;column-gap:12px;padding:12px 0 2px}.sl .top{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;font-weight:600}.sl output{color:var(--mute);font-weight:400;text-align:right}.sl button{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}.sl button:hover{border-color:var(--ink)}.sl input[type=range]{margin:0}
+.sl input::-webkit-slider-runnable-track{background:var(--tr,linear-gradient(90deg,var(--blue) var(--f,0%),var(--line) var(--f,0%)))}.sl input::-moz-range-track{background:var(--tr,linear-gradient(90deg,var(--blue) var(--f,0%),var(--line) var(--f,0%)))}
+.tog{display:flex;align-items:center;gap:14px;border:0;background:none;padding:10px 0 4px;min-height:48px;cursor:pointer;font-weight:600;color:var(--ink)}.tog i{width:54px;height:30px;border-radius:15px;background:#7d8796;position:relative;transition:background .2s}.tog i::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.tog[aria-checked=true] i{background:var(--blue)}.tog[aria-checked=true] i::after{transform:translateX(24px)}
+.fld{display:grid;gap:8px;font-weight:600;margin:16px 0}.fld input{font:inherit;font-weight:400;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:10px 14px;width:100%}.fld textarea{font-weight:400}
+.un2{border:0;background:none;color:var(--blue);padding:0;min-height:44px;cursor:pointer;font-size:16px}[hidden]{display:none!important}
+@media(max-width:480px){.mode button{padding:12px}.mode span{font-size:14px}.tabs{gap:20px}}
 </style>
 </head>
 <body>
@@ -125,14 +134,16 @@ details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px so
 </div><div class="bar" id="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
 <section class="builds" id="builds"><div class="panel" id="panel">
 <h2>Собери свой компьютер</h2><p>Скажи, на чём сделать упор, а на чём сэкономить. Любую деталь можно выбрать самому, остальное сайт подберёт под бюджет.</p>
-<h3 class="q">Для чего компьютер?</h3><div class="chips" id="uses" role="group" aria-label="Для чего компьютер"></div>
+<div class="mode" id="mode" role="group" aria-label="Как собирать"><button data-m="0" aria-pressed="true"><b>Авто</b><span>Подберём под бюджет</span></button><button data-m="1" aria-pressed="false"><b>Кастом</b><span>Настрою всё сам</span></button></div>
+<div id="aA"><h3 class="q">Для чего компьютер?</h3><div class="chips" id="uses" role="group" aria-label="Для чего компьютер"></div></div>
 <h3 class="q">Какой монитор?</h3><div class="chips" id="mon" role="group" aria-label="Какой монитор"><button aria-pressed="true">Full HD</button><button aria-pressed="false">2K</button><button aria-pressed="false">4K</button></div>
-<div class="bud"><label for="rng">Бюджет</label><output class="price" id="bud" for="rng">$1200</output></div>
+<div id="aB"><div class="bud"><label for="rng">Бюджет</label><output class="price" id="bud" for="rng">$1200</output></div>
 <input type="range" id="rng" min="600" max="2500" step="50" value="1200">
 <h3 class="q">Что важнее?</h3><div id="parts"></div>
+</div><div id="cu" hidden><div class="tabs" id="ctabs" role="tablist" aria-label="Что настроить"></div><div id="cbody" role="tabpanel"></div><button class="un2" id="cauto">Взять детали из автоподбора</button></div>
 <p class="tip" id="tip" role="status"></p>
-<div class="leds" id="cases" role="group" aria-label="Цвет корпуса"><span>Корпус</span></div>
-<div class="leds" id="leds" role="group" aria-label="Цвет подсветки"><span>Подсветка</span></div>
+<div id="aC"><div class="leds" id="cases" role="group" aria-label="Цвет корпуса"><span>Корпус</span></div>
+<div class="leds" id="leds" role="group" aria-label="Цвет подсветки"><span>Подсветка</span></div></div>
 <h3 class="q">Что ещё нужно?</h3><div class="chips" id="more" role="group" aria-label="Что ещё нужно"></div>
 <h3 class="q">Пожелания</h3><div class="chips" id="wish" role="group" aria-label="Пожелания"></div>
 <label class="q" for="own" style="display:block;font:700 26px Tektur">Напиши своё</label><textarea id="own" rows="2" maxlength="300" placeholder="Например: играю в CS2, старый монитор оставлю"></textarea>
@@ -198,19 +209,63 @@ $('#uses').innerHTML=Object.keys(USE).map((u,i)=>`<button aria-pressed="${!i}">$
 let said='',mon=0,gmax=false;const more=new Set(),wish=new Set();
 [['#more',more,['Монитор','Клавиатура','Мышь','Наушники','Коврик','Кресло','Веб-камера','Windows']],['#wish',wish,['Тихая работа','Wi-Fi и Bluetooth','Запас под апгрейд','Доставка','Перенести файлы со старого ПК']]].forEach(([q,s,a])=>{$(q).innerHTML=a.map(x=>`<button aria-pressed="false">${x}</button>`).join('');$(q).onclick=e=>{const x=e.target;if(x.tagName!='BUTTON')return;const v=x.textContent;s.has(v)?s.delete(v):s.add(v);x.setAttribute('aria-pressed',s.has(v));if(v=='Запас под апгрейд'&&s.has(v)){delete lock.mb;pri.mb=2;pri.psu=2}render()}});
 $('#mon').onclick=e=>{if(e.target.tagName!='BUTTON')return;mon=[...$('#mon').children].indexOf(e.target);render()};
-$('#own').oninput=()=>render();$('#reset').onclick=()=>{try{localStorage.removeItem('gp')}catch{}pri={...USE['Игры']};lock={};gmax=false;more.clear();wish.clear();mon=0;$('#own').value='';$('#rng').value=1200;$$u('Игры');setB();render();$('#builds').scrollIntoView()};
-function render(k){let b=solve(budget),over=false;if(!b){b=solve(1e9);over=true}
+$('#own').oninput=()=>render();$('#reset').onclick=()=>{try{localStorage.removeItem('gp')}catch{}pri={...USE['Игры']};lock={};gmax=false;more.clear();wish.clear();mon=0;$('#own').value='';$('#rng').value=1200;$$u('Игры');cu=window.CU=fresh();window.PIC=null;ctab='Детали';lz=cz='all';setB();setMode(0);$('#builds').scrollIntoView()};
+/* свой режим: каждая деталь, подсветка, цвет, корпус и рисунок */
+const LZ={gpu:'Видеокарта',cool:'Охлаждение',ram:'Память',mb:'Материнская плата',fans:'Вентиляторы сбоку',low:'Вентиляторы снизу'},CZ={gpu:'Видеокарта',cool:'Охлаждение',ram:'Память',mb:'Материнская плата',fans:'Вентиляторы'};
+const fresh=()=>({idx:null,led:Object.fromEntries(Object.keys(LZ).map(z=>[z,{on:1,h:214,s:100,b:85,fx:0}])),col:Object.fromEntries(['case',...Object.keys(CZ)].map(z=>[z,{h:210,s:10,l:95}])),w:0,ht:0,dp:0,gl:10,txt:'',tx:50,ty:22,ts:45,th:214,tl:100,cm:''});
+let mode=0,cu=fresh(),ctab='Детали',lz='all',cz='all';window.CU=cu;window.MODE=0;
+const cbuild=()=>{const b={p:0};K.forEach(k=>{b[k]=C[k].o[cu.idx[k]];b.p+=b[k].p});return b};
+const fits=b=>b.mb.s==b.cpu.s&&b.mb.r>=b.cpu.b&&b.cool.l>=b.cpu.c&&b.ram.d==b.mb.d&&b.psu.w>=b.gpu.w+b.cpu.w;
+/* ближайшая совместимая сборка: выбранная деталь остаётся, остальные меняются как можно меньше */
+function near(k){let best=null,bd=1e9;const R=x=>x==k?[cu.idx[x]]:C[x].o.map((_,i)=>i),g=C.gpu.o[cu.idx.gpu],d=(x,i)=>i==cu.idx[x]?0:3+Math.abs(i-cu.idx[x]);
+ for(const cpu of R('cpu'))for(const mb of R('mb'))for(const ram of R('ram'))for(const cool of R('cool'))for(const psu of R('psu')){const s=d('cpu',cpu)*1.5+d('mb',mb)+d('ram',ram)+d('cool',cool)+d('psu',psu);if(s<bd&&fits({gpu:g,cpu:C.cpu.o[cpu],mb:C.mb.o[mb],ram:C.ram.o[ram],cool:C.cool.o[cool],psu:C.psu.o[psu]})){bd=s;best={cpu,mb,ram,cool,psu}}}
+ const ch=best?Object.keys(best).filter(x=>best[x]!=cu.idx[x]):[];Object.assign(cu.idx,best);if(ch.length)said='Чтобы детали подошли друг к другу, сайт поменял: '+ch.map(x=>`${C[x].t.toLowerCase()} (${C[x].o[cu.idx[x]].n})`).join(', ')+'.'}
+const hsl=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`,HN=[[12,'красный'],[40,'оранжевый'],[66,'жёлтый'],[160,'зелёный'],[195,'голубой'],[250,'синий'],[290,'фиолетовый'],[340,'розовый'],[361,'красный']],hn=h=>HN.find(x=>h<x[0])[1];
+const cname=c=>c.l>92?'белый':c.l<8?'чёрный':(c.s<12?'серый':hn(c.h))+(c.l<30?', тёмный':c.l>72?', светлый':'');
+const lname=z=>!z.on?'выключена':(z.fx>5?'переливается':z.s<15?'белая':'оттенок '+hn(z.h))+`, яркость ${z.b}`;
+const HUE='linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)',zz=(o,z)=>z=='all'?Object.keys(o).filter(x=>x!='case').map(x=>o[x]):[o[z]];
+const PCT=(a,b)=>v=>v<=5?a:v>=95?b:v;
+/* ползунок: подпись, мин, макс, шаг, значение, запись, текст, дорожка */
+function rows(){const Lz=zz(cu.led,lz),L=Lz[0],Kz=zz(cu.col,cz),c=ctab=='Корпус'?cu.col.case:Kz[0],cs=ctab=='Корпус'?[c]:Kz,num=(n,k,f,tr)=>[n,0,100,5,()=>cu[k],v=>cu[k]=v,f||(v=>v),tr];
+ const color=[['Оттенок',0,360,10,()=>c.h,v=>cs.forEach(x=>{x.h=v;if(x.s<20)x.s=80;if(x.l>85||x.l<15)x.l=50}),()=>cname(c),HUE],['Насыщенность',0,100,5,()=>c.s,v=>cs.forEach(x=>x.s=v),v=>v,()=>`linear-gradient(90deg,${hsl(c.h,0,c.l)},${hsl(c.h,100,c.l)})`],['Светлее или темнее',0,100,5,()=>c.l,v=>cs.forEach(x=>x.l=v),v=>v,()=>`linear-gradient(90deg,#000,${hsl(c.h,c.s,50)},#fff)`]];
+ return{'Детали':K.map(k=>[C[k].t,0,C[k].o.length-1,1,()=>cu.idx[k],v=>{cu.idx[k]=v;near(k);foc=k},v=>`${C[k].o[v].n}, ~$${C[k].o[v].p}`]),
+ 'Корпус':[...color,num('Ширина','w',PCT('обычная','самая широкая')),num('Высота','ht',PCT('обычная','самая высокая')),num('Глубина','dp',PCT('обычная','самая глубокая')),num('Тонировка стекла','gl',PCT('прозрачное','почти чёрное'))],
+ 'Подсветка':L.on?[['Оттенок',0,360,10,()=>L.h,v=>Lz.forEach(x=>{x.h=v;if(x.s<20)x.s=100}),v=>L.s<15?'белый':hn(v),HUE],['Насыщенность',0,100,5,()=>L.s,v=>Lz.forEach(x=>x.s=v),v=>v,()=>`linear-gradient(90deg,#fff,${hsl(L.h,100,50)})`],['Яркость',5,100,5,()=>L.b,v=>Lz.forEach(x=>x.b=v),v=>v],['Переливание',0,100,5,()=>L.fx,v=>Lz.forEach(x=>x.fx=v),v=>v<=5?'горит ровно':v]]:[],
+ 'Цвета':color,
+ 'Рисунок':[num('Размер рисунка','ts'),num('Левее или правее','tx'),num('Ниже или выше','ty'),['Оттенок надписи',0,360,10,()=>cu.th,v=>{cu.th=v;if(cu.tl>85||cu.tl<15)cu.tl=55},()=>cu.tl>92?'белый':cu.tl<8?'чёрный':hn(cu.th),HUE],['Надпись светлее или темнее',0,100,5,()=>cu.tl,v=>cu.tl=v,v=>v,()=>`linear-gradient(90deg,#000,${hsl(cu.th,90,50)},#fff)`]]}[ctab]}
+let RW=[],foc=null;
+const CT=['Детали','Корпус','Рисунок','Подсветка','Цвета'];
+function cdraw(){$('#ctabs').innerHTML=CT.map(n=>`<button role="tab" aria-selected="${n==ctab}" aria-controls="cbody">${n}</button>`).join('');
+ const z=(o,cur,id)=>`<div class="chips" id="${id}" role="group" aria-label="Что настроить"><button data-z="all" aria-pressed="${cur=='all'}">Всё сразу</button>${Object.entries(o).map(([k,n])=>`<button data-z="${k}" aria-pressed="${cur==k}">${n}</button>`).join('')}</div>`;RW=rows();
+ const S=RW.map((x,i)=>`<div class="sl" data-i="${i}"><div class="top"><label for="c${i}">${x[0]}</label><output for="c${i}"></output></div><button aria-label="${x[0]}: меньше">−</button><input type="range" id="c${i}" min="${x[1]}" max="${x[2]}"><button aria-label="${x[0]}: больше">+</button></div>`).join('');
+ const on=ctab=='Подсветка'&&zz(cu.led,lz).some(x=>x.on);
+ $('#cbody').innerHTML=ctab=='Подсветка'?z(LZ,lz,'zl')+`<button class="tog" id="lon" role="switch" aria-checked="${on}"><i></i>${on?'Светится':'Не светится'}</button>`+S:ctab=='Цвета'?z(CZ,cz,'zc')+S:ctab=='Рисунок'?`<label class="fld">Что нарисовать на корпусе?<textarea id="cm" rows="3" maxlength="400" placeholder="Например: дракон на боковой стенке, красный с золотым"></textarea></label><label class="fld">Надпись на стекле<input id="ctx" maxlength="24" placeholder="Например: твой ник"></label><label class="fld">Примерить свою картинку<input type="file" id="cim" accept="image/*"></label><p>Картинка остаётся на твоём устройстве. Прикрепи её к сообщению в Telegram сам. Сможет ли магазин позвать художника и сколько это стоит, спроси в сообщении.</p>`+S:S;
+ if(ctab=='Рисунок'){$('#cm').value=cu.cm;$('#ctx').value=cu.txt;$('#cm').oninput=e=>{cu.cm=e.target.value;render()};$('#ctx').oninput=e=>{cu.txt=e.target.value;render()};$('#cim').onchange=e=>{const f=e.target.files[0];if(!f){window.PIC=null;render();return}const m=new Image();m.onload=()=>{window.PIC=m;render()};m.src=URL.createObjectURL(f)}}csync()}
+function csync(){RW=rows();document.querySelectorAll('#cbody .sl').forEach(e=>{const x=RW[e.dataset.i];if(!x)return;const v=x[4](),q=e.querySelector('input');q.step=1;q.value=v;q.style.setProperty('--f',(v-x[1])/(x[2]-x[1])*100+'%');const tr=typeof x[7]=='function'?x[7]():x[7];if(tr)q.style.setProperty('--tr',tr);const s=x[6](v);q.setAttribute('aria-valuetext',s);e.querySelector('output').textContent=s})}
+const cset=(i,v)=>{const x=RW[i];foc=null;x[5](Math.min(x[2],Math.max(x[1],v)));render(foc)};
+$('#cbody').oninput=e=>{if(e.target.type=='range')cset(e.target.closest('.sl').dataset.i,+e.target.value)};
+$('#cbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.z){if(ctab=='Подсветка')lz=b.dataset.z;else cz=b.dataset.z;const id=b.parentNode.id;cdraw();$(`#${id} [data-z=${b.dataset.z}]`).focus()}else if(b.id=='lon'){const a=zz(cu.led,lz),v=a.some(x=>x.on)?0:1;a.forEach(x=>x.on=v);cdraw();$('#lon').focus();render()}else{const i=b.closest('.sl').dataset.i,x=RW[i];cset(i,x[4]()+(b.textContent=='+'?x[3]:-x[3]))}};
+$('#ctabs').onclick=e=>{if(e.target.tagName=='BUTTON'){ctab=e.target.textContent;cdraw()}};
+$('#ctabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;ctab=CT[(CT.indexOf(ctab)+d+CT.length)%CT.length];cdraw();$('#ctabs [aria-selected=true]').focus()};
+const take=()=>{const b=solve(budget)||solve(1e9);cu.idx=Object.fromEntries(K.map(k=>[k,C[k].o.indexOf(b[k])]))};
+$('#cauto').onclick=()=>{take();ctab='Детали';cdraw();render()};
+function setMode(m){mode=window.MODE=m;if(m&&!cu.idx){take();if(window.CASE=='black')Object.values(cu.col).forEach(c=>Object.assign(c,{h:218,s:19,l:14}))}['aA','aB','aC'].forEach(x=>$('#'+x).hidden=!!m);$('#cu').hidden=!m;document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));if(m)cdraw();render()}
+$('#mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(+b.dataset.m)};
+/* описание своей сборки для магазина */
+function ctext(){const q=Object.entries(cu.led).map(([z,x])=>`${LZ[z].toLowerCase()}: ${lname(x)}`),same=new Set(Object.values(cu.led).map(x=>JSON.stringify(x))).size==1,cc=Object.entries(CZ).map(([z,n])=>`${n.toLowerCase()}: ${cname(cu.col[z])}`),cs=new Set(Object.keys(CZ).map(z=>JSON.stringify(cu.col[z]))).size==1,sz=[['w','шире'],['ht','выше'],['dp','глубже']].filter(x=>cu[x[0]]>5).map(x=>`${x[1]} обычного (${cu[x[0]]} из 100)`);
+ return`\nЦвет корпуса: ${cname(cu.col.case)}${sz.length?`. Размер: ${sz.join(', ')}`:''}. Тонировка стекла: ${cu.gl} из 100.\nПодсветка: ${same?lname(cu.led.gpu):q.join('; ')}.\nЦвет деталей: ${cs?cname(cu.col.gpu):cc.join('; ')}.${cu.cm.trim()?`\nНарисовать на корпусе: ${cu.cm.trim()}\nМожно ли позвать художника и сколько это стоит?`:''}${cu.txt.trim()?`\nНадпись на стекле: ${cu.txt.trim()}`:''}${window.PIC?'\nКартинку для рисунка пришлю следующим сообщением.':''}`}
+function render(k){let b=mode?cbuild():solve(budget),over=false;if(!b){b=solve(1e9);over=true}if(mode)csync();
  const old=cur;cur=b;K.forEach(x=>{const e=$(`.part[data-k=${x}]`);e.classList.toggle('mine',lock[x]!=null);e.querySelector('.un').hidden=lock[x]==null;e.querySelector('select').value=C[x].o.indexOf(b[x]);e.querySelectorAll('.seg button').forEach((q,i)=>q.setAttribute('aria-pressed',lock[x]==null&&i==pri[x]))});
- const d=budget-b.p;$('#rest').className=over?'over':'';$('#rest').textContent=over?`На $${-d} больше бюджета. Дешевле с такими деталями не выйдет.`:d?`Из бюджета останется $${d}`:'Ровно в бюджет';
+ const d=budget-b.p;$('#rest').className=over?'over':'';$('#rest').textContent=mode?'Детали без рисунка и перекраски':over?`На $${-d} больше бюджета. Дешевле с такими деталями не выйдет.`:d?`Из бюджета останется $${d}`:'Ровно в бюджет';
  const g=b.gpu.v,m=b.mb.v,c=b.cpu.v;let tip=said;said='';
- const need=[.42,.78,.78][mon],game=pri.gpu>0;[...$('#mon').children].forEach((x,i)=>x.setAttribute('aria-pressed',i==mon));['more','wish'].forEach(q=>[...$('#'+q).children].forEach(x=>x.setAttribute('aria-pressed',(q=='more'?more:wish).has(x.textContent))));
- if(!tip&&game&&g<need)tip=`Для игр в ${['Full HD','2K','4K'][mon]} лучше взять ${mon?'RTX 4070 SUPER':'RTX 4060 или сильнее'}. Подними приоритет видеокарты или бюджет.`;
+ const need=[.42,.78,.78][mon],game=mode||pri.gpu>0;[...$('#mon').children].forEach((x,i)=>x.setAttribute('aria-pressed',i==mon));['more','wish'].forEach(q=>[...$('#'+q).children].forEach(x=>x.setAttribute('aria-pressed',(q=='more'?more:wish).has(x.textContent))));
+ if(!tip&&game&&g<need)tip=`Для игр в ${['Full HD','2K','4K'][mon]} лучше взять ${mon?'RTX 4070 SUPER':'RTX 4060 или сильнее'}. ${mode?'Подвинь ползунок видеокарты вправо.':'Подними приоритет видеокарты или бюджет.'}`;
  if(!tip&&game&&mon==2)tip='В 4K самые тяжёлые игры на RTX 4070 SUPER лучше запускать на средних настройках.';
  if(!tip)tip=m>=.8&&g<=.42?'Плата сильная, а видеокарта простая. FPS в играх это не поднимет, зато позже можно поставить мощную карту и не менять плату.':g>=.78&&c<=.42?'Видеокарта намного сильнее процессора. В некоторых играх она будет работать не на полную.':c>=.85&&g<=.2?'Хорошо для программ и монтажа. Для тяжёлых игр видеокарта слабая.':b.ram.v<=.25?'16 ГБ хватит для большинства игр. Для стримов и монтажа лучше 32 ГБ.':'';
  $('#tip').textContent=tip;
- const txt='Здравствуйте! Хочу собрать компьютер, бюджет $'+budget+'.\n'+K.map(x=>`${C[x].t}: ${b[x].n}${lock[x]!=null?' (важно именно это)':pri[x]==2?' (главное)':''}`).join('\n')+`\nЦвет корпуса: ${window.CASE=='black'?'чёрный':'белый'}. Монитор: ${['Full HD','2K','4K'][mon]}.${more.size?'\nЕщё нужно: '+[...more].join(', ')+'.':''}${wish.size?'\nПожелания: '+[...wish].join(', ')+'.':''}${$('#own').value.trim()?'\n'+$('#own').value.trim():''}\nСколько это стоит сейчас?`;
+ const txt=(mode?'Здравствуйте! Хочу кастомный компьютер, собрал его сам на сайте.\n':'Здравствуйте! Хочу собрать компьютер, бюджет $'+budget+'.\n')+K.map(x=>`${C[x].t}: ${b[x].n}${mode?'':lock[x]!=null?' (важно именно это)':pri[x]==2?' (главное)':''}`).join('\n')+(mode?ctext():`\nЦвет корпуса: ${window.CASE=='black'?'чёрный':'белый'}.`)+`\nМонитор: ${['Full HD','2K','4K'][mon]}.${more.size?'\nЕщё нужно: '+[...more].join(', ')+'.':''}${wish.size?'\nПожелания: '+[...wish].join(', ')+'.':''}${$('#own').value.trim()?'\n'+$('#own').value.trim():''}\nСколько это стоит сейчас?`;
  $('#ask').href='https://t.me/GamePointuzz?text='+encodeURIComponent(txt);$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('#copy').textContent='Скопировано'}catch{$('#copy').textContent='Не получилось скопировать'}setTimeout(()=>$('#copy').textContent='Скопировать список',2000)};
- try{localStorage.setItem('gp',JSON.stringify({gmax,pri,lock,budget,mon,more:[...more],wish:[...wish],own:$('#own').value}))}catch{}
+ try{localStorage.setItem('gp',JSON.stringify({mode,cu,gmax,pri,lock,budget,mon,more:[...more],wish:[...wish],own:$('#own').value}))}catch{}
  const from=shown,t0=performance.now();cancelAnimationFrame(raf);(function f(n){const q=RM?1:Math.min(1,Math.max(0,(n-t0)/400)),e=1-(1-q)**3;shown=Math.round(from+(b.p-from)*e);$('#price').textContent='$'+shown;if(q<1)raf=requestAnimationFrame(f)})(t0);
  window.PC={gpu:C.gpu.o.indexOf(b.gpu),mb:b.mb.r,ram:C.ram.o.indexOf(b.ram),air:b.cool.l==1};
  const ch=K.filter(x=>old[x]&&old[x]!=b[x]);window.focusPart&&window.focusPart(k?[k]:ch)}
@@ -219,10 +274,10 @@ $('#parts').onchange=e=>{const k=e.target.closest('.part').dataset.k;lock[k]=+e.
 const $$u=u=>document.querySelectorAll('#uses button').forEach(b=>b.setAttribute('aria-pressed',b.textContent==u));
 $('#uses').onclick=e=>{const u=e.target.textContent;if(!USE[u]||e.target==e.currentTarget)return;pri={...USE[u]};lock={};gmax=false;$$u(u);render()};
 const setB=()=>{budget=+$('#rng').value;$('#bud').textContent='$'+budget;$('#rng').style.setProperty('--f',(budget-600)/19+'%')};$('#rng').oninput=()=>{setB();render()};
-try{const s=JSON.parse(localStorage.getItem('gp'));if(s&&K.every(k=>s.pri[k]>=0&&s.pri[k]<3)&&K.every(k=>s.lock[k]==null||C[k].o[s.lock[k]])){pri=s.pri;lock=s.lock;gmax=!!s.gmax;mon=s.mon||0;s.more.forEach(x=>more.add(x));s.wish.forEach(x=>wish.add(x));$('#own').value=s.own;$('#rng').value=s.budget;$$u(Object.keys(USE).find(u=>K.every(k=>USE[u][k]==pri[k])))}}catch{}
+try{const s=JSON.parse(localStorage.getItem('gp'));if(s&&K.every(k=>s.pri[k]>=0&&s.pri[k]<3)&&K.every(k=>s.lock[k]==null||C[k].o[s.lock[k]])){pri=s.pri;lock=s.lock;gmax=!!s.gmax;mon=s.mon||0;if(s.cu&&s.cu.idx&&K.every(k=>C[k].o[s.cu.idx[k]])){const f=fresh();for(const k in f)if(typeof f[k]==typeof s.cu[k]&&typeof f[k]!='object')f[k]=s.cu[k];f.idx=s.cu.idx;for(const g of['led','col'])for(const z in f[g])for(const a in f[g][z])if(Number.isFinite(s.cu[g]?.[z]?.[a]))f[g][z][a]=s.cu[g][z][a];cu=window.CU=f;mode=s.mode?1:0}s.more.forEach(x=>more.add(x));s.wish.forEach(x=>wish.add(x));$('#own').value=s.own;$('#rng').value=s.budget;$$u(Object.keys(USE).find(u=>K.every(k=>USE[u][k]==pri[k])))}}catch{}
 setB();
 window.CASE='white';[['Белый','#ffffff','white'],['Чёрный','#171b23','black']].forEach(([n,c,v],i)=>{const b=document.createElement('button');b.style.setProperty('--c',c);b.ariaLabel=n;b.title=n;b.setAttribute('aria-pressed',!i);b.onclick=()=>{window.CASE=v;document.querySelectorAll('#cases button').forEach(x=>x.setAttribute('aria-pressed',x==b));render()};$('#cases').append(b)});
-render();
+setMode(mode);
 window.LED={hue:null,color:'#1a7bff'};
 [['Радуга','conic-gradient(red,#fc0,#0d6,#0cf,#24f,#f0c,red)',null],['Синий','#1a7bff','#1a7bff'],['Белый','#ffffff','#e8f2ff'],['Красный','#ff2a3a','#ff2a3a'],['Зелёный','#12d873','#12d873'],['Без подсветки','linear-gradient(135deg,#8b95a5 46%,#fff 46% 54%,#8b95a5 54%)','off']].forEach(([n,bg,c],i)=>{const b=document.createElement('button');b.style.setProperty('--c',bg);if(bg.includes('gradient'))b.style.background=bg;b.ariaLabel=n;b.title=n;b.setAttribute('aria-pressed',i==1);b.onclick=()=>{window.LED.off=c=='off';if(c!='off')window.LED.color=c;document.querySelectorAll('#leds button').forEach(x=>x.setAttribute('aria-pressed',x==b))};$('#leds').append(b)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
@@ -244,11 +299,11 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,80);
 scene.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
 const key=new T.DirectionalLight(0xffffff,1.6);key.position.set(5,8,9);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6});key.shadow.bias=-.0006;key.shadow.normalBias=.02;scene.add(key);
 const M=(c,r=.5,m=0,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMapIntensity:.75,...o});
-const white=M(0xf1f4f7,.38),tray=M(0x556074,.6),pcb=M(0x1a2231,.6,.1),dark=M(0x10151f,.45,.3),steel=M(0xc9d1db,.28,.9),blade=M(0xdfe6ee,.35,0,{transparent:true,opacity:.82,side:T.DoubleSide}),gold=M(0xd2a748,.35,.9),rubber=M(0x1b202a,.7);
+const W_=Object.fromEntries(['case','mb','ram','cool','gpu','fans'].map(k=>[k,M(0xf1f4f7,.38)]));let white=W_.case,zone='mb';const tray=M(0x556074,.6),pcb=M(0x1a2231,.6,.1),dark=M(0x10151f,.45,.3),steel=M(0xc9d1db,.28,.9),blade=M(0xdfe6ee,.35,0,{transparent:true,opacity:.82,side:T.DoubleSide}),gold=M(0xd2a748,.35,.9),rubber=M(0x1b202a,.7);
 const pc=new T.Group();scene.add(pc);
 const box=(g,w,h,d,m,x=0,y=0,z=0,r=.03)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
 const cyl=(g,r,h,m,x,y,z,rx=Math.PI/2,s=40)=>{const b=new T.Mesh(new T.CylinderGeometry(r,r,h,s),m);b.position.set(x,y,z);b.rotation.x=rx;b.castShadow=true;g.add(b);return b};
-const leds=[],spin=[];const led=u=>{const m=new T.MeshBasicMaterial({toneMapped:false});leds.push({m,u});return m};
+const leds=[],spin=[];const led=u=>{const m=new T.MeshBasicMaterial({toneMapped:false});leds.push({m,u,z:zone});return m};
 const halo=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,10,64,64,64);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
 const bs=new T.Shape();bs.moveTo(.1,-.05);bs.bezierCurveTo(.25,-.16,.42,-.14,.47,-.02);bs.bezierCurveTo(.48,.08,.45,.16,.4,.2);bs.bezierCurveTo(.32,.08,.2,.04,.1,.07);const bladeG=new T.ExtrudeGeometry(bs,{depth:.012,bevelEnabled:false,curveSegments:8});
 /* вентилятор смотрит вдоль +z, размер 1 */
@@ -257,7 +312,7 @@ function fan(u,frame=true){const g=new T.Group();
  const ring=new T.Mesh(new T.TorusGeometry(.452,.017,10,64),led(u));ring.position.z=.09;g.add(ring);
  const ro=new T.Group();for(let i=0;i<9;i++){const p=new T.Group(),b=new T.Mesh(bladeG,blade);b.rotation.x=.5;p.add(b);p.rotation.z=i/9*Math.PI*2;ro.add(p)}
  cyl(ro,.125,.1,white,0,0,.02);cyl(ro,.07,.012,led(u+.1),0,0,.076);g.add(ro);spin.push(ro);
- const sp=new T.Mesh(new T.PlaneGeometry(1.25,1.25),new T.MeshBasicMaterial({map:halo,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));sp.position.z=.1;leds.push({m:sp.material,u,h:1});g.add(sp);return g}
+ const sp=new T.Mesh(new T.PlaneGeometry(1.25,1.25),new T.MeshBasicMaterial({map:halo,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));sp.position.z=.1;leds.push({m:sp.material,u,h:1,z:zone});g.add(sp);return g}
 /* корпус */
 const W=4.3,H=4.5,D=2.5,shell=new T.Group();pc.add(shell);
 box(shell,W,.16,D,white,0,-H/2,0,.06);box(shell,W,.12,D,white,0,H/2,0,.05);box(shell,.1,H,D,white,-W/2+.05,0,0);box(shell,W,H,.1,white,0,0,-D/2+.02);box(shell,W-.2,H-.2,.04,tray,0,0,-D/2+.1);
@@ -266,6 +321,7 @@ box(shell,.12,H,.12,white,-W/2+.06,0,D/2-.06);for(let i=0;i<16;i++)box(shell,.12
 for(let i=0;i<34;i++)box(shell,.05,.02,1.7,dark,-1.75+i*.106,H/2+.055,0,.008);
 cyl(shell,.09,.03,steel,W/2-.25,H/2+.07,D/2-.25,0);
 const hi=[],sticks=[];const parts=[];const part=(o,step)=>{const g=new T.Group();pc.add(g);parts.push({g,o:new T.Vector3(...o),step});return g};
+zone='mb';white=W_.mb;
 /* 0 плата */
 const mb=part([-.3,.2,2.4],0),z0=-1.02;box(mb,2.45,3.05,.06,pcb,-.75,.35,z0);
 hi.push([1,box(mb,.42,1.15,.3,white,-1.72,1.15,z0+.16)],[2,box(mb,1.05,.3,.24,white,-.75,1.66,z0+.14)]);box(mb,.72,.72,.1,steel,-.75,.98,z0+.07);box(mb,.56,.56,.03,dark,-.75,.98,z0+.13);
@@ -274,8 +330,10 @@ for(let i=0;i<4;i++)box(mb,.05,1.1,.07,dark,-.12+i*.13,.98,z0+.06);box(mb,.13,.6
 for(let i=0;i<26;i++)cyl(mb,.028,.08,steel,-1.35+(i%13)*.045,.55+(i>12?.09:0)-.12,z0+.07,Math.PI/2,12);
 /* 1 процессор */
 const cpu=part([-1.5,.5,4.2],1);box(cpu,.52,.52,.04,M(0x26604a,.6),-.75,.98,z0+.16);box(cpu,.44,.44,.05,steel,-.75,.98,z0+.2,.02);for(let i=0;i<8;i++)box(cpu,.03,.012,.01,gold,-.95+i*.057,.735,z0+.185,.002);
+zone='ram';white=W_.ram;
 /* 2 память */
 const ram=part([1.1,.9,3.7],2);for(let i=0;i<4;i++){const g=new T.Group();ram.add(g);sticks.push(g);box(g,.06,1.05,.4,white,-.12+i*.13,.98,z0+.3,.015);box(g,.062,1.05,.07,led(.1+i*.08),-.12+i*.13,.98,z0+.53,.02)}
+zone='cool';white=W_.cool;
 /* 3 охлаждение */
 const aioP=part([-.2,1.9,2.2],3),aio=new T.Group(),air=new T.Group();aioP.add(aio,air);cyl(aio,.4,.34,white,-.75,.98,z0+.42);cyl(aio,.33,.02,dark,-.75,.98,z0+.6);const pr=new T.Mesh(new T.TorusGeometry(.355,.022,10,60),led(.5));pr.position.set(-.75,.98,z0+.6);aio.add(pr);
 {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#070b14';x.fillRect(0,0,256,256);x.fillStyle='#fff';x.textAlign='center';x.font='700 92px Tektur,sans-serif';x.fillText('GP',128,150);x.font='500 30px Tektur,sans-serif';x.fillText('38°',128,196);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.CircleGeometry(.32,48),new T.MeshBasicMaterial({map:t,toneMapped:false}));m.position.set(-.75,.98,z0+.612);aio.add(m)}
@@ -283,16 +341,28 @@ box(aio,3.7,.26,1.15,white,0,1.98,.1);for(let i=0;i<40;i++)box(aio,.03,.2,1.16,d
 for(let i=0;i<3;i++){const f=fan(.15*i);f.scale.setScalar(1.13);f.rotation.x=Math.PI/2;f.position.set(-1.18+i*1.17,1.73,.1);aio.add(f)}
 [.06,-.1].forEach((o,i)=>{const c=new T.CatmullRomCurve3([[-.42,.98+o,z0+.42],[.1,.92+o,z0+.85-i*.12],[.85,1.15+o,z0+.8-i*.12],[1.5+o,1.55,z0+.75],[1.66-i*.18,1.9,-.1]].map(p=>new T.Vector3(...p)));const t=new T.Mesh(new T.TubeGeometry(c,50,.065,14),rubber);t.castShadow=true;aio.add(t)});
 for(let i=0;i<15;i++)box(air,1.0,1.1,.022,steel,-.75,.98,z0+.38+i*.052,.004);box(air,1.02,1.12,.03,white,-.75,.98,z0+1.17);for(let i=0;i<4;i++)cyl(air,.03,1.0,gold,-1.0+i*.17,.98,z0+.7);{const f=fan(.4);f.scale.setScalar(1.05);f.position.set(-.75,.98,z0+1.28);air.add(f)}air.visible=false;
+zone='gpu';white=W_.gpu;
 /* 4 видеокарта вертикально */
 const gpu=part([.1,-.7,3.6],4),gb=new T.Group(),gf=[];gpu.add(gb);box(gb,3.1,1.2,.34,white,-.35,-.95,.28,.09);box(gb,3.0,1.1,.05,dark,-.35,-.95,.08);box(gb,2.9,.035,.05,led(.8),-.35,-.32,.4,.015);box(gpu,.05,1.35,.5,steel,-1.94,-.95,.2,.01);
 for(let i=0;i<3;i++){const x=-1.36+i*1.01,g=new T.Group();gpu.add(g);gf.push(g);cyl(g,.475,.03,dark,x,-.95,.45);const f=fan(.35+i*.12,false);f.position.set(x,-.95,.44);g.add(f)}
-box(gpu,.12,.7,.12,dark,-.9,-1.7,.1);
+const stem=box(gpu,.12,.7,.12,dark,-.9,-1.7,.1);
+zone='fans';white=W_.fans;
 /* 5 вентиляторы */
 const fans=part([2.6,-.3,1.7],5);for(let i=0;i<3;i++){const f=fan(.6+i*.1);f.scale.setScalar(1.17);f.position.set(1.4,1.1-i*1.2,-.98);fans.add(f)}
+zone='low';white=W_.fans;
 const low=part([0,-1.5,2.6],5);for(let i=0;i<3;i++){const f=fan(.2+i*.14);f.scale.setScalar(1.12);f.rotation.x=-Math.PI/2;f.position.set(-1.18+i*1.17,-2.04,.25);low.add(f)}
 /* 6 стекло */
 const gl=part([.6,0,4.5],6),glass=new T.MeshPhysicalMaterial({color:0xdfeaf5,roughness:.03,metalness:0,transparent:true,opacity:.13,envMapIntensity:1.6,clearcoat:1,side:T.DoubleSide,depthWrite:false});
 {const a=new T.Mesh(new T.BoxGeometry(W-.1,H-.12,.04),glass),b=new T.Mesh(new T.BoxGeometry(.04,H-.12,D-.08),glass);a.position.z=D/2;b.position.x=W/2;gl.add(a,b)}
+/* рисунок и надпись на переднем стекле */
+const dc=document.createElement('canvas');dc.width=dc.height=1024;const dt_=new T.CanvasTexture(dc);dt_.colorSpace=T.SRGBColorSpace;dt_.anisotropy=8;const decal=new T.Mesh(new T.PlaneGeometry(W-.2,H-.2),new T.MeshBasicMaterial({map:dt_,transparent:true,depthWrite:false,toneMapped:false}));decal.position.z=D/2+.03;decal.renderOrder=5;gl.add(decal);let dk='',dp_=null;
+function paint(){const c=CU,k=[c.txt,c.tx,c.ty,c.ts,c.th,c.tl].join('|'),P=window.PIC;if(k==dk&&P===dp_)return;dk=k;dp_=P;const x=dc.getContext('2d'),s=c.ts/100,X=1024*(.12+.76*c.tx/100),Y0=1024*(.9-.8*c.ty/100),ln=c.txt.trim();x.clearRect(0,0,1024,1024);let Y=Y0;
+ if(P&&P.width){const m=(140+760*s)/Math.max(P.width,P.height),a=P.width*m,b=P.height*m;x.drawImage(P,X-a/2,Y-b/2,a,b);Y+=b/2+50}
+ if(ln){let f=50+230*s;x.font=`800 ${f}px Tektur,Onest,sans-serif`;const q=x.measureText(ln).width;if(q>960){f*=960/q;x.font=`800 ${f}px Tektur,Onest,sans-serif`}const hw=Math.min(q,960)/2;x.textAlign='center';x.textBaseline='middle';x.fillStyle=`hsl(${c.th} 90% ${c.tl}%)`;x.fillText(ln,Math.min(1010-hw,Math.max(14+hw,X)),Math.min(1010-f/2,Math.max(f/2,Y)))}dt_.needsUpdate=true}
+/* размеры корпуса: левый верхний задний угол на месте, остальное растёт */
+let sw=1,sh_=1,sd=1;const zs={gpu:1,cool:1,ram:1,mb:1,fans:1,low:1},cT=new T.Color(),gA=new T.Color(0xdfeaf5),gB=new T.Color(0x0b0f16);let gt=0;
+function grow(k){const m=MODE&&S.build>.01,c=CU;sw+=((m?1+.28*c.w/100:1)-sw)*k;sh_+=((m?1+.22*c.ht/100:1)-sh_)*k;sd+=((m?1+.35*c.dp/100:1)-sd)*k;const x=(sw-1)*W,y=(sh_-1)*H,z=(sd-1)*D;shell.scale.set(sw,sh_,sd);shell.position.set(x/2,-y/2,z/2);gl.scale.copy(shell.scale);gl.position.add(shell.position);fans.position.x+=x;low.position.y-=y;low.position.x+=x/2;stem.scale.y=1+y/.7;stem.position.y=-1.7-y/2;sh.position.y=-H/2-.21-y;sh.scale.set(sw,sd,1);
+ gt+=((m?c.gl/100:0)-gt)*k;glass.color.copy(gA).lerp(gB,Math.min(1,gt*1.6));glass.opacity+=gt*.72;decal.visible=!!m;if(m)paint();return[x,y]}
 const l1=new T.PointLight(0xffffff,0,7,1.6),l2=l1.clone();l1.position.set(.6,.9,.6);l2.position.set(-.5,-1.6,.8);pc.add(l1,l2);
 const sh=new T.Mesh(new T.PlaneGeometry(9,6),new T.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,126);g.addColorStop(0,'rgba(20,32,55,.55)');g.addColorStop(1,'rgba(20,32,55,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new T.CanvasTexture(c)})(),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-H/2-.21;pc.add(sh);
 let mob=false,w,h;function size(){w=innerWidth;h=innerHeight;mob=w<861;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
@@ -303,20 +373,21 @@ addEventListener('pointerdown',e=>{if(free(e)){drag=e.clientX;document.body.clas
 let p=0,b=0,on=0,kick=0,ang=0,last=0;window.kick=()=>{kick=1};
 const cW=new T.Color(0xf1f4f7),cB=new T.Color(0x20252f),ST={mb:0,ssd:0,cpu:1,ram:2,cool:3,gpu:4,psu:4,box:5};let gs=1,gy=1;
 window.focusPart=a=>{kick=1;a.forEach(k=>parts.forEach(o=>{if(o.step===ST[k])o.f=1}))};
-function variant(k){const c=window.PC;if(!c)return;white.color.lerp(CASE=='black'?cB:cW,k);const b=S.build>.01;hi.forEach(([l,m])=>m.visible=!b||c.mb>=l);sticks.forEach((g,i)=>g.visible=!b||c.ram==3||i%2==1);air.visible=b&&c.air;aio.visible=!air.visible;
+function variant(k){const c=window.PC;if(!c)return;for(const z in W_){const q=MODE&&S.build>.01?CU.col[z]:null;W_[z].color.lerp(q?cT.setHSL(q.h/360,q.s/100,.03+.92*q.l/100,T.SRGBColorSpace):CASE=='black'?cB:cW,k)}const b=S.build>.01;hi.forEach(([l,m])=>m.visible=!b||c.mb>=l);sticks.forEach((g,i)=>g.visible=!b||c.ram==3||i%2==1);air.visible=b&&c.air;aio.visible=!air.visible;
  const s=b&&c.gpu<2?.675:1,y=b&&c.gpu==4?1.14:1;gs+=(s-gs)*k;gy+=(y-gy)*k;gb.scale.set(gs,gy,1);gb.position.set(-1.9*(1-gs),-.95*(1-gy),0);gf[2].visible=gs>.96}
 function loop(n){requestAnimationFrame(loop);if(!S.vis)return;const t=n/1000,dt=Math.min(.05,t-last);last=t;const k=RM?1:1-Math.exp(-dt*7);
  p+=(S.asm-p)*k;b+=(S.build-b)*k;sx+=(mx-sx)*k*.5;sy+=(my-sy)*k*.5;kick*=Math.exp(-dt*3);
  const ex=ease(cl(p/.1)),q=(p-.1)/.9*7;let mxo=0;
  parts.forEach(o=>{const home=ease(cl((q-o.step)/.72)),e=Math.max(ex*(1-home),RM?0:1-ease(cl((t-T0-.15-o.step*.2)/1.15)));mxo=Math.max(mxo,e);o.f=(o.f||0)*Math.exp(-dt*1.5);o.g.position.copy(o.o).multiplyScalar(e+(RM?0:Math.sin(Math.min(1,o.f)*Math.PI)*.2));if(!RM)o.g.position.y+=Math.sin(t*1.2+o.step)*.06*e;o.g.rotation.set(e*.25*Math.sin(o.step*2),e*.5*Math.cos(o.step),0)});
  glass.opacity=.13*(1-.6*parts.at(-1).g.position.length()/5);
- variant(k);const want=LED.off?0:p<.02||p>.985?1:p<.1?1-ex:0;on+=(want-on)*k;
- leds.forEach(({m,u,h:hh})=>{const c=LED.color;if(c)col.set(c).multiplyScalar(.82+.18*Math.sin(t*2-u*9));else col.setHSL((t*.09+u)%1,.95,.56);if(hh){m.color.copy(col);m.opacity=on*(.38+kick*.4)}else m.color.copy(off).lerp(col,on)});
- col.set(LED.color||'#fff');if(!LED.color)col.setHSL((t*.09+.3)%1,.9,.6);l1.color.copy(col);l2.color.copy(col);l1.intensity=l2.intensity=on*(6+kick*12);
+ variant(k);const gw=grow(k),cm=MODE&&S.build>.01;for(const z in zs){const q=CU.led[z];zs[z]+=((cm?(q.on?q.b/100:0):1)-zs[z])*k}const zc=(z,u)=>{const q=CU.led[z],f=q.fx>5?q.fx/100:0;return col.setHSL((q.h/360+(f?t*f*.5+u*Math.min(1,f*2):0))%1,q.s/100,.96-.42*q.s/100,T.SRGBColorSpace)};
+ const want=LED.off&&!cm?0:p<.02||p>.985?1:p<.1?1-ex:0;on+=(want-on)*k;
+ leds.forEach(({m,u,h:hh,z})=>{const c=LED.color,on_=on*zs[z];if(cm)zc(z,u);else if(c)col.set(c).multiplyScalar(.82+.18*Math.sin(t*2-u*9));else col.setHSL((t*.09+u)%1,.95,.56);if(hh){m.color.copy(col);m.opacity=on_*(.38+kick*.4)}else m.color.copy(off).lerp(col,on_)});
+ col.set(LED.color||'#fff');if(!LED.color)col.setHSL((t*.09+.3)%1,.9,.6);l1.color.copy(col);l2.color.copy(col);l1.intensity=l2.intensity=on*(6+kick*12);if(cm){l1.color.copy(zc('cool',.3));l1.intensity*=zs.cool;l2.color.copy(zc('gpu',.3));l2.intensity*=zs.gpu}
  if(!RM)spin.forEach((f,i)=>f.rotation.z-=dt*(on*9+kick*16)*(i%2?1:1.1));
  ang=RM?0:Math.sin(t*.3)*.12;const yaw=-.52+ang+sx*.35+ex*(1-cl((q-6)))*.12+b*.16;
- if(drag==null){rot+=vr;vr*=Math.exp(-dt*4);rot*=Math.exp(-dt*.35)}pc.rotation.y=yaw+rot;pc.position.y=RM?0:Math.sin(t*.9)*.04;
- const far=(mob?25:14.2*Math.max(1,1.66/cam.aspect))+mxo*(mob?9:5.5)+b*.4;cam.position.set(0,1.5+sy*-1.2+mxo*.8,far);cam.lookAt(0,mxo*.1,0);
+ if(drag==null){rot+=vr;vr*=Math.exp(-dt*4);rot*=Math.exp(-dt*.35)}pc.rotation.y=yaw+rot;pc.position.x=-gw[0]/2;pc.position.y=(RM?0:Math.sin(t*.9)*.04)+gw[1]/2;
+ const far=(mob?25:14.2*Math.max(1,1.66/cam.aspect))+mxo*(mob?9:5.5)+b*.4+(gw[0]+gw[1])*1.6;cam.position.set(0,1.5+sy*-1.2+mxo*.8,far);cam.lookAt(0,mxo*.1,0);
  const dx=mob?0:-w*.235,dy=mob?h*(.235-.045*Math.min(1,p*8)):0;cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
 document.fonts.ready.then(()=>requestAnimationFrame(loop));
 </script>
