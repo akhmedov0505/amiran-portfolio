@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zira Bakery: собери свой торт в 3D</title>
+<meta name="description" content="Концепт сайта кондитерской Zira Bakery в Ташкенте: собери торт в 3D и поставь на него любые фигурки.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#fbf1e6;--ink:#2b1610;--mute:#76594c;--line:#e2cfbd;--card:#fffaf4;--rasp:#d8345f;--choc:#2b1610;--pad:clamp(20px,5vw,84px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prata,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(48px,7.4vw,124px);letter-spacing:-.02em}h2{font-size:clamp(40px,5.2vw,84px)}h3{font-size:clamp(24px,2.2vw,34px)}
+p{margin:0;text-wrap:pretty}a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rasp);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.bgdeco{position:fixed;inset:0;z-index:0;background:radial-gradient(55% 60% at 68% 52%,#fff8ef 0,#f8e7d4 55%,var(--bg) 100%)}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:30px;padding:18px var(--pad);transition:background .3s}
+header.solid{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.logo{font:400 30px Prata;text-decoration:none;margin-right:auto}.logo b{color:var(--rasp);font-weight:400}
+nav{display:flex;gap:28px}nav a{text-decoration:none;font-size:16px;font-weight:500}nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border-radius:27px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,transform .15s}
+.btn:hover{background:var(--rasp);border-color:var(--rasp)}.btn:active{transform:scale(.97)}
+.btn.line{background:transparent;color:var(--ink)}.btn.line:hover{background:var(--ink);color:var(--bg)}.btn.sm{min-height:44px;padding:0 20px;font-size:16px}
+main{position:relative;z-index:2}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px var(--pad) 56px}
+.hero h1{max-width:7.5em}.hero h1 i{font-style:normal;color:var(--rasp)}
+.hero p{max-width:25em;margin:24px 0 30px;font-size:clamp(18px,1.5vw,22px);color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.make{min-height:120svh;padding:110px var(--pad) 90px}
+#panel{width:min(46vw,620px)}#panel>p.t{color:var(--mute);margin:16px 0 4px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-top:22px;overflow-x:auto;scrollbar-width:none;position:sticky;top:76px;background:var(--bg);z-index:3}
+.tabs button{border:0;background:none;color:var(--mute);min-height:50px;padding:0;font:600 16px Manrope;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--rasp)}.tabs button:focus-visible{outline-offset:-3px}
+#body{padding:6px 0 10px;min-height:440px}
+.grp{padding:14px 0 6px}.grp>h3{font:700 16px Manrope;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;transition:background .2s,color .2s,border-color .2s}
+.chips button:hover{border-color:var(--ink)}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:-1px;box-shadow:inset 0 0 0 1px #0002}
+.sl{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;column-gap:12px;padding:10px 0 2px}
+.sl .top{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;font-weight:600}.sl output{color:var(--mute);font-weight:400;text-align:right}
+.sl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;cursor:pointer}.sl button:hover{border-color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--tr,linear-gradient(90deg,var(--rasp) var(--f,0%),var(--line) var(--f,0%)))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--tr,linear-gradient(90deg,var(--rasp) var(--f,0%),var(--line) var(--f,0%)))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.fld{display:grid;gap:8px;font-weight:600;margin:14px 0}
+.fld input,.fld textarea,.fld select{font-weight:400;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:50px;padding:10px 14px;width:100%}
+textarea{resize:vertical}
+.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0}
+.ai{font-size:15px;color:var(--mute);margin:6px 0 0;min-height:1.6em}.ai b{color:var(--ink)}
+.figs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.figs li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);cursor:pointer}
+.figs li[aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.figs img{width:34px;height:34px}.figs span{flex:1;line-height:1.3}.figs small{display:block;color:var(--mute);font-size:13px}
+.figs .x{border:0;background:none;width:44px;height:44px;font-size:22px;cursor:pointer;color:var(--mute)}.figs .x:hover{color:var(--rasp)}
+.hint{font-size:15px;color:var(--mute);margin:10px 0}
+.say{margin:14px 0;padding:14px 18px;background:#fde3e9;border-radius:12px;font-size:16px}.say:empty{display:none}
+.sum{border-top:1px solid var(--ink);padding:16px 0;margin-top:10px}
+.sum p{font-size:15px;color:var(--mute);margin-bottom:10px}
+.solid{position:relative;background:var(--bg);padding:clamp(80px,10vw,150px) var(--pad)}
+.dark{background:var(--choc);color:var(--bg)}.dark .mute{color:#d9bfae}
+.lead{max-width:34em;margin-top:22px;color:var(--mute);font-size:20px}
+.menu{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:60px;border-top:1px solid #6a4436}
+.menu article{padding:26px 22px 10px 0;border-right:1px solid #6a4436;margin-right:22px}.menu article:last-child{border:0}
+.menu h3{margin-bottom:12px}.menu p{color:#d9bfae;font-size:16px}
+.steps{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:18px}.steps li::before{content:counter(s);font:400 54px/1 Prata;color:var(--rasp);display:block;margin-bottom:14px}.steps p{color:var(--mute);margin-top:8px;font-size:16px}
+.faq{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(30px,6vw,100px)}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{font:600 20px/1.35 Manrope;padding:20px 40px 20px 0;cursor:pointer;list-style:none;position:relative}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:14px;font:400 32px/1 Prata;color:var(--rasp);transition:transform .25s}details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 40px 22px 0;color:var(--mute)}
+.end .g{display:grid;grid-template-columns:1.3fr 1fr;gap:50px;margin-top:40px}.tel{font:400 clamp(36px,5vw,80px)/1.05 Prata;text-decoration:none;white-space:nowrap}.tel:hover{color:#f5a3b6}
+address{font-style:normal;font-size:20px}address p{margin-bottom:12px}
+.foot{margin-top:80px;padding-top:22px;border-top:1px solid #6a4436;color:#d9bfae;font-size:15px}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s,transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}.rv.in{opacity:1;transform:none}
+.grab{cursor:grab}.grabbing{cursor:grabbing;user-select:none}
+@media(max-width:860px){body{font-size:17px}nav{display:none}header{padding:12px 20px}
+.hero{padding:0 20px 32px;justify-content:flex-end}.hero h1{font-size:clamp(42px,12vw,64px)}
+.make{padding:52svh 0 0}#panel{width:auto;background:var(--bg);padding:24px 20px 40px}.tabs{top:64px}
+.menu,.steps{grid-template-columns:1fr}.menu article{border-right:0;border-bottom:1px solid #6a4436;margin:0;padding:22px 0}.faq,.end .g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+</style></head>
+<body>
+<div class="bgdeco" aria-hidden="true"></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<header id="hd"><a class="logo" href="#top">Zira <b>Bakery</b></a><nav aria-label="Разделы"><a href="#make">Собрать торт</a><a href="#menu">Что печём</a><a href="#how">Как заказать</a><a href="#contact">Контакты</a></nav><a class="btn sm" href="https://t.me/zirauz_bakery" target="_blank" rel="noopener">Написать</a></header>
+<main id="top">
+<section class="hero" aria-labelledby="h1"><h1 id="h1">Торт, который придумал <i>ты</i></h1>
+<p>Кондитерская Zira Bakery в Ташкенте. Собери торт в 3D: ярусы, начинку, крем, ягоды. Напиши, что поставить сверху, и оно появится на торте.</p>
+<div class="row"><a class="btn" href="#make">Собрать торт</a><a class="btn line" href="#menu">Что печём</a></div></section>
+
+<section class="make" id="make" aria-labelledby="mk"><div id="panel">
+<h2 id="mk">Собери свой торт</h2><p class="t">Меняй что хочешь. Крем наливается, ягоды падают, фигурки встают туда, куда скажешь.</p>
+<div class="tabs" id="tabs" role="tablist" aria-label="Что настроить"></div>
+<div id="body" role="tabpanel" aria-labelledby="tabs"></div>
+<p class="say" id="say" role="status"></p>
+<label class="fld">Когда нужен торт<input type="date" id="date"></label>
+<label class="fld">Что ещё важно<textarea id="own" rows="2" maxlength="400" placeholder="Например: без орехов, на 12 человек"></textarea></label>
+<div class="sum"><p>Цену и срок назовёт кондитерская. Фигурки на сайте показывают идею, кондитер сделает их по-своему.</p>
+<div class="row"><a class="btn" id="send" target="_blank" rel="noopener">Отправить в Telegram</a><button class="btn line" id="copy">Скопировать</button><button class="btn line" id="reset">Заново</button></div></div>
+</div></section>
+
+<section class="solid dark" id="menu" aria-labelledby="mn"><h2 id="mn" class="rv">Что печёт Zira</h2>
+<p class="lead mute rv">Из того, что кондитерская рассказывала о себе в публикациях. Что есть сегодня, они пишут каждый день в Telegram и Instagram.</p>
+<div class="menu"><article class="rv"><h3>Большие торты</h3><p>Для праздников, от 10 человек. Дизайн обсуждают отдельно.</p></article>
+<article class="rv" style="--d:.08s"><h3>Бенто</h3><p>Маленький торт на 2–4 человека, с надписью и рисунком кремом.</p></article>
+<article class="rv" style="--d:.16s"><h3>Cake to Go</h3><p>Торт в стаканчике на 1–2 порции. Можно добавить надпись из 2–3 слов.</p></article>
+<article class="rv" style="--d:.24s"><h3>Макарон</h3><p>Больше десяти вкусов, бывают в рожке и на палочке.</p></article>
+<article class="rv" style="--d:.32s"><h3>Классика</h3><p>«Наполеон» с малиновым конфи, «Медовик» с кремом на творожном сыре, «Птичье молоко».</p></article></div></section>
+
+<section class="solid" id="how" aria-labelledby="hw"><h2 id="hw" class="rv">Как заказать</h2>
+<ol class="steps"><li class="rv"><h3>Собери торт</h3><p>Здесь, на сайте. Всё, что выберешь, попадёт в сообщение.</p></li>
+<li class="rv" style="--d:.1s"><h3>Отправь в Telegram</h3><p>Кондитерская ответит, что получится и сколько стоит.</p></li>
+<li class="rv" style="--d:.2s"><h3>Пришли картинки</h3><p>Если нужна фигурка или фото на сахарной бумаге, приложи картинку к сообщению.</p></li>
+<li class="rv" style="--d:.3s"><h3>Забери торт</h3><p>Сам или с доставкой. Большие торты лучше заказывать заранее.</p></li></ol></section>
+
+<section class="solid" aria-labelledby="fq" style="padding-top:0"><div class="faq"><h2 id="fq" class="rv">Вопросы</h2><div class="rv">
+<details><summary>Как сайт понимает, что поставить на торт?</summary><p>В сайт встроена маленькая нейросеть. Она работает прямо в твоём браузере и ничего никуда не отправляет. Простые слова, вроде «корона» или «единорог», она понимает сразу. Для сложных просьб, например имени футболиста, она один раз скачивает вторую модель, примерно на 460 МБ, и думает пару секунд.</p></details>
+<details><summary>Фигурка будет точно такой, как на сайте?</summary><p>Нет. На сайте фигурка показывает идею. Кондитер сделает её из мастики, шоколада или напечатает на сахарной бумаге. Что из этого получится, скажет кондитерская.</p></details>
+<details><summary>Можно портрет или фото на торт?</summary><p>Кондитерская печатает фото на сахарной бумаге. Приложи фото к сообщению в Telegram.</p></details>
+<details><summary>За сколько дней заказывать?</summary><p>Чем больше торт, тем раньше. Точный срок назовёт кондитерская.</p></details>
+<details><summary>Почему нет цены?</summary><p>Цена зависит от размера и украшений. Её называет кондитерская после того, как увидит твой торт.</p></details></div></div></section>
+
+<section class="solid dark end" id="contact" aria-labelledby="ct"><h2 id="ct" class="rv">Ждём заказ</h2>
+<div class="g"><div><a class="tel" href="tel:+998783335514">+998 78 333 55 14</a><div class="row" style="margin-top:30px"><a class="btn line" style="color:var(--bg);border-color:var(--bg)" href="https://t.me/zirauz_bakery" target="_blank" rel="noopener">Telegram</a><a class="btn line" style="color:var(--bg);border-color:var(--bg)" href="https://shop.zira.uz" target="_blank" rel="noopener">Сайт заказов</a><a class="btn line" style="color:var(--bg);border-color:var(--bg)" href="https://www.google.com/maps/search/?api=1&query=Zira+Bakery+%D0%9F%D0%B0%D1%80%D0%BA%D0%B5%D0%BD%D1%82+26%D0%90+%D0%A2%D0%B0%D1%88%D0%BA%D0%B5%D0%BD%D1%82" target="_blank" rel="noopener">На карте</a></div></div>
+<address><p>Ташкент, улица Паркент, 26А</p><p>Каждый день, 9:00–19:00</p><p class="mute">Время работы взято с сайта shop.zira.uz, лучше уточнить по телефону.</p></address></div>
+<p class="foot">Концепт сайта, автор Амиран Ахмедов. Это не официальный сайт кондитерской: данные взяты из её открытых страниц. Картинки фигурок: Twemoji, CC-BY 4.0.</p></section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ===== что выбрал клиент ===== */
+const SP={van:['Ванильный','#f1d395'],choc:['Шоколадный','#5b3122'],honey:['Медовый','#d49a54'],red:['Красный бархат','#9d2430']};
+const FI={straw:['Клубничное конфи','#d8324a'],cherry:['Вишнёвое конфи','#7a1426'],rasp:['Малиновое конфи','#c1185a'],mango:['Манго и маракуйя','#f2a21f'],caramel:['Солёная карамель','#c47a2c'],none:['Без конфи','']};
+const CR={cream:['Сливочный','#fff5e6'],cheese:['На творожном сыре','#fbf0dc'],chocc:['Шоколадный','#6a3a25']};
+const DEC=[['straw','Клубника',24],['rasp','Малина',30],['blue','Голубика',40],['mac','Макарон',14],['mer','Безе',20],['choc','Шоколад',20],['spr','Посыпка',400]];
+const D0={tiers:2,size:55,height:50,shape:0,sp:'van',fi:'straw',cr:'cream',layers:3,fill:40,
+ cH:30,cS:60,cL:94,gOn:1,gH:20,gS:45,gL:17,shine:70,drip:40,
+ straw:6,rasp:0,blue:6,mac:3,mer:0,choc:0,spr:0,
+ txt:'',tH:340,tL:35,tS:50,tY:60,figs:[]};
+let D=JSON.parse(JSON.stringify(D0));window.D=D;
+try{const s=JSON.parse(localStorage.getItem('zira'));if(s)for(const k in D0)if(typeof s[k]==typeof D0[k])D[k]=s[k]}catch{}
+window.EV={pour:0,cut:false,sel:-1};
+const save=()=>{try{localStorage.setItem('zira',JSON.stringify(D))}catch{}};
+const hsl=(h,s,l)=>`hsl(${h} ${s}% ${l}%)`,HN=[[12,'красный'],[40,'оранжевый'],[66,'жёлтый'],[160,'зелёный'],[195,'голубой'],[250,'синий'],[290,'фиолетовый'],[340,'розовый'],[361,'красный']],hn=h=>HN.find(x=>h<x[0])[1];
+const cname=(h,s,l)=>l>93?'белый':l<10?'чёрный':s>=14&&h>=8&&h<48&&l<45?(l<25?'шоколадный':'коричневый'):(s<14?'серый':hn(h))+(l<30?', тёмный':l>75?', светлый':'');
+const cm=()=>Math.round(14+16*D.size/100);
+/* ===== вкладки ===== */
+const TABS=['Основа','Начинка','Крем','Украшения','Надпись','Фигурки'];let tab='Основа';
+const HUE='linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)';
+function rows(){const n=(lab,k,min,max,step,fmt,tr,pour)=>({s:1,lab,min,max,step,get:()=>D[k],set:v=>D[k]=v,fmt:fmt||(v=>v),tr,pour});
+ const chips=(lab,k,O,pour)=>({c:1,lab,O,k,pour});
+ switch(tab){
+ case 'Основа':return[n('Ярусы','tiers',1,3,1,v=>v+' '+['ярус','яруса','яруса'][v-1]),n('Размер','size',0,100,5,v=>`нижний ярус ~${cm()} см`),n('Высота ярусов','height',0,100,5,v=>v<25?'низкие':v<70?'обычные':'высокие'),n('Форма','shape',0,100,5,v=>v<10?'круглый':v>90?'квадратный':'скруглённый квадрат, '+v)];
+ case 'Начинка':return[chips('Бисквит','sp',SP),chips('Конфи','fi',FI),chips('Крем внутри','cr',CR),n('Слоёв бисквита','layers',2,6,1,v=>v),n('Толщина начинки','fill',0,100,5,v=>v<30?'тонкая':v<70?'средняя':'толстая')];
+ case 'Крем':return[{h:'Крем снаружи'},n('Оттенок крема','cH',0,360,10,v=>cname(v,D.cS,D.cL),HUE),n('Насыщенность','cS',0,100,5),n('Светлее или темнее','cL',5,100,5,v=>v,()=>`linear-gradient(90deg,#000,${hsl(D.cH,D.cS,50)},#fff)`),
+  {h:'Полив сверху'},chips('Полив','gOn',{0:['Нет'],1:['Есть']},1),...(D.gOn?[n('Оттенок полива','gH',0,360,10,v=>cname(v,D.gS,D.gL),HUE,1),n('Насыщенность полива','gS',0,100,5,null,null,1),n('Светлее или темнее','gL',5,100,5,v=>v,()=>`linear-gradient(90deg,#000,${hsl(D.gH,D.gS,50)},#fff)`,1),n('Подтёки','drip',0,100,5,v=>v<5?'только сверху':v>95?'покрывает весь бок':v,null,1),n('Блеск','shine',0,100,5,v=>v<20?'матовый':v>80?'зеркальный':v)]:[])];
+ case 'Украшения':return DEC.map(([k,lab,max])=>n(lab,k,0,max,k=='spr'?20:1,v=>v?(k=='spr'?'горсть '+Math.ceil(v/80):v+' шт.'):'нет'));
+ case 'Надпись':return[{f:'txt'},...(D.txt.trim()?[n('Размер','tS',0,100,5),n('Ближе или дальше','tY',0,100,5,v=>v<30?'у края':v>70?'ближе к центру':'посередине'),n('Оттенок','tH',0,360,10,v=>cname(v,80,D.tL),HUE),n('Светлее или темнее','tL',5,95,5,v=>v,()=>`linear-gradient(90deg,#000,${hsl(D.tH,80,50)},#fff)`)]:[])];
+ case 'Фигурки':{const f=D.figs[EV.sel];return[{ai:1},...(f?[{h:'Фигурка: '+f.n},n2(f,'Размер','s',0,100,5),n2(f,'Ярус','t',0,D.tiers-1,1,v=>['нижний','средний','верхний'].slice(0,D.tiers).at(v)||'',null,D.tiers<2),n2(f,'Место по кругу','a',-180,180,10,v=>Math.abs(v)<20?'спереди':Math.abs(v)>160?'сзади':v<0?'слева':'справа'),
+   f.side?n2(f,'Высота на боку','h',0,100,5):n2(f,'От центра к краю','r',0,100,5,v=>v<10?'в центре':v>80?'у края':v),n2(f,'Повернуть','rot',-180,180,15,v=>v?v+'°':'лицом вперёд'),{side:1}]:[])]}}}
+const n2=(f,lab,k,min,max,step,fmt,tr,hide)=>hide?{h:''}:({s:1,lab,min,max,step,get:()=>f[k],set:v=>f[k]=v,fmt:fmt||(v=>v),tr,fig:1});
+let RW=[];
+function draw(){$('#tabs').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${t==tab}">${t}</button>`).join('');RW=rows();
+ $('#body').innerHTML=RW.map((r,i)=>r.h!=null?(r.h?`<div class="grp"><h3>${r.h}</h3></div>`:''):r.c?`<div class="grp"><h3 id="g${i}">${r.lab}</h3><div class="chips" data-i="${i}" role="group" aria-labelledby="g${i}">${Object.entries(r.O).map(([v,[nm,c]])=>`<button data-v="${v}" aria-pressed="${D[r.k]==v}">${c?`<i style="--c:${c}"></i>`:''}${nm}</button>`).join('')}</div></div>`
+ :r.f?`<label class="fld">Надпись кремом<input id="txt" maxlength="28" placeholder="Например: С днём рождения, Мадина!"></label>`
+ :r.ai?`<label class="fld" for="q">Что поставить на торт?</label><div class="ask"><input id="q" class="fld" style="margin:0;min-height:50px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)" maxlength="120" placeholder="Например: Роналду сверху, 3 звезды по кругу"><button class="btn" id="go" style="min-height:50px">Поставить</button></div><p class="ai" id="ais" aria-live="polite"></p>
+  <div class="chips" id="ideas" style="margin-top:8px">${['единорог','корона сверху','машина сбоку','5 сердечек по кругу','цифра 7','Месси'].map(x=>`<button>${x}</button>`).join('')}</div>
+  <ul class="figs" id="figs"></ul><label class="fld">Фото на сахарной бумаге<input type="file" id="photo" accept="image/*"></label><p class="hint">Нажми на фигурку в списке, а потом на торт: она переедет туда. Фото останется у тебя на устройстве, его нужно приложить к сообщению самому.</p>`
+ :r.side?`<div class="row" style="margin:12px 0"><button class="btn line sm" id="side">${D.figs[EV.sel].side?'Поставить сверху':'Приклеить на бок'}</button></div>`
+ :`<div class="sl" data-i="${i}"><div class="top"><label for="r${i}">${r.lab}</label><output for="r${i}"></output></div><button aria-label="${r.lab}: меньше">−</button><input type="range" id="r${i}" min="${r.min}" max="${r.max}" step="${r.step}"><button aria-label="${r.lab}: больше">+</button></div>`).join('');
+ if($('#txt')){$('#txt').value=D.txt;$('#txt').oninput=e=>{const had=!!D.txt.trim();D.txt=e.target.value;if(had!=!!D.txt.trim()){draw();$('#txt').focus()}upd()}}
+ if($('#q'))aiUI();EV.cut=tab=='Начинка';sync()}
+function sync(){RW=rows();$$('#body .sl').forEach(e=>{const r=RW[e.dataset.i];if(!r||!r.s)return;const v=r.get(),q=e.querySelector('input');q.value=v;q.style.setProperty('--f',(v-r.min)/(r.max-r.min)*100+'%');const tr=typeof r.tr=='function'?r.tr():r.tr;if(tr)q.style.setProperty('--tr',tr);const s=String(r.fmt(v));q.setAttribute('aria-valuetext',s);e.querySelector('output').textContent=s});upd()}
+const setv=(i,v,done)=>{const r=RW[i];r.set(Math.min(r.max,Math.max(r.min,+v)));if(r.pour&&done)EV.pour++;if(r===RW.find(x=>x.lab=='Ярусы')||r.lab=='Ярусы'){D.figs.forEach(f=>f.t=Math.min(f.t,D.tiers-1))}sync()};
+$('#body').addEventListener('input',e=>{if(e.target.type=='range')setv(e.target.closest('.sl').dataset.i,e.target.value)});
+$('#body').addEventListener('change',e=>{if(e.target.type=='range')setv(e.target.closest('.sl').dataset.i,e.target.value,1)});
+$('#body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const ch=b.closest('.chips[data-i]');if(ch){const r=RW[ch.dataset.i];D[r.k]=r.k=='gOn'?+b.dataset.v:b.dataset.v;if(r.pour)EV.pour++;draw();$(`.chips[data-i="${ch.dataset.i}"] [data-v="${b.dataset.v}"]`)?.focus();return}
+ const sl=b.closest('.sl');if(sl){const r=RW[sl.dataset.i];setv(sl.dataset.i,r.get()+(b.textContent=='+'?r.step:-r.step),1);return}
+ if(b.id=='side'){const f=D.figs[EV.sel];f.side=!f.side;f.born=performance.now();draw();return}});
+$('#tabs').onclick=e=>{if(e.target.tagName=='BUTTON'){tab=e.target.textContent;draw()}};
+$('#tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;tab=TABS[(TABS.indexOf(tab)+d+TABS.length)%TABS.length];draw();$('#tabs [aria-selected=true]').focus()};
+$('#reset').onclick=()=>{D=window.D=JSON.parse(JSON.stringify(D0));EV.sel=-1;window.PHOTO=null;$('#own').value='';tab='Основа';EV.pour++;draw()};
+/* ===== подсказка и сообщение ===== */
+function hint(){return D.tiers==3&&D.size<30?'Три яруса на маленьком торте получатся очень узкими. Сделай размер побольше.':D.drip>85&&D.gOn?'Полив на весь бок закроет крем снаружи. Цвет крема почти не будет видно.':D.spr>300?'Посыпки очень много. Может, оставить немного места для надписи?':D.figs.length>6?'Много фигурок. Кондитер подскажет, какие лучше оставить.':''}
+const tw=c=>`https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${(c.includes('200d')?c:c.replace(/-fe0f/g,'')).split('-').map(x=>x.replace(/^0+(?=.)/,'')).join('-')}.svg`;
+const place=f=>f.side?`на боку ${['нижнего','среднего','верхнего'][f.t+(3-D.tiers)]} яруса`:(f.r<10?'в центре':(Math.abs(f.a)<20?'спереди':Math.abs(f.a)>160?'сзади':f.a<0?'слева':'справа'))+(D.tiers>1&&f.t<D.tiers-1?`, на ${['нижнем','среднем'][f.t]} ярусе`:'');
+function msg(){const dec=DEC.filter(([k])=>D[k]).map(([k,l])=>k=='spr'?'посыпка':`${l.toLowerCase()} ${D[k]}`),d=$('#date').value,o=$('#own').value.trim();
+ return`Здравствуйте! Хочу торт, собрал его на сайте.
+Ярусов: ${D.tiers}, нижний ярус примерно ${cm()} см, форма: ${D.shape<10?'круглая':D.shape>90?'квадратная':'скруглённый квадрат'}.
+Начинка: ${SP[D.sp][0].toLowerCase()} бисквит, ${D.layers} слоя, ${FI[D.fi][0].toLowerCase()}, крем ${CR[D.cr][0].toLowerCase()}.
+Крем снаружи: ${cname(D.cH,D.cS,D.cL)}.${D.gOn?` Полив: ${cname(D.gH,D.gS,D.gL)}, подтёки ${D.drip} из 100, блеск ${D.shine} из 100.`:''}
+${dec.length?'Украшения: '+dec.join(', ')+'.':'Без ягод и украшений.'}${D.txt.trim()?`\nНадпись: «${D.txt.trim()}».`:''}${D.figs.length?'\nФигурки: '+D.figs.map(f=>`${f.n} (${place(f)}${f.q&&f.q.toLowerCase()!=f.n.toLowerCase()?`, я просил: «${f.q}»`:''})`).join('; ')+'.':''}${window.PHOTO?'\nФото на сахарной бумаге пришлю следующим сообщением.':''}${d?`\nКогда нужен: ${new Date(d+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}.`:''}${o?'\n'+o:''}
+Сколько это будет стоить?`}
+function upd(){$('#say').textContent=hint();$('#send').href='https://t.me/zirauz_bakery?text='+encodeURIComponent(msg());save()}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(msg());$('#copy').textContent='Скопировано'}catch{$('#copy').textContent='Не получилось'}setTimeout(()=>$('#copy').textContent='Скопировать',2000)};
+$('#date').min=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('#date').oninput=upd;$('#own').oninput=upd;
+/* ===== понимание текста ===== */
+let EM=null,W=null,wid=0;const wait={},st={e:0,g:0};
+const emj=()=>EM??=fetch('emoji.json').then(r=>r.json());
+function worker(){if(W)return W;W=new Worker('ai-worker.js',{type:'module'});W.onmessage=({data:m})=>{
+ if(m.t=='p'){st[m.w]=m.p;aiState()}else if(m.t=='ready'){st[m.w]=1;aiState()}else if(m.t=='think'){wait[m.id]?.think()}else if(m.t=='res'||m.t=='err'){const w=wait[m.id];delete wait[m.id];w?.done(m)}};return W}
+function aiState(txt){const e=$('#ais');if(!e)return;if(txt!=null){e.innerHTML=txt;return}
+ e.innerHTML=st.g>0&&st.g<1?`ИИ думает над сложной просьбой, скачиваю модель: <b>${Math.round(st.g*100)}%</b>. Это один раз.`:st.e>0&&st.e<1?`ИИ просыпается: <b>${Math.round(st.e*100)}%</b>. Это один раз, дальше быстро.`:st.e>=1?'ИИ готов. Он работает прямо в браузере.':'Напиши что угодно: предмет, животное, героя, имя.'}
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+const NUM={один:1,одна:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10};
+function parse(seg){let s=' '+norm(seg)+' ',p={};const take=re=>{const m=s.match(re);if(m){s=s.replace(re,' ');return m}};
+ if(take(/\s(сверху|наверху|наверх|в центре|по центру|посередине)\s/))p.top=1;
+ if(take(/\s(сбоку|на боку|на бок|на стенке|сбоку торта)\s/))p.side=1;
+ if(take(/\s(слева|левее|налево)\s/))p.a=-90;if(take(/\s(справа|правее|направо)\s/))p.a=90;if(take(/\s(спереди|впереди)\s/))p.a=0;if(take(/\s(сзади|позади)\s/))p.a=180;
+ if(take(/\s(внизу|снизу|на нижнем( ярусе)?)\s/))p.low=1;if(take(/\s(по кругу|вокруг|по краю)\s/))p.ring=1;
+ let num=s.match(/^\s*(цифр[аыу]\s*)?(\d{1,3})\s*(лет|год|года|годик)?\s*$/);if(num)return{p,digit:num[2],q:seg.trim()};
+ let n=1;const m=s.match(/^\s*(\d{1,2}|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять)\s/);if(m){n=+m[1]||NUM[m[1]];s=s.replace(m[0],' ')}
+ return{p,n:Math.min(12,n),what:s.replace(/\s+/g,' ').trim(),q:seg.trim()}}
+const THEMES=[[/челове?к.?паук|спайдер|spider/,'🕷️ 🕸️ 🦸'],[/бэтмен|бетмен|batman/,'🦇 🦸 🌃'],[/супермен|superman/,'🦸 ⭐'],[/холодн\S* сердц|эльз|frozen|анна и эльза/,'👸 ❄️ ⛄'],[/олаф/,'⛄'],[/русалоч|ариэль|mermaid/,'🧜‍♀️ 🐚 🐠'],[/золушк/,'👸 👠 🎃'],[/тачки|маккуин|молния/,'🏎️ 🏆'],[/щенячий|paw patrol/,'🐶 🚓 🦴'],[/микки|минни|mickey/,'🐭 🎀'],[/винни|пух/,'🐻 🍯 🎈'],[/маша и медвед/,'👧 🐻'],[/миньон|minion/,'🍌 🤓 💛'],[/губка боб|спанч/,'🧽 🍍 ⭐'],[/пикачу|покемон|pokemon/,'⚡ 🐭 🔴'],[/соник|sonic/,'🦔 💍'],[/марио|mario/,'🍄 ⭐ 🪙'],[/майнкрафт|minecraft/,'⛏️ 🟩 🎮'],[/роблокс|roblox/,'🎮 🧱'],[/фортнайт|fortnite/,'🎮 🪂'],[/гарри поттер|хогвартс|harry potter/,'🪄 🦉 ⚡'],[/звездн\S* войн|star wars/,'⚔️ 🚀 🌌'],
+[/роналду|ronaldo|криштиану/,'⚽ 🇵🇹 7️⃣'],[/месси|messi/,'⚽ 🇦🇷 🔟'],[/неймар|neymar/,'⚽ 🇧🇷'],[/мбапп|mbapp/,'⚽ 🇫🇷'],[/реал мадрид|real madrid/,'⚽ 👑 🤍'],[/барселон|barcelona|барса/,'⚽ 🔵 🔴'],[/пахтакор/,'⚽ 💚 🇺🇿'],[/футбол/,'⚽ 🥅 🏆'],[/баскетбол|леброн/,'🏀 🏆'],[/бокс/,'🥊 🏆'],
+[/выпускн|школ/,'🎓 📚'],[/свадьб/,'💍 👰 🤵'],[/новый год|новогод|дед мороз/,'🎄 🎅 ❄️'],[/8 марта|восьмое марта/,'🌷 💐 8️⃣'],[/навруз|наврўз/,'🌷 🌱 🌸'],[/день рожден/,'🎂 🎈 🎉'],[/бабушк/,'👵 💐'],[/дедушк/,'👴 🏆'],[/мам[ауе]?\b/,'👩 💐 ❤️'],[/пап[ауе]?\b/,'👨 🏆'],[/программист|айтишник/,'💻 ☕'],[/врач|доктор/,'🩺 ❤️'],[/космос|космонавт/,'🚀 🪐 ⭐'],[/принцесс/,'👸 👑'],[/единорог/,'🦄 🌈'],[/^звезд|^звездоч/,'⭐'],[/^сердеч|^сердц/,'❤️'],[/^шар(ов|ик)|^воздушн/,'🎈'],[/^цвет(ов|оч)/,'🌸'],[/^роз(а|ы|очк|)$/,'🌹'],[/^мяч/,'⚽'],[/^кош(ек|ечк|к)|^кот(ов|ик|ят)/,'🐈'],[/^машин/,'🚗'],[/^бабоч/,'🦋'],[/^свеч/,'🕯️'],[/^собак|^собач|^щен/,'🐶'],[/^бантик|^бант/,'🎀'],[/^подар/,'🎁'],[/^корон/,'👑'],[/^клубни/,'🍓'],[/^радуг/,'🌈'],[/^снежин/,'❄️'],[/^мишк|^медвеж/,'🧸']];
+async function find(what){const E=await emj(),w=norm(what),th=THEMES.find(([re])=>re.test(w));
+ if(th){const strip=x=>x.replace(/\uFE0F/g,''),r=th[1].split(' ').map(e=>E.findIndex(x=>strip(x[0])==strip(e))).filter(i=>i>=0);if(r.length)return{r,via:'ИИ'}}
+ let i=E.findIndex(e=>norm(e[2])==w||norm(e[2]).split(/[ :,]+/).includes(w)&&w.length>3);if(i>=0)return{r:[i],via:'слово'};
+ return new Promise(res=>{const id=++wid;wait[id]={done:res,think:()=>aiState('ИИ думает, что это может быть…')};worker().postMessage({t:'find',id,q:what})})}
+function addFig(o,p,k,n){const f={n:o.n,c:o.c,d:o.d,q:o.q,s:60,t:D.tiers-1,a:0,r:0,h:50,rot:0,side:0,born:performance.now()+k*180};
+ if(p.side){f.side=1;f.t=0;f.a=p.a??0}else if(p.low&&D.tiers>1){f.t=0;f.r=90;f.a=p.a??0}
+ if(p.ring||n>1){f.a=Math.round((-180+360*k/n)/10)*10;f.r=p.side?0:85;f.s=30}else if(!p.top&&p.a!=null&&!p.side){f.a=p.a;f.r=70}
+ else if(!p.top&&D.figs.length&&!p.side){f.a=(D.figs.length%2?1:-1)*40;f.r=60}D.figs.push(f)}
+async function ask(text){const segs=text.split(/[,;\n]+|\s+и\s+|\s+а ещё\s+|\s+плюс\s+/i).map(s=>s.trim()).filter(Boolean).slice(0,5);if(!segs.length)return;
+ $('#go').disabled=true;let made=0;
+ for(const seg of segs){const x=parse(seg);
+  if(x.digit){addFig({n:'цифра '+x.digit,d:x.digit,q:x.q},x.p,0,1);made++;EV.sel=D.figs.length-1;draw();continue}
+  if(!x.what)continue;aiState(`Думаю над «${x.what}»…`);
+  const r=await find(x.what);if(r.t=='err'||!r.r){aiState('Не получилось понять. Попробуй другими словами.');continue}
+  const E=await emj();r.r.slice(0,x.n>1?1:3).forEach((i,j)=>{const e=E[i];const kd=e[2].match(/^клавиша (\d+)$/);for(let k=0;k<(j?1:x.n);k++)addFig(kd?{n:'цифра '+kd[1],d:kd[1],q:x.q}:{n:e[2],c:e[1],q:x.q},j?{...x.p,top:0,a:(x.p.a??0)+(j%2?55:-55)}:x.p,k,j?1:x.n)});made++;
+  const say=r.via=='ИИ'?`ИИ понял «${x.what}» как: <b>${r.r.map(i=>E[i][0]+' '+E[i][2]).join(', ')}</b>`:`Поставил: <b>${E[r.r[0]][0]} ${E[r.r[0]][2]}</b>`;
+  EV.sel=D.figs.length-1;draw();if($('#q')){$('#q').value=text;$('#go').disabled=true}aiState(say)}
+ if($('#go')){$('#go').disabled=false;if(made)$('#q').value=''}}
+function aiUI(){const L=$('#figs');L.innerHTML=D.figs.map((f,i)=>`<li data-i="${i}" aria-current="${i==EV.sel}"><img alt="" src="${f.c?tw(f.c):'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><text x='18' y='28' font-size='28' text-anchor='middle' font-family='sans-serif' font-weight='800' fill='%23d8345f'>${f.d}</text></svg>`)}"><span>${f.n}<small>${place(f)}</small></span><button class="x" aria-label="Убрать ${f.n}">×</button></li>`).join('');
+ L.onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;if(e.target.closest('.x')){D.figs.splice(i,1);EV.sel=Math.min(EV.sel,D.figs.length-1);if(EV.sel==i)EV.sel=-1}else EV.sel=EV.sel==i?-1:i;draw()};
+ $('#go').onclick=()=>ask($('#q').value);$('#q').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();ask($('#q').value)}};
+ $('#q').onfocus=()=>{if(!st.e)worker().postMessage({t:'warm'})};$('#ideas').onclick=e=>{if(e.target.tagName=='BUTTON')ask(e.target.textContent)};
+ $('#photo').onchange=e=>{const f=e.target.files[0];if(!f){window.PHOTO=null;upd();return}const m=new Image();m.onload=()=>{window.PHOTO=m;upd()};m.src=URL.createObjectURL(f)};aiState()}
+window.moveSel=(t,a,r,side,h)=>{const f=D.figs[EV.sel];if(!f)return false;Object.assign(f,{t,a:Math.round(a/5)*5,side,born:performance.now()-600},side?{h:Math.round(h)}:{r:Math.round(r)});draw();return true};
+draw();
+/* ===== прокрутка ===== */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});$$('.rv').forEach(e=>io.observe(e));
+window.S={a:0,vis:true};
+function sc(){const h=innerHeight,y=scrollY,m=$('#make').offsetTop;S.a=Math.min(1,Math.max(0,y/(m*.9||1)));S.vis=y<$('#menu').offsetTop;
+ const p=$('#panel'),q=innerWidth<861?Math.max(0,h*.48-p.getBoundingClientRect().top):0;p.style.clipPath=q?`inset(${q}px 0 0 0)`:'';$('#hd').classList.toggle('solid',y>40)}
+addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);sc();
+</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,D=()=>window.D,EV=window.EV;
+const R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(27,1,.1,60);scene.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.05).texture;
+const key=new T.DirectionalLight(0xfff3e6,2.2);key.position.set(-3,6,4);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-3,right:3,top:4,bottom:-2,near:1,far:15});key.shadow.bias=-.0005;key.shadow.normalBias=.02;scene.add(key);
+scene.add(new T.HemisphereLight(0xfff8f0,0xe8cdb8,.7));const rim=new T.DirectionalLight(0xffd6dc,1.2);rim.position.set(3,2,-4);scene.add(rim);
+const cake=new T.Group();scene.add(cake);
+const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const bounce=t=>{const n=7.5625,d=2.75;return t<1/d?n*t*t:t<2/d?n*(t-=1.5/d)*t+.75:t<2.5/d?n*(t-=2.25/d)*t+.9375:n*(t-=2.625/d)*t+.984375};
+/* подставка */
+const porc=new T.MeshPhysicalMaterial({color:0xfdfbf7,roughness:.25,clearcoat:.6});
+const stand=new T.Mesh(new T.LatheGeometry([[0,0],[.42,0],[.44,.02],[.14,.05],[.09,.12],[.08,.32],[.12,.36],[1,.38],[1.62,.4],[1.66,.43],[1.6,.45],[0,.45]].map(p=>new T.Vector2(...p)),72),porc);stand.castShadow=stand.receiveShadow=true;cake.add(stand);
+const BASE=.45;
+const floor=new T.Mesh(new T.CircleGeometry(4,48),new T.ShadowMaterial({opacity:.18,color:0x5a2a10}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+/* форма яруса: от круга до квадрата */
+const U=128;let shapeN=2;
+const rad=(th,R)=>R/Math.pow(Math.abs(Math.cos(th))**shapeN+Math.abs(Math.sin(th))**shapeN,1/shapeN);
+function grid(rows){const g=new T.BufferGeometry(),V=rows*(U+1);g.setAttribute('position',new T.BufferAttribute(new Float32Array(V*3),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(V*2),2));const ix=[];for(let j=0;j<rows-1;j++)for(let i=0;i<U;i++){const a=j*(U+1)+i,b=a+U+1;ix.push(a,b,a+1,a+1,b,b+1)}g.setIndex(ix);g.rows=rows;return g}
+/* ярус: бок, скругление, верх */
+const TR=[];for(let i=0;i<3;i++){const body=new T.Mesh(grid(30),new T.MeshPhysicalMaterial({color:0xfff5e6,roughness:.55,sheen:.6,sheenColor:new T.Color(0xffffff)})),gl=new T.Mesh(grid(44),new T.MeshPhysicalMaterial({color:0xd8345f,roughness:.2,clearcoat:1,clearcoatRoughness:.15,side:T.DoubleSide}));body.castShadow=body.receiveShadow=gl.castShadow=true;body.frustumCulled=gl.frustumCulled=false;cake.add(body,gl);
+ const drops=[...Array(26)].map((_,k)=>({a:(k/26+Math.sin(k*12.9)*.012)*Math.PI*2,w:.07+.05*Math.abs(Math.sin(k*7.3)),l:.45+.55*Math.abs(Math.sin(k*3.7+i))}));TR.push({body,gl,drops,R:1,H:.5,y:0,p:1,pd:0,on:0,sc:0})}
+function fillBody(t){const g=t.body.geometry,p=g.attributes.position.array,uv=g.attributes.uv.array,b=Math.min(.06,t.H*.18);let q=0,u=0;
+ for(let j=0;j<30;j++){let s,off,y;if(j<12){s=1;off=0;y=t.H-b-(t.H-b)*(1-j/11)}else if(j<20){const a=(j-12)/7*Math.PI/2;s=1;off=-b+b*Math.cos(a);y=t.H-b+b*Math.sin(a)}else{s=1-(j-20)/9;off=-b*s;y=t.H}
+  for(let i=0;i<=U;i++){const th=i/U*Math.PI*2,r=Math.max(0,rad(th,t.R)*s+off);p[q++]=Math.sin(th)*r;p[q++]=y;p[q++]=Math.cos(th)*r;uv[u++]=i/U;uv[u++]=j/29}}
+ g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
+/* полив: растекается по верху и стекает подтёками */
+function fillGlaze(t,P,drip){const g=t.gl.geometry,p=g.attributes.position.array;let q=0;const spread=cl(P*1.7),dp=cl((P-.5)/.5),e=.012,b=Math.min(.06,t.H*.18);
+ const L=th=>{let m=.07;for(const d of t.drops){let x=Math.abs(((th-d.a+Math.PI*3)%(Math.PI*2))-Math.PI)/d.w;if(x<1){const k=Math.sqrt(1-x*x);m=Math.max(m,.07+k*(d.l-.07)*(.55+.45*k))}}return drip>=.97?1.05:drip*m*1.1};
+ for(let j=0;j<44;j++){for(let i=0;i<=U;i++){const th=i/U*Math.PI*2,R0=rad(th,t.R);let r,y;
+  if(j<16){const s=1-j/15;r=(R0-b)*s*spread;y=t.H+e+.004*Math.sin(th*7+s*9)*(1-s)}
+  else if(j<24){const a=(j-16)/7*Math.PI/2;r=(spread<1?(R0-b)*spread:R0-b+(b+e)*Math.sin(a));y=spread<1?t.H+e:t.H-b+(b+e)*Math.cos(a)}
+  else{const k=(j-24)/19,len=L(th)*dp*(t.H-b),dy=k*len;const tip=1-sm(.75,1,k)*.5;r=R0+e*tip+(k>.92?-.004:0);y=spread<1?t.H+e:t.H-b-dy;if(spread<1)r=(R0-b)*spread}
+  p[q++]=Math.sin(th)*r;p[q++]=y;p[q++]=Math.cos(th)*r}}
+ g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()}
+/* струя полива */
+const stream=new T.Mesh(new T.CylinderGeometry(.035,.05,1,20,1,true),TR[0].gl.material);stream.castShadow=true;cake.add(stream);
+/* разрез: кусок торта рядом */
+const slice=new T.Group();scene.add(slice);let sliceKey='';
+function buildSlice(){const d=D(),k=[d.sp,d.fi,d.cr,d.layers,d.fill,d.cH,d.cS,d.cL,d.gOn,d.gH,d.gS,d.gL].join();if(k==sliceKey)return;sliceKey=k;slice.clear();
+ const sh=new T.Shape();sh.moveTo(0,0);sh.absarc(0,0,.9,-0.33,.33,false);sh.lineTo(0,0);
+ const L=d.layers,fill=.02+.05*d.fill/100,H=.7,sp=(H-(L-1)*(fill+.025))/L;let y=0;const add=(h,c,rough=.8)=>{const m=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:24}),new T.MeshStandardMaterial({color:c,roughness:rough}));m.rotation.x=-Math.PI/2;m.position.y=y;m.castShadow=true;slice.add(m);y+=h};
+ for(let i=0;i<L;i++){add(sp,SPc());if(i<L-1){add(.025,CRc());if(d.fi!='none')add(fill,FIc(),.45)}}
+ add(.03,new T.Color().setHSL(d.cH/360,d.cS/100,d.cL/100,T.SRGBColorSpace),.5);if(d.gOn)add(.02,new T.Color().setHSL(d.gH/360,d.gS/100,d.gL/100,T.SRGBColorSpace),.2);
+ const plate=new T.Mesh(new T.CylinderGeometry(.75,.7,.03,48),porc);plate.position.set(.45,-.02,0);plate.receiveShadow=true;slice.add(plate)}
+const SPc=()=>({van:'#f1d395',choc:'#5b3122',honey:'#d49a54',red:'#9d2430'})[D().sp],FIc=()=>({straw:'#d8324a',cherry:'#7a1426',rasp:'#c1185a',mango:'#f2a21f',caramel:'#c47a2c',none:'#fff'})[D().fi],CRc=()=>({cream:'#fff5e6',cheese:'#fbf0dc',chocc:'#6a3a25'})[D().cr];
+let cutK=0;
+/* ===== украшения ===== */
+const M=(c,r=.5,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:r,...o});
+const lathe=(pts,s=24)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),s);
+function strawG(){const g=lathe([[0,0],[.03,.004],[.046,.022],[.048,.042],[.038,.068],[.02,.088],[0,.098]]);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),a=Math.atan2(z,x);const k=1+.03*Math.sin(a*9+p.getY(i)*80);p.setX(i,x*k);p.setZ(i,z*k)}g.computeVertexNormals();return g}
+function calyxG(){const s=new T.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2,r=i%2?.016:.04;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}const g=new T.ExtrudeGeometry(s,{depth:.004,bevelEnabled:false});g.rotateX(-Math.PI/2);g.translate(0,.002,0);return g}
+function raspG(){const a=[];for(let r=0;r<6;r++){const y=.006+r*.008,rr=.026*Math.sin(.4+r*.45),n=Math.max(3,Math.round(rr*230));for(let i=0;i<n;i++){const t=(i+r*.5)/n*Math.PI*2,s=new T.SphereGeometry(.0095,8,6);s.translate(Math.cos(t)*rr,y,Math.sin(t)*rr);a.push(s)}}return mergeGeometries(a)}
+function macG(){const sh=lathe([[0,0],[.038,0],[.046,.006],[.046,.012],[.036,.02],[0,.023]]),top=sh.clone();top.scale(1,-1,1);top.translate(0,.043,0);const g=mergeGeometries([sh,top]);g.rotateX(Math.PI/2);g.translate(0,.046,0);return g}
+function macF(){const g=new T.CylinderGeometry(.041,.041,.012,24);g.translate(0,.0215,0);g.rotateX(Math.PI/2);g.translate(0,.046,-.0215);return g}
+function merG(){const g=lathe([[0,0],[.034,0],[.038,.012],[.03,.032],[.016,.052],[.004,.068],[0,.072]],48),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i),a=Math.atan2(z,x)+y*22,k=1+.16*Math.cos(a*8);const r=Math.hypot(x,z)*k,A=Math.atan2(z,x);p.setX(i,Math.cos(A)*r);p.setZ(i,Math.sin(A)*r)}g.computeVertexNormals();return g}
+function chocG(){const s=new T.Shape();s.moveTo(-.03,0);s.lineTo(.035,0);s.lineTo(.008,.085);s.closePath();const g=new T.ExtrudeGeometry(s,{depth:.006,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:1});g.translate(0,0,-.003);return g}
+const KIND={straw:{parts:[[strawG(),M(0xd21f3c,.35,{clearcoat:.6})],[calyxG(),M(0x3c8a2e,.6)]],max:24,big:1,h:.06},
+ rasp:{parts:[[raspG(),M(0xb3123f,.4,{clearcoat:.4})]],max:30,big:1,h:.05},
+ blue:{parts:[[new T.SphereGeometry(.022,18,14).translate(0,.02,0),M(0x2d3d72,.45,{sheen:1,sheenColor:new T.Color(0x9fb0d8)})]],max:40,big:1,h:.04},
+ mac:{parts:[[macG(),M(0xffffff,.65)],[macF(),M(0xfff4e8,.5)]],max:14,big:1,h:.09,col:['#f6b7c6','#b8e0c8','#f7d98b','#c9b6ec','#9ed3f0','#f4a988']},
+ mer:{parts:[[merG(),M(0xfffaf2,.75)]],max:20,big:1,h:.07},
+ choc:{parts:[[chocG(),M(0x3a1d12,.35,{clearcoat:.5})]],max:20,big:1,h:.08},
+ spr:{parts:[[new T.CapsuleGeometry(.0035,.012,2,6).rotateZ(Math.PI/2),M(0xffffff,.45)]],max:400,big:0,h:.01,col:['#ff5d8f','#ffd23f','#3bceac','#5aa9e6','#ffffff','#f2721a']}};
+for(const k in KIND){const o=KIND[k];o.mesh=o.parts.map(([g,m],pi)=>{const x=new T.InstancedMesh(g,m,o.max);x.count=0;x.castShadow=k!='spr';x.frustumCulled=false;if(o.col&&pi==0)for(let i=0;i<o.max;i++)x.setColorAt(i,new T.Color(o.col[i%o.col.length]));cake.add(x);return x});o.born=[];o.seed=[...Array(o.max)].map((_,i)=>[Math.sin(i*91.7+k.length)*43758%1,Math.sin(i*12.3+k.length*7)*24634%1].map(Math.abs))}
+const dm=new T.Object3D();
+/* слоты для крупных ягод: по краю верхнего яруса, потом по уступам ниже */
+function slots(){const d=D(),N=d.tiers,big=Object.keys(KIND).filter(k=>KIND[k].big),order=[];let left=big.map(k=>d[k]);let k=0;while(left.some(x=>x>0)){if(left[k]>0){order.push(big[k]);left[k]--}k=(k+1)%big.length}
+ const top=TR[N-1],out={};big.forEach(k=>out[k]=[]);let i=0;const rings=[];
+ const cap=r=>Math.max(6,Math.floor(2*Math.PI*r/.11));rings.push({t:N-1,r:.86,n:cap(top.R*.86)},{t:N-1,r:.6,n:cap(top.R*.6)},{t:N-1,r:.32,n:cap(top.R*.32)});for(let j=N-2;j>=0;j--)rings.push({t:j,r:(TR[j].R+TR[j+1].R)/2/TR[j].R,n:cap((TR[j].R+TR[j+1].R)/2)});
+ for(const rg of rings){const c=Math.min(rg.n,order.length-i);for(let m=0;m<c;m++){const a=(m+.5)/c*Math.PI*2+rg.t*.3+rg.r;out[order[i++]].push([rg.t,a,rg.r])}if(i>=order.length)break}return out}
+let SL=null,slK='';
+/* ===== фигурки из эмодзи: силуэт → объёмная сахарная фигурка ===== */
+const FC={};
+function img(src){return new Promise((ok,no)=>{const m=new Image();m.crossOrigin='anonymous';m.onload=()=>ok(m);m.onerror=no;m.src=src})}
+function digitCanvas(d){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.font=`800 ${d.length>2?120:d.length>1?170:220}px Prata,serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#d8345f';x.fillText(d,128,140);x.lineWidth=6;x.strokeStyle='#a01f45';x.strokeText(d,128,140);return c}
+function silhouette(src){const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(src,8,8,N-16,N-16);const a=x.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);
+ for(let i=0;i<N*N;i++)m[i]=a[i*4+3]>60?1:0;const dil=new Uint8Array(N*N);for(let y=0;y<N;y++)for(let x2=0;x2<N;x2++){let v=0;for(let dy=-3;dy<=3&&!v;dy++)for(let dx=-3;dx<=3;dx++){if(dx*dx+dy*dy>9)continue;const X=x2+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&m[Y*N+X]){v=1;break}}dil[y*N+x2]=v}
+ const on=(X,Y)=>X>=0&&Y>=0&&X<N&&Y<N&&dil[Y*N+X],E=new Map(),k=(x,y)=>x+','+y,add=(a,b)=>{(E.get(k(...a))||E.set(k(...a),[]).get(k(...a))).push(b)};
+ for(let y=0;y<N;y++)for(let x2=0;x2<N;x2++)if(on(x2,y)){if(!on(x2,y-1))add([x2,y],[x2+1,y]);if(!on(x2+1,y))add([x2+1,y],[x2+1,y+1]);if(!on(x2,y+1))add([x2+1,y+1],[x2,y+1]);if(!on(x2-1,y))add([x2,y+1],[x2,y])}
+ let best=[];const used=new Set();for(const [s,lst] of E)for(const e0 of lst){const id=s+'>'+k(...e0);if(used.has(id))continue;const loop=[s.split(',').map(Number)];let cur=e0,prev=s;used.add(id);let guard=0;
+  while(k(...cur)!=s&&guard++<20000){loop.push(cur);const nx=(E.get(k(...cur))||[]).find(n=>!used.has(k(...cur)+'>'+k(...n)));if(!nx)break;used.add(k(...cur)+'>'+k(...nx));cur=nx}if(loop.length>best.length)best=loop}
+ let pts=best;for(let it=0;it<2;it++){const o=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];o.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}pts=o}
+ pts=pts.filter((_,i)=>i%3==0);const sh=new T.Shape(pts.map(([X,Y])=>new T.Vector2(X/N-.5,.5-Y/N)));
+ const tc=document.createElement('canvas');tc.width=tc.height=512;const tx=tc.getContext('2d');tx.fillStyle='#fffaf3';tx.beginPath();pts.forEach(([X,Y],i)=>tx[i?'lineTo':'moveTo'](X/N*512,Y/N*512));tx.fill();tx.drawImage(src,8/N*512,8/N*512,(N-16)/N*512,(N-16)/N*512);
+ const tex=new T.CanvasTexture(tc);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8;
+ const g=new T.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:3,curveSegments:4});g.translate(0,0,-.035);
+ const uv=g.attributes.uv,ps=g.attributes.position;for(let i=0;i<ps.count;i++)uv.setXY(i,ps.getX(i)+.5,ps.getY(i)+.5);g.computeBoundingBox();
+ return{g,mats:[new T.MeshPhysicalMaterial({map:tex,roughness:.5,clearcoat:.3,clearcoatRoughness:.4}),new T.MeshStandardMaterial({color:0xfff3e4,roughness:.7})],minY:g.boundingBox.min.y}}
+async function figModel(f){const key=f.c||('d'+f.d);if(!FC[key])FC[key]=(f.c?img(window.tw(f.c)):Promise.resolve(digitCanvas(f.d))).then(silhouette).catch(()=>null);return FC[key]}
+window.tw=c=>`https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${(c.includes('200d')?c:c.replace(/-fe0f/g,'')).split('-').map(x=>x.replace(/^0+(?=.)/,'')).join('-')}.svg`;
+const FG=new Map(),figs=new T.Group();cake.add(figs);
+function syncFigs(){const list=D().figs;for(const [f,o] of FG)if(!o.dying&&!list.includes(f)){o.dying=performance.now();o.s0=o.g.scale.x}
+ for(const f of list)if(!FG.has(f)){const o={g:new T.Group(),ready:false};FG.set(f,o);figs.add(o.g);figModel(f).then(m=>{if(!m)return;const mesh=new T.Mesh(m.g,m.mats);mesh.castShadow=true;mesh.position.y=-m.minY;o.g.add(mesh);o.ready=true})}}
+/* фото на сахарной бумаге */
+const photo=new T.Mesh(new T.CircleGeometry(1,64),new T.MeshStandardMaterial({roughness:.6}));photo.rotation.x=-Math.PI/2;photo.visible=false;cake.add(photo);let phSrc=null;
+/* надпись кремом */
+const tc=document.createElement('canvas');tc.width=1024;tc.height=256;const ttx=new T.CanvasTexture(tc);ttx.colorSpace=T.SRGBColorSpace;ttx.anisotropy=8;
+const txt=new T.Mesh(new T.PlaneGeometry(1,.25),new T.MeshStandardMaterial({map:ttx,transparent:true,roughness:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));txt.rotation.x=-Math.PI/2;txt.renderOrder=3;cake.add(txt);let tK='';
+function drawText(){const d=D(),k=[d.txt,d.tH,d.tL].join();if(k==tK)return;tK=k;const x=tc.getContext('2d');x.clearRect(0,0,1024,256);const s=d.txt.trim();if(!s)return;let f=150;x.font=`${f}px "Marck Script",cursive`;const w=x.measureText(s).width;if(w>980){f*=980/w;x.font=`${f}px "Marck Script",cursive`}x.textAlign='center';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.25)';x.shadowOffsetY=4;x.shadowBlur=4;x.fillStyle=`hsl(${d.tH} 80% ${d.tL}%)`;x.fillText(s,512,135);ttx.needsUpdate=true}
+/* ===== размеры ===== */
+let layoutK='';
+function layout(){const d=D();shapeN=2+14*(d.shape/100)**1.6;const R0=.72+.5*d.size/100,H=.34+.3*d.height/100;let y=BASE;
+ for(let i=0;i<3;i++){const t=TR[i],on=i<d.tiers;t.R=R0*Math.pow(.7,i);t.H=H*(1-i*.06);t.y=y;if(on)y+=t.H;t.on=on}
+ const k=[d.tiers,d.size,d.height,d.shape].join();if(k!=layoutK){layoutK=k;TR.forEach(t=>{fillBody(t);t.body.position.y=t.gl.position.y=t.y});EV.pour++;slK=''}}
+const topY=(t,a,r)=>{const T_=TR[t];return T_.y+T_.H+.014};
+const surf=(t,a,r)=>{const T_=TR[t],R0=rad(a,T_.R)-.06;return[Math.sin(a)*R0*r,topY(t),Math.cos(a)*R0*r]};
+/* ===== вращение мышью и клик по торту ===== */
+let w,h,mob;function size(){w=innerWidth;h=innerHeight;mob=w<861;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let rot=0,vr=0,drag=null,moved=0;const ray=new T.Raycaster(),pv=new T.Vector2();
+const free=e=>S.vis&&e.target.closest&&!e.target.closest('a,button,input,textarea,select,label,#panel,header')&&(mob?e.clientY<h*.48:e.clientX>w*.45);
+addEventListener('pointerdown',e=>{if(free(e)){drag=e.clientX;moved=0;document.body.classList.add('grabbing')}});
+addEventListener('pointerup',e=>{if(drag!=null&&moved<6&&EV.sel>=0)pick(e);drag=null;document.body.classList.remove('grabbing')});
+addEventListener('pointermove',e=>{if(drag!=null){const dx=e.clientX-drag;moved+=Math.abs(dx);vr=dx*.007;rot+=vr;drag=e.clientX}document.body.classList.toggle('grab',!!free(e))});
+function pick(e){pv.set(e.clientX/w*2-1,-(e.clientY/h)*2+1);ray.setFromCamera(pv,cam);const hit=ray.intersectObjects(TR.filter(t=>t.on).map(t=>t.body))[0];if(!hit)return;const t=TR.findIndex(x=>x.body==hit.object);const p=cake.worldToLocal(hit.point.clone()),a=Math.atan2(p.x,p.z),side=hit.face.normal.y<.5;
+ window.moveSel(t,a*180/Math.PI,Math.min(100,Math.hypot(p.x,p.z)/(rad(a,TR[t].R)-.06)*100),side,side?cl((p.y-TR[t].y)/TR[t].H,0,1)*100:0)}
+/* ===== цикл ===== */
+let last=0,A=0,pourK=-1,first=1,T0=performance.now()/1000;const col=new T.Color(),col2=new T.Color();
+function loop(n){requestAnimationFrame(loop);if(!S.vis)return;const t=n/1000,dt=Math.min(.05,t-last);last=t;const d=D(),k=RM?1:1-Math.exp(-dt*5);
+ A+=(S.a-A)*k;layout();
+ if(EV.pour!=pourK){pourK=EV.pour;TR.forEach((x,i)=>{x.p=RM?1:-(d.tiers-1-i)*.45-(t-T0<1.5?.8:0)})}
+ col.setHSL(d.cH/360,d.cS/100,d.cL/100,T.SRGBColorSpace);col2.setHSL(d.gH/360,d.gS/100,d.gL/100,T.SRGBColorSpace);
+ let pouring=null;
+ TR.forEach((x,i)=>{x.body.material.color.lerp(col,first?1:k);x.gl.material.color.lerp(col2,first?1:k);x.body.visible=x.gl.visible=x.on;if(!x.on)return;x.gl.material.roughness=.05+.55*(1-d.shine/100);x.gl.material.clearcoat=d.shine/100;
+  if(x.p<1){x.p=Math.min(1,x.p+dt*.55);if(x.p>0&&x.p<.6&&!pouring)pouring=x}
+  const drip=d.drip/100,key=[x.p,drip,layoutK].join();if(key!=x.k){x.k=key;fillGlaze(x,Math.max(0,x.p),drip)}x.gl.visible=x.on&&d.gOn&&x.p>0});
+ first=0;stream.visible=!!pouring&&d.gOn;if(pouring){const top=pouring.y+pouring.H,len=3;stream.scale.set(1+.15*Math.sin(t*20),len,1+.15*Math.sin(t*20));stream.position.set(Math.sin(t*3)*.01,top+len/2,0)}
+ /* украшения */
+ const sk=[d.tiers,layoutK,...Object.keys(KIND).map(x=>d[x])].join();if(sk!=slK){slK=sk;SL=slots()}
+ for(const kd in KIND){const o=KIND[kd],want=Math.min(o.max,d[kd]);while(o.born.length<want)o.born.push(t+o.born.length*(kd=='spr'?.004:.03));o.born.length=want;
+  o.mesh.forEach(m=>m.count=want);for(let i=0;i<want;i++){let p,rotY=0,tilt=0;
+   if(o.big){const s=SL[kd][i];if(!s){continue}const [ti,a,r]=s;p=surf(ti,a,r);rotY=a+(kd=='mac'?Math.PI/2:o.seed[i][0]*6);tilt=kd=='choc'?.4:kd=='mac'?.25:0}
+   else{const [u,v]=o.seed[i],ti=d.tiers-1,a=u*Math.PI*2,r=Math.sqrt(v)*.97;p=surf(ti,a,r);rotY=u*40;tilt=v*3}
+   const age=t-o.born[i],f=RM?1:cl(age/.7),y=(1-bounce(f))*1.6;dm.position.set(p[0],p[1]+y,p[2]);dm.rotation.set(tilt*(kd=='spr'?1:0)+(kd=='choc'?-.35:0),rotY,kd=='spr'?tilt:0);const sq=f<1?1:1;dm.scale.setScalar(age<0?0:sq);dm.updateMatrix();o.mesh.forEach(m=>m.setMatrixAt(i,dm.matrix))}
+  o.mesh.forEach(m=>m.instanceMatrix.needsUpdate=true)}
+ /* надпись */
+ drawText();const tt=TR[d.tiers-1],ts=(.55+.6*d.tS/100)*tt.R*1.25;txt.visible=!!d.txt.trim();txt.scale.set(ts,ts,1);txt.position.set(0,topY(d.tiers-1)+.004,(rad(0,tt.R)-.08)*(1-d.tY/100*.9)*.85);
+ /* фото */
+ const P=window.PHOTO;if(P!==phSrc){phSrc=P;if(P){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');const s=Math.max(512/P.width,512/P.height);x.drawImage(P,256-P.width*s/2,256-P.height*s/2,P.width*s,P.height*s);photo.material.map=new T.CanvasTexture(c);photo.material.map.colorSpace=T.SRGBColorSpace;photo.material.needsUpdate=true}}
+ photo.visible=!!P;if(P){const r=(rad(0,tt.R)-.1)*.62;photo.scale.set(r,r,1);photo.position.set(0,topY(d.tiers-1)+.003,0)}
+ /* фигурки */
+ syncFigs();for(const [f,o] of FG){if(o.dying){const q=cl((n-o.dying)/300);o.g.scale.setScalar(o.s0*(1-q)*(1-q));o.g.position.y+=.004;if(q>=1||RM){figs.remove(o.g);FG.delete(f)}continue}
+  const ti=Math.min(f.t,d.tiers-1),T_=TR[ti],a=f.a*Math.PI/180,sz=(.25+.55*f.s/100)*(.7+.3*T_.R);let x,y,z,ry;
+  if(f.side){const R0=rad(a,T_.R)+.03;x=Math.sin(a)*R0;z=Math.cos(a)*R0;y=T_.y+T_.H*(.15+.6*f.h/100)-sz*.5;ry=a}else{[x,y,z]=surf(ti,a,f.r/100);ry=(f.rot||0)*Math.PI/180}
+  const age=(n-f.born)/1000,q=RM?1:cl(age/.9),drop=(1-bounce(q))*2.2;o.g.position.set(x,y+drop+(EV.sel>=0&&d.figs[EV.sel]===f?.02*Math.sin(t*6):0),z);o.g.rotation.set(0,ry+(1-q)*Math.PI*2,0);const sq=q<1?1:1+.06*Math.exp(-(age-.9)*8)*Math.sin((age-.9)*30);o.g.scale.set(sz/sq,sz*sq,sz/sq);o.g.visible=age>0||RM}
+ /* разрез */
+ cutK+=((EV.cut?1:0)-cutK)*k;slice.visible=cutK>.02;if(slice.visible){buildSlice();const R0=TR[0].R;slice.position.set(R0+.5,.02+(1-cutK)*-.6,.45);slice.rotation.y=-1.1+Math.sin(t*.4)*.15;slice.scale.setScalar(cutK*1.35)}
+ /* камера */
+ if(drag==null){rot+=vr;vr*=Math.exp(-dt*4)}const spin=RM?0:Math.sin(t*.25)*.25;cake.rotation.y=spin+rot-.25*A;
+ const top=TR[d.tiers-1].y+TR[d.tiers-1].H,hgt=top-BASE,wide=TR[0].R+1.3*cutK,dist=(mob?.98:1.12)*Math.max(6,hgt*2.6+wide*2.5)*Math.max(1,1.5/cam.aspect);
+ cam.position.set(0,top*.75+2.1,dist);cam.lookAt(0,(BASE+top)/2+.05,0);
+ const dx=mob?0:-w*(.18+.04*A-.05*cutK),dy=mob?h*.2:-h*.03;cam.setViewOffset(w,h,dx,dy,w,h);R.render(scene,cam)}
+document.fonts.ready.then(()=>{T0=performance.now()/1000;requestAnimationFrame(loop)});
+</script>
+</body></html>
